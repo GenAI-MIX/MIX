@@ -13,11 +13,11 @@ import yaml
 from PIL import Image
 
 from remedy.color import contrast, fit_ink, delta_e
-from remedy.content import load_judge, plan
+from remedy.content import load_judge, load_suggest, plan
 from remedy.diagnose import diagnose, host_target
 from remedy.measure import analyze_block
 from remedy.render import Fonts, new_band, protected_rows, recolor, redistribute, retypeset, scale_visual
-from remedy.situation import classify, label as sit_label
+from remedy.situation import classify, emphasis_colors, graphic_boxes, label as sit_label
 from remedy.verify import remeasure
 from remedy.viz import panel, panel_candidates
 
@@ -50,9 +50,20 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     for t in dg.get("targets", []):
         t["situation"] = situation
         t["font_key"] = font_key
+    # 원문 문구 입력: inputs/notice_text/{ad_id}.txt (빈 줄로 문단 구분, 위에서부터 고지 문단 순서)
+    ov = CODE_DIR / "inputs" / "notice_text" / f"{ad['ad_id']}.txt"
+    if ov.exists():
+        paras_ = [p_.strip() for p_ in ov.read_text(encoding="utf-8").split("\n\n") if p_.strip()]
+        tg = sorted([t for t in dg.get("targets", []) if t["action"] == "retypeset"], key=lambda t: t["bbox"][1])
+        if len(paras_) == len(tg):
+            for t, p_ in zip(tg, paras_):
+                t["text_override"] = p_
+        elif tg:
+            max(tg, key=lambda t: len(t["blocks"]))["text_override"] = "\n\n".join(paras_)
     blocks = {b["id"]: b for b in ad["ocr_blocks"]}
     judge = load_judge(judge_dir, ad["ad_id"], cfg["paths"].get("judge_model")) if judge_dir else None
-    cp = plan(ad, judge, phrases)                       # ① 내용: 추가할 문구·표시할 표현
+    sug = load_suggest(CODE_DIR / cfg["paths"]["suggest_dir"], ad["ad_id"]) if judge and cfg["paths"].get("suggest_dir") else None
+    cp = plan(ad, judge, phrases, sug)                  # ① 내용: 추가할 문구·표시할 표현 (+ 05 추천 멘트)
     rec = {"ad_id": ad["ad_id"], "situation": ad["_situation"], "font": rec_font, "decision": dg["decision"], "checks_before": dg["checks"], "note": dg.get("note"),
            "judge_model": cp["model"], "content_add": cp["add"], "content_flag": cp["flag"]}
     viz = out / "viz" / f"{ad['ad_id']}.jpg"
@@ -71,6 +82,12 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
         return rec
 
     before_boxes = [blocks[i]["bbox"] for t in dg["targets"] for i in t["blocks"]]
+    # 글자 말고도 건드리면 안 되는 요소(QR·혜택 박스·아이콘): 고지 주변에서 찾아 장애물·보호 줄로 씀
+    Hh, Ww = orig.height, orig.width
+    fix_ids = {i for t in dg["targets"] for i in t["blocks"]}
+    ys_ = [blocks[i]["bbox"][1] for i in fix_ids] or [int(0.8 * Hh)]
+    ye_ = [blocks[i]["bbox"][3] for i in fix_ids] or [Hh]
+    gfx = graphic_boxes(np.asarray(orig), ad, [0, max(0, min(ys_) - int(0.18 * Hh)), Ww, min(Hh, max(ye_) + int(0.06 * Hh))], fix_ids)
 
     def build(mode):
         """모든 고칠 문단을 아래에서 위로 처리. mode: tight(A) / keep(B·C, 일단 늘린 뒤 규격 복원)."""
@@ -102,6 +119,8 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                                   "ink_delta_e": round(delta_e(r["fg_rgb"], new), 1)})
             else:
                 obstacles = [b["bbox"] for b in ad["ocr_blocks"] if b["id"] not in t["blocks"] and b["id"] not in changed]
+                obstacles += [g_ for g_ in gfx if not (g_[0] >= t["bbox"][0] - 4 and g_[2] <= t["bbox"][2] + 4
+                                                      and g_[1] >= t["bbox"][1] - 4 and g_[3] <= t["bbox"][3] + 4)]
                 obstacles += [b for b, _ in drawn]
                 extra = texts if host is t else ()
                 img, lines, info, (grow, seam) = retypeset(img, t, bs, obstacles, fonts, th, ladder, mcfg, extra, mode)
@@ -122,17 +141,93 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
             steps.append({"paragraph": None, **info})
         return img, drawn, steps, changed, seams
 
+    def gfx_hits(drawn, seams):
+        """새로 쓴 글자가 요소(QR·박스·아이콘)나 다른 글자와 겹치는지 (줄 삽입 후 좌표에서)."""
+        hits = 0
+        others = [b_["bbox"] for b_ in ad["ocr_blocks"] if b_["id"] not in fix_ids and b_["type"] != "risk_notice"]
+        for g_ in gfx + others:
+            gy0, gy1 = map_y(g_[1], seams), map_y(g_[3], seams)
+            sh_ = 0.2 * (gy1 - gy0)          # OCR 상자는 글자보다 조금 큼 → 실제 글자 범위로 좁혀서 비교
+            gy0, gy1 = gy0 + sh_, gy1 - sh_
+            for d_, k_ in drawn:
+                if k_ == "recolor":
+                    continue
+                ix = min(d_[2], g_[2]) - max(d_[0], g_[0])
+                iy = min(d_[3], gy1) - max(d_[1], gy0)
+                if ix > 4 and iy > 4 and ix * iy > 0.15 * (d_[2] - d_[0]) * (d_[3] - d_[1]):
+                    hits += 1
+                    break
+        return hits
+
     def map_y(y, seams):            # 원본 y → 줄 삽입 후 y
         for sy, g in seams:
             y = y + g * (y > sy)
         return y
 
+    sit_bg = situation.get("background")
+    band_rgb = None
+    if fix_ids:
+        bb_ = [blocks[i]["bbox"] for i in fix_ids]
+        rx0, ry0, rx1, ry1 = min(b[0] for b in bb_), min(b[1] for b in bb_), max(b[2] for b in bb_), max(b[3] for b in bb_)
+        reg_ = np.asarray(orig)[ry0:ry1, rx0:rx1].reshape(-1, 3).astype(float)
+        band_rgb = np.median(reg_, axis=0) if len(reg_) else None
+
+    def visual_gate(img, drawn):
+        """완성본 최종 검사: ① 새 글자 상자에 다른 요소가 닿는지(완성 이미지에서 다시 찾아 봄) ② 새 글자가 원래 고지 배경 밖으로 넘쳤는지."""
+        reasons = []
+        boxes = [b_ for b_, k_ in drawn if k_ != "recolor"]
+        if not boxes:
+            return reasons
+        Hc = img.shape[0]
+        ux0, uy0 = min(b_[0] for b_ in boxes), min(b_[1] for b_ in boxes)
+        ux1, uy1 = max(b_[2] for b_ in boxes), max(b_[3] for b_ in boxes)
+        fake = {"ocr_blocks": [{"id": -i - 1, "bbox": b_} for i, b_ in enumerate(boxes)]}
+        pad_ = int(0.03 * Hc)
+        gb = graphic_boxes(img, fake, [0, max(0, uy0 - pad_), img.shape[1], min(Hc, uy1 + pad_)],
+                           {-i - 1 for i in range(len(boxes))})
+        touch = 0
+        for g_ in gb:
+            gh_ = 0.15 * (g_[3] - g_[1])
+            g_ = [g_[0], g_[1] + gh_, g_[2], g_[3] - gh_]
+            for b_ in boxes:
+                ix_ = min(g_[2], b_[2] - 2) - max(g_[0], b_[0] + 2)
+                iy_ = min(g_[3], b_[3] - 2) - max(g_[1], b_[1] + 2)
+                lh_ = b_[3] - b_[1]
+                if ix_ > 2 and iy_ > 2 and ix_ * iy_ > 0.6 * lh_ * lh_:      # 모서리를 스치는 정도는 제외
+                    touch += 1
+                    break
+        if touch:
+            reasons.append(f"완성본에서 새 글자가 다른 요소 {touch}곳과 닿음")
+        if sit_bg != "photo":
+            # 줄이 배경 경계에 걸쳤는지: 줄의 윗부분·아랫부분 배경색이 크게 다르면 띠 밖으로 반쯤 넘친 것
+            off = 0
+            for b_ in boxes:
+                y0_, y1_ = max(0, b_[1]), min(img.shape[0], b_[3])
+                if y1_ - y0_ < 6:
+                    continue
+                mid = (y0_ + y1_) // 2
+                top_ = img[y0_:mid, max(0, b_[0]):b_[2]].reshape(-1, 3).astype(float)
+                bot_ = img[mid:y1_, max(0, b_[0]):b_[2]].reshape(-1, 3).astype(float)
+                if len(top_) and len(bot_):
+                    mt = np.median(top_, axis=0); mb = np.median(bot_, axis=0)
+                    if np.abs(mt - mb).sum() > 90:
+                        off += 1
+            if off:
+                reasons.append(f"새 글자 {off}줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)")
+        return reasons
+
     def finish(name, label, img, drawn, steps, changed, extra_info):
+        if name in "BTCD" and overlap:
+            extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + [f"새 글자가 다른 요소 {overlap}곳과 겹침"])
+        vg = visual_gate(img, drawn)
+        if vg:
+            extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + vg)
         ok_shape = img.shape == np.asarray(orig).shape or (extra_info.get("_free_height") and img.shape[1] == orig.width)
         checks_after, measured = remeasure(ad, img, changed, drawn, mcfg, th, analyze_block)
         big = any(s.get("size_factor", 1) > ladder["max_size_factor"] for s in steps)
         short = sum(s.get("short_px", 0) for s in steps)
-        passed = ok_shape and not big and not short and all(c["ok"] is not False for c in checks_after)
+        passed = (ok_shape and not big and not short and all(c["ok"] is not False for c in checks_after)
+                  and not extra_info.get("fail"))          # 겹침·넘침 등 검사 실패가 하나라도 있으면 불합격
         same = img.shape == np.asarray(orig).shape
         diff = (np.abs(img.astype(int) - np.asarray(orig).astype(int)).max(axis=2) > 16).mean() if same else 0.0
         dEs = [s["ink_delta_e"] for s in steps if "ink_delta_e" in s]
@@ -150,17 +245,23 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                 "size_factor": max(sf) if sf else 1.0, **extra_info}
 
     cands = []
+    overlap = 0
     img, drawn, steps, changed, seams = build("keep")
+    overlap = gfx_hits(drawn, seams)
     grow_total = sum(g for _, g in seams)
     if not grow_total:
-        cands.append(finish("A", "제자리 수정 (규격·배치 그대로)", img, drawn, steps, changed, {}))
+        cands.append(finish("A", "제자리 수정 (규격·배치 그대로)", img, drawn, steps, changed,
+                            {"fail": [f"새 글자가 다른 요소 {overlap}곳과 겹침"]} if overlap else {}))
     else:
         # A안: 고지 영역 안에서만 (줄 간격 정리)
-        iA, dA, sA, cA, _ = build("tight")
-        cands.append(finish("A", "A안 · 고지 영역 안에서 줄 간격 정리", iA, dA, sA, cA, {}))
+        iA, dA, sA, cA, seA = build("tight")
+        hA = gfx_hits(dA, seA)
+        cands.append(finish("A", "A안 · 고지 영역 안에서 줄 간격 정리", iA, dA, sA, cA,
+                            {"fail": [f"새 글자가 다른 요소 {hA}곳과 겹침"]} if hA else {}))
         # B·C는 A안처럼 줄 간격을 먼저 정리하고, 그래도 모자란 만큼만 다른 곳에서 확보
         img, drawn, steps, changed, seams = build("tight+")
         grow_total = sum(g for _, g in seams)
+        overlap = gfx_hits(drawn, seams)    # 겹치면 B·T·C·D 모두 같은 배치라 전부 불가
     if grow_total and situation.get("canvas") == "detail":
         # 상세페이지는 높이가 자유로운 매체 → 늘린 그대로가 수정안
         cands.append(finish("H", "H안 · 상세페이지 높이를 늘림 (폭 그대로)", img, drawn, steps, changed,
@@ -272,11 +373,42 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     notes = ([f"글꼴: {rec_font} — 글꼴 11종 중 원본 고지 글자의 폭 비율·획 굵기에 가장 가까운 것 · 정렬·글자색 원본 기준"] if rec_font else [])
     notes += ([brief] if brief else []) + content_notes
     panel_candidates(viz, fonts.paths[0], ad, decision, orig, before_boxes, cands, notes, flag_boxes)
+    grade, grade_reasons = grade_of(best, ad, orig, blocks, fix_ids) if best is not None else (None, [])
     pub = lambda c: {k: v for k, v in c.items() if k not in ("img", "drawn")}
     rec.update(decision=decision, recommended=best["name"] if best else None, brief=brief,
+               grade=grade, grade_reasons=grade_reasons,
                candidates=[pub(c) for c in cands],
                checks_after=best["checks_after"] if best else (cands[0].get("checks_after") or []))
     return rec
+
+
+def grade_of(best, ad, orig, blocks, fix_ids):
+    """완성본 등급. A = 그대로 써도 되는 수준, B = 완성본이지만 확인할 것이 있음 (사유 목록).
+    ① 문구 정확성 ② 타이포 보존(강조색) ③ 구도 보존(공간을 고지 영역 밖에서 만들었는지). ④ 겹침·⑤ 재측정은 통과해야 완성본이 됨."""
+    reasons = []
+    steps = best.get("steps", [])
+    rewrote = [s for s in steps if s.get("font")]
+    if rewrote:
+        if any(s.get("text_source") == "OCR" for s in rewrote):
+            confs = [blocks[i].get("conf") or 0 for i in fix_ids if i in blocks]
+            if not confs or min(confs) < 0.97:
+                reasons.append("고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요")
+            else:
+                reasons.append("고지 문구를 OCR로 다시 씀 (인식 신뢰도 높음) — 원문과 대조 권장")
+        if any(s.get("text_source") == "OCR" for s in rewrote) and \
+                emphasis_colors(np.asarray(orig), [blocks[i] for i in fix_ids if i in blocks]):   # 원본 글자 그대로면 강조색 유지됨
+            reasons.append("원본 고지의 강조색(다른 색 글자)이 한 가지 색으로 바뀜")
+    # 눈에 띄지 않는 수준(비주얼 96% 이상, 여백 회수·사진 다듬기 각 높이의 2% 이하)은 사유로 보지 않음
+    Hh = orig.height
+    if best.get("visual_scale") and best["visual_scale"] < 0.96:
+        reasons.append(f"위쪽 비주얼을 {best['visual_scale']:.0%}로 줄임 — 구도 확인 필요")
+    if best.get("rows_trimmed") and best["rows_trimmed"] > 0.02 * Hh:
+        reasons.append(f"사진 아래쪽을 {best['rows_trimmed']}px 잘라냄 — 구도 확인 필요")
+    if best.get("rows_removed") and best["rows_removed"] > 0.02 * Hh:
+        reasons.append(f"배경 여백 {best['rows_removed']}px를 여러 곳에서 줄임 — 여백 비율 확인 필요")
+    if any(s.get("contrast_treatment") and "페이드" in s["contrast_treatment"] for s in steps):
+        reasons.append("사진 아래쪽에 톤 페이드를 더함")
+    return ("A" if not reasons else "B"), reasons
 
 
 def content_lines(cp):
@@ -288,7 +420,8 @@ def content_lines(cp):
     for f in cp["flag"]:
         q = f"'{f['ad_quote'][:24]}' " if f["ad_quote"] else ""
         chk = "근거 확인 필요 · " if f.get("evidence_issue") else ""
-        out.append(f"[표현 {f['check_id']} {f['verdict']}] {chk}{q}→ {f['suggest']}")
+        alt = next((a["text"] for a in f.get("alternatives", []) if a.get("recheck") == "통과"), None)
+        out.append(f"[표현 {f['check_id']} {f['verdict']}] {chk}{q}→ " + (f"추천: {alt}" if alt else f['suggest']))
     return out
 
 

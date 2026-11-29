@@ -17,9 +17,11 @@ from remediate import find_metric_cfg
 from remedy.diagnose import is_logo
 from remedy.measure import analyze_block
 from remedy.render import Fonts
+from remedy.content import load_judge, load_suggest, plan as content_plan
 from remedy.video import CardFix, checks, free_windows, grab, hold_plan, plan_timeline, render_video, union_len
 
 CODE_DIR = Path(__file__).resolve().parent
+PHRASES = yaml.safe_load(open(CODE_DIR / "rules" / "phrases.yaml", encoding="utf-8"))
 INK, SUB, BG = (24, 24, 27), (100, 104, 112), (246, 247, 249)
 GREEN, RED, BLUE, PURPLE, ORANGE = (22, 163, 74), (220, 38, 38), (37, 99, 235), (109, 40, 217), (217, 119, 6)
 BADGE = {"원본 유지": GREEN, "수정안": BLUE, "디자이너 검토": PURPLE, "고지 없음": ORANGE}
@@ -30,18 +32,37 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
     margin = ladder["margin"]
     W, H = ad["size"]
     D = ad["duration"]
-    before = checks(ad["metrics"], D, th)
-    rec = {"ad_id": ad["ad_id"], "checks_before": before}
+    # 05 판정: 상품유형(A5 적용 범위), 필수 문구 추가(B·D1), 표현 검토(C·E) + 추천 멘트
+    judge_dir = CODE_DIR / cfg["paths"]["judge_dir"] if cfg["paths"].get("judge_dir") else None
+    judge = load_judge(judge_dir, ad["ad_id"], cfg["paths"].get("judge_model")) if judge_dir and judge_dir.exists() else None
+    sug = load_suggest(CODE_DIR / cfg["paths"]["suggest_dir"], ad["ad_id"]) if judge and cfg["paths"].get("suggest_dir") else None
+    cp = content_plan(ad, judge, PHRASES, sug)
+    t_of = {s_["id"]: s_["t_start"] for s_ in ad.get("screens", [])}
+    for f_ in cp["flag"]:      # 표현 검토 위치에 화면 시각도 붙임 (웹에서 그 장면으로 이동)
+        hit = [b for b in ad["ocr_blocks"] if b["bbox"] in f_["boxes"]]
+        f_["times"] = sorted({t_of.get(b.get("screen_id")) for b in hit if b.get("screen_id") in t_of})
+    product = (judge or {}).get("product")
+    before = checks(ad["metrics"], D, th, product)
+    rec = {"ad_id": ad["ad_id"], "product": product, "judge_model": cp["model"], "checks_before": before,
+           "content_add": cp["add"], "content_flag": cp["flag"]}
     src = root / ad["video"]
+    texts = [a_["text"] for a_ in cp["add"]]
     if not ad["metrics"].get("n_risk_cards"):
-        rec.update(decision="고지 없음", note="화면 위험고지 자막 없음 — 문구 추가는 B항목(05 판정)·음성 고지 확인")
+        rec.update(decision="고지 없음", note="화면 위험고지 자막 없음 — 추가할 문구(content_add)를 넣을 고지 화면이 필요함, 음성 고지 확인")
         return rec, None
     bad = {c["id"] for c in before if c["ok"] is False}
-    if not bad:
-        rec.update(decision="원본 유지", note="A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행")
+    needs_check = [c for c in before if c.get("needs_check")]
+    if not bad and not texts:
+        if needs_check:
+            rec.update(decision="디자이너 검토", note=needs_check[0]["note"])
+        else:
+            rec.update(decision="표현 검토" if cp["flag"] else "원본 유지",
+                       note="A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행")
         return rec, None
 
-    plan, windows, tl_notes = plan_timeline(ad, th, margin)
+    plan, windows, tl_notes = plan_timeline(ad, th, margin, a5=("A5" in bad))
+    main_card = max([c for c in ad["cards"] if c["type"] == "risk_notice" and c["kind"] == "static"] or [{"id": None}],
+                    key=lambda c: len(c.get("text", "")))["id"]
     screens = {s["id"]: s for s in ad["screens"]}
     exps = {e["id"]: e for e in ad.get("risk_exposures", [])}
     fixes, overlays, fails, steps, blurs = [], [], [], [], []
@@ -56,9 +77,18 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
         low_ratio = c.get("risk_headline_ratio") is not None and c["risk_headline_ratio"] < th["ratio_video"]
         low_c = c.get("risk_contrast_min") is not None and c["risk_contrast_min"] < th["contrast"]
         ext = [e for e in exps.values() if e.get("text_card_id") == c["id"] and e["id"] in plan]
-        if not (small or low_ratio or low_c or ext or (crawl and ("A5" in bad or "A6" in bad))):
+        add_here = texts if c["id"] == main_card else []
+        if not (small or low_ratio or low_c or ext or add_here or (crawl and ("A5" in bad or "A6" in bad))):
             continue
         blocks = [b for b in ad["ocr_blocks"] if b.get("card_id") == c["id"] and not is_logo(b, ad)]
+        # 같은 화면에 더 작은 위험고지 자막이 있는데 이 카드 글자가 1.5배 넘게 크면 자막·카피(전처리 오분류) → 손대지 않음
+        # 같은 시간에 다른 위험고지가 있는데 이 카드는 고지 단어가 훨씬 적으면 자막·카피(전처리 오분류) → 손대지 않음
+        KW = ("원금", "손실", "설명서", "약관", "심사필", "심의필", "예금자보호", "수수료", "보수", "위험", "귀속", "준법", "유효기간")
+        dens = lambda t: sum(t.count(k) for k in KW) / max(len(t.replace(" ", "")), 1) * 100
+        same_time = [cc for cc in ad["cards"] if cc["type"] == "risk_notice" and cc["id"] != c["id"]
+                     and cc["t_start"] < c["t_end"] and cc["t_end"] > c["t_start"]]
+        if same_time and dens(c.get("text", "")) < 0.5 * max(dens(cc.get("text", "")) for cc in same_time):
+            continue
         if not blocks and c.get("text"):
             # 흐르는 자막: 한 줄 블록으로 보고 같은 띠 자리에 고정 자막으로 다시 씀
             lh = c.get("line_h_px") or 20
@@ -83,13 +113,18 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
         shots_ = [np.asarray(grab(src, t, tmp / f"s{i}.png")).astype(int)[ring] for i, t in enumerate(ts)]
         diff = max(float(np.abs(a_ - shots_[0]).mean()) for a_ in shots_[1:])
         static = diff < cfg["ladder"]["video_static_diff"] and not crawl
-        f = CardFix(frame, c, blocks, obstacles, need, fonts, mcfg, th, ladder, static)
-        if f.info["size_factor"] > ladder["max_size_factor"]:
+        f = CardFix(frame, c, blocks, obstacles, need, fonts, mcfg, th, ladder, static, extra=add_here)
+        # 글자를 다시 쓰려면 OCR 문구가 믿을 만해야 함 (저해상도·낮은 신뢰도면 오타가 그대로 나감)
+        confs = [b.get("conf") or 0 for b in blocks if b.get("conf") is not None]
+        if not f.pixel and ((confs and sum(confs) / len(confs) < 0.9) or H < 700):
+            f.fail.append("OCR 문구 신뢰도가 낮음 (저해상도·오인식) → 원문 문구를 받아야 다시 쓸 수 있음")
+
+        if f.info["size_factor"] > ladder["video_max_size_factor"]:
             f.fail.append(f"글자를 ×{f.info['size_factor']:.1f} 키워야 함")
         fails += [f"자막 {c['id']}: {x}" for x in f.fail]
         orig_win = (c["t_start"], c["t_end"])
         new_win = next((plan[e["id"]] for e in ext), orig_win)
-        frame_fix = small or low_ratio or low_c or crawl
+        frame_fix = small or low_ratio or low_c or crawl or bool(add_here)
         main_png, ext_png = tmp / f"{ad['ad_id']}_c{c['id']}_main.png", tmp / f"{ad['ad_id']}_c{c['id']}_ext.png"
         f.main.save(main_png)
         extra = (new_win[1] - new_win[0]) - (orig_win[1] - orig_win[0])
@@ -119,6 +154,7 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
             r_ = (slice(max(0, tr[1] + off[1]), min(H, tr[3] + off[1])), slice(max(0, tr[0] + off[0]), min(W, tr[2] + off[0])))
             bgp = np.concatenate([np.asarray(grab(src, (a + b) / 2, tmp / "e.png"))[r_].reshape(-1, 3) for a, b in segs_])
             lay, ink_e, how_e = f.ext_at(off[0], off[1], bgp)
+
             ext_notes.append(how_e)
             png = tmp / f"{ad['ad_id']}_c{c['id']}_ext_{off[0]}_{off[1]}.png"
             lay.save(png)
@@ -212,7 +248,7 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
           "risk_headline_ratio_min": min([v for v in cards_r.values() if v is not None], default=None),
           "risk_exposure_s": round(exp_new, 2), "risk_cps_max": round(cps_new, 1),
           "risk_display_min_pt": {"mobile_landscape": min([v for v in cards_pt.values() if v is not None], default=None)}}
-    after = checks(m2, D, th)
+    after = checks(m2, D, th, product)
     passed = not fails and all(c["ok"] is not False for c in after)
     decision = "수정안" if passed else "디자이너 검토"
     edit = [n for n in tl_notes if not n.startswith("A5:") and not n.startswith("A6:")]
@@ -226,7 +262,27 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
         if s["windows_added"]:
             line += f" · 원래 {s['window_before'][0]:.1f}~{s['window_before'][1]:.1f}초 + 추가 " + ", ".join(f"{w[0]:.1f}~{w[1]:.1f}초" for w in s["windows_added"])
         edit.append(line)
-    rec.update(decision=decision, checks_after=after, steps=steps, edit_sheet=edit, fails=fails, measured=measured,
+    if decision == "수정안" and cp["flag"]:
+        decision = "수정안 + 표현 검토"
+    grade_reasons = []
+    if decision.startswith("수정안"):
+        if any(s_.get("text_source") == "OCR" for s_ in steps if s_.get("frame_fix")):
+            grade_reasons.append("고지 문구를 OCR로 다시 씀 — 원문 문구 확인 필요")
+        if H < 720 and any(s_.get("size_factor", 1) > 1.2 and s_.get("text_source") == "원본 글자 그대로" for s_ in steps):
+            grade_reasons.append("원본 해상도가 낮아(세로 720px 미만) 키운 글자가 흐림 — 원본 소스로 다시 만들면 좋음")
+        if hold and hold[1] > 1.0:
+            grade_reasons.append(f"앞 컷 끝을 {hold[1]:.1f}초 다듬음 — 편집 흐름 확인")
+        if any(len(w) > 2 and (w[2], w[3]) != (0, 0) for s_ in steps for w in (s_.get("windows_added") or [])):
+            grade_reasons.append("일부 장면에서 고지 자리를 옮김 — 장면 확인")
+    if decision != "수정안" and not decision.startswith("수정안"):
+        # 통과 못 한 안은 결과물로 내보내지 않음: 수정 화면 이미지 지우고, 패널에는 원본만
+        for fo in frames_out:
+            (root / fo["after"]).unlink(missing_ok=True)
+        frames_out = [dict(fo, after=None) for fo in frames_out]
+        shots = [(lb, t, org, None, fx, off) for lb, t, org, _, fx, off in shots]
+    rec.update(decision=decision, grade=("A" if not grade_reasons else "B") if decision.startswith("수정안") else None,
+               grade_reasons=grade_reasons,
+               checks_after=after, steps=steps, edit_sheet=edit, fails=fails, measured=measured,
                windows_before={e["id"]: [e["t_start"], e["t_end"]] for e in exps.values()},
                windows_after=new_wins,
                frames=frames_out, hold=hold,
@@ -247,7 +303,7 @@ def panel(path, font_path, ad, rec, shots):
     rows = []
     for label, t, org, fr, fx, off in (shots or [])[:2]:
         rows.append((label, t, org.resize((cw, int(org.height * cw / org.width))),
-                     fr.resize((cw, int(fr.height * cw / fr.width))), fx, off))
+                     fr.resize((cw, int(fr.height * cw / fr.width))) if fr is not None else None, fx, off))
     Wd = 2 * cw + 72
     tl_h = 220
     body = sum(r[2].height + 50 for r in rows)
@@ -265,8 +321,14 @@ def panel(path, font_path, ad, rec, shots):
     y = 110
     for label, t, o, f, fx, off in rows:
         d.text((24, y), f"원본 · {label} {t:.1f}초", font=F(22), fill=INK)
-        d.text((48 + cw, y), f"수정 영상 · {label} {t:.1f}초", font=F(22), fill=BLUE)
-        sh.paste(o, (24, y + 34)); sh.paste(f, (48 + cw, y + 34))
+        sh.paste(o, (24, y + 34))
+        if f is not None:
+            d.text((48 + cw, y), f"수정 영상 · {label} {t:.1f}초", font=F(22), fill=BLUE)
+            sh.paste(f, (48 + cw, y + 34))
+        else:
+            d.text((48 + cw, y), "자동 수정안 없음 — 디자이너 검토", font=F(22), fill=PURPLE)
+            d.text((48 + cw, y + 60), "원래 고지 형태를 지키면서 기준을 맞출", font=F(22), fill=SUB)
+            d.text((48 + cw, y + 94), "자리·시간이 없어 결과물로 내보내지 않음", font=F(22), fill=SUB)
         s = cw / ad["size"][0]
         cb = fx["card"]["bbox"]
         if label == "원래 구간":
@@ -335,6 +397,8 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         for f in files:
             ad = json.loads(f.read_text(encoding="utf-8"))
+            for old in (out / "frames").glob(f"{ad['ad_id']}_*"):   # 이 광고의 이전 결과 화면만 정리
+                old.unlink()
             try:
                 rec, shots = fix_video(ad, root, cfg, fonts, mcfg, out, Path(td), args.render)
             except Exception as e:  # 한 영상 실패가 전체를 멈추지 않게

@@ -106,6 +106,62 @@ python remediate.py --all --judge-dir none        # 05 판정 없이 ② 표시 
 | `video/json`, `video/viz`, `video/frames` | 영상 결과, 비교 패널, 고지 화면 수정 전/후 이미지 |
 | `report_input.json` | **리포트 요약용 통합 파일** (아래) |
 
+## 웹 연동 (`web/`)
+
+`python export_web.py` → `data/processed/remediation/web/`. 화면은 이 파일들만 읽으면 된다 (리포트 요약은 `report_input.json`).
+
+| 파일 | 내용 |
+|---|---|
+| `index.json` | 광고 목록: `id`, `kind`(image/video), `brand`, `thumb`, `decision`, `grade` |
+| `ads/{id}.json` | 광고 상세 (아래) |
+| `img/{id}/...` | 웹용 JPEG (긴 변 1600px). git에는 안 올림 — 실행하면 생성 |
+
+**이미지 광고** `ads/P021.json`
+
+```jsonc
+{
+  "id": "P021", "kind": "image", "size": [2159, 2965],
+  "original": {"src": ".../img/P021/original.jpg", "w": 1165, "h": 1600, "scale": 0.5396},  // scale: 원본 좌표 × scale = 웹 이미지 좌표
+  "notices": [{"id": 13, "box": [x0, y0, x1, y1], "text": "..."}],                      // 원본 좌표
+  "profiles": {
+    "A4": {
+      "label": "A4 인쇄", "decision": "수정안", "summary": "위험고지만 고친 완성본을 만들었습니다.",
+      "grade": "A",                         // A: 그대로 써도 됨 / B: 완성본이지만 확인할 것 있음
+      "grade_reasons": [],                  // B일 때 사유 (쉬운 문장)
+      "checks": [{"id": "A2", "label": "명암비", "help": "...", "before": 2.54, "after": 3.4, "threshold": 3.0,
+                  "pass_before": false, "pass_after": true}],
+      "problems": [{"check": "A2", "label": "명암비", "text": "명암비 2.54 (기준 3.0 이상)", "boxes": [[...]]}],  // 원본 위 표시
+      "result": {"src": ".../A4_result.jpg", "w": ..., "h": ..., "scale": ..., "changed_boxes": [[...]]},     // 완성본 위 표시
+      "method": {"name": "A", "label": "...", "explain": "고지 영역 안에서 줄 간격만 정리했습니다."},
+      "alternatives": [{"name": "C", "label": "...", "passed": true, "recommended": false, "image": {...}, "why_not": [], "explain": "..."}],
+      "added_text": [{"check": "B3", "text": "...", "needs_input": false, "evidence_check": false}],
+      "designer_brief": null
+    }
+  }
+}
+```
+
+**영상 광고** `ads/V110.json`
+
+```jsonc
+{
+  "id": "V110", "kind": "video", "duration": 15.0, "size": [1920, 1080],
+  "decision": "수정안", "summary": "...", "grade": "A", "grade_reasons": [],
+  "checks": [...],
+  "timeline": {
+    "duration": 15.0, "required_seconds": 5.0,          // A5 기준선 (영상 길이의 1/3)
+    "before": [{"start": 10.4, "end": 13.0, "kind": "original", "label": "원래 고지"}],
+    "after":  [{"start": 5.1, "end": 7.0, "kind": "moved", "label": "같은 자막을 빈 자리로 옮겨 표시"}, ...],
+    "after_applied": true                               // false면 제안 타임라인 (디자이너 검토)
+  },
+  "keyframes": [{"t": 11.9, "segment_kind": "original", "label": "11.9초 · 원래 구간",
+                 "before": {"src": "...", "w": ..., "h": ..., "scale": ...}, "after": {...}, "boxes": [[...]]}],
+  "edit_steps": ["자막 9: ..."], "why_not": []
+}
+```
+
+화면 동작 예: 타임라인 구간 클릭 → 같은 `segment_kind`의 `keyframes` 전/후 표시, 결과 이미지 위에 `changed_boxes`(초록), 원본 위에 `problems[].boxes`(빨강·주황) 표시.
+
 ## 리포트 연동 (`report_input.json`)
 
 서비스 결과 화면의 리포트 요약은 이 파일 하나만 읽으면 되도록 모아 둠 (`python export_summary.py`).

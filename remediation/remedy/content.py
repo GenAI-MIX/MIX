@@ -59,7 +59,32 @@ def find_blocks(ad, quote):
     return hits
 
 
-def plan(ad, judge, phrases):
+def load_suggest(suggest_dir, ad_id):
+    """05 추천 멘트 (rag/suggest.py 결과). 표현 검토 항목에 대안 문구 2개를 붙이는 데 씀."""
+    if not suggest_dir:
+        return None
+    p_ = Path(suggest_dir) / f"{ad_id}.json"
+    return json.loads(p_.read_text(encoding="utf-8")) if p_.exists() else None
+
+
+def alternatives_for(sug, check_id, quote):
+    """같은 항목·같은 원문의 대안 문구. 재검사 '통과'를 앞으로."""
+    if not sug:
+        return []
+    cands = [r for r in sug.get("rewrite", []) if r.get("check_id") == check_id]
+    if quote:
+        same = [r for r in cands if _norm(r.get("원문", "")) == _norm(quote)]
+        cands = same or cands
+    out = []
+    for r in cands[:1]:
+        for a in r.get("대안", []):
+            out.append({"text": a.get("text"), "changed": a.get("바꾼 점"), "fill": a.get("채워야 할 값", []),
+                        "recheck": (a.get("재검사") or {}).get("결과"), "recheck_reason": (a.get("재검사") or {}).get("이유")})
+    order = {"통과": 0, "근거 필요": 1, "불통과": 2}
+    return sorted(out, key=lambda x: order.get(x["recheck"], 3))
+
+
+def plan(ad, judge, phrases, sug=None):
     """반환: {'add': [{'check_id','verdict','text','placeholder','reason'}], 'flag': [...], 'product': ...}"""
     out = {"add": [], "flag": [], "product": None, "model": None}
     if not judge:
@@ -93,5 +118,6 @@ def plan(ad, judge, phrases):
                                 "ad_quote": it.get("ad_quote", ""), "suggest": phrases["suggest"][cid],
                                 "boxes": find_blocks(ad, it.get("ad_quote", "")),
                                 "evidence_issue": it.get("issues") or None,
+                                "alternatives": alternatives_for(sug, cid, it.get("ad_quote", "")),
                                 "reason": it.get("reason", ""), "card_ids": it.get("card_ids", "")})
     return out

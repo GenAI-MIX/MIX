@@ -113,3 +113,78 @@ def label(s):
     cv = {"detail": "상세페이지", "portrait": "세로", "square": "정사각", "banner": "가로 배너"}[s["canvas"]]
     bg = {"flat": "단색", "gradient": "그라데이션", "photo": "사진"}[s["background"]]
     return f"{cv} · {CONTAINER[s['container']]} · {bg} 배경"
+
+
+def graphic_boxes(img, ad, region, exclude_ids=(), min_area_frac=0.0006):
+    """글자 말고도 건드리면 안 되는 요소(QR·혜택 박스·아이콘·로고 그림)를 찾음.
+    region 안에서 배경색(가장 흔한 색)과 뚜렷이 다른 픽셀 덩어리 → 상자 목록. exclude_ids 블록(고칠 고지 글자)은 뺌."""
+    H, W = img.shape[:2]
+    x0, y0, x1, y1 = [int(v) for v in region]
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return []
+    f = 4                                               # 1/4로 줄여서 계산
+    sub = img[y0:y1:f, x0:x1:f].astype(float)
+    # 배경: 줄 방향·칸 방향 중앙값 (그라데이션 배경도 따라감). 둘 다와 뚜렷이 다르면 요소
+    row_bg = np.median(sub, axis=1, keepdims=True)
+    col_bg = np.median(sub, axis=0, keepdims=True)
+    mask = (np.abs(sub - row_bg).sum(axis=2) > 70) & (np.abs(sub - col_bg).sum(axis=2) > 70)
+    for b in ad["ocr_blocks"]:                          # 고칠 고지 글자 자리는 요소가 아님
+        if b["id"] in exclude_ids:
+            bx0, by0, bx1, by1 = b["bbox"]
+            mask[max(0, (by0 - y0) // f - 1):(by1 - y0) // f + 2, max(0, (bx0 - x0) // f - 1):(bx1 - x0) // f + 2] = False
+    # 가까운 픽셀을 이어 붙인 뒤 연결 요소
+    m2 = mask.copy()
+    for _ in range(1):
+        p = np.pad(m2, 1)
+        m2 = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    lab = np.zeros(m2.shape, int)
+    boxes, cur = [], 0
+    hh, ww = m2.shape
+    for sy, sx in zip(*np.nonzero(m2)):
+        if lab[sy, sx]:
+            continue
+        cur += 1
+        stack = [(sy, sx)]
+        lab[sy, sx] = cur
+        ys, xs = [sy, sy], [sx, sx]
+        n = 0
+        while stack:
+            y, x = stack.pop()
+            n += 1
+            ys[0], ys[1] = min(ys[0], y), max(ys[1], y)
+            xs[0], xs[1] = min(xs[0], x), max(xs[1], x)
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < hh and 0 <= nx < ww and m2[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = cur
+                    stack.append((ny, nx))
+        bw, bh = (xs[1] - xs[0] + 1) * f, (ys[1] - ys[0] + 1) * f
+        if n * f * f >= min_area_frac * W * H and bw * bh < 0.6 * (x1 - x0) * (y1 - y0):   # 영역 대부분을 덮는 면은 배경
+            boxes.append([x0 + xs[0] * f, y0 + ys[0] * f, x0 + (xs[1] + 1) * f, y0 + (ys[1] + 1) * f])
+    return boxes
+
+
+def emphasis_colors(img, blocks):
+    """원본 고지 안에 강조색(한 줄 안 다른 색 글자)이 있는지. 다시 쓰면 사라지는 타이포 정보라 등급 판단에 씀."""
+    from .color import delta_e
+    for b in blocks:
+        x0, y0, x1, y1 = [int(v) for v in b["bbox"]]
+        reg = img[y0:y1, x0:x1]
+        if reg.size == 0:
+            continue
+        ink = ink_mask(to_gray(reg))
+        px = reg[ink].astype(float)
+        if len(px) < 60:
+            continue
+        lum = px @ np.array([0.299, 0.587, 0.114])
+        core = px[np.abs(lum - np.median(lum)) < 200]
+        # 색상이 다른 두 무리로 나눠 봄 (가장 먼 두 점 기준)
+        a = core[np.argmax(np.abs(core - core.mean(0)).sum(1))]
+        bb = core[np.argmax(np.abs(core - a).sum(1))]
+        da = np.abs(core - a).sum(1); db = np.abs(core - bb).sum(1)
+        g1, g2 = core[da < db], core[da >= db]
+        if min(len(g1), len(g2)) < 0.15 * len(core):
+            continue
+        if delta_e(g1.mean(0), g2.mean(0)) > 35:
+            return True
+    return False

@@ -6,6 +6,7 @@ paths:
   video_json: data/processed/video/json        # 주연 영상 전처리 결과
   video_out: data/processed/remediation/video
   judge_dir: ../rag/outputs                  # 05 LLM 판정 결과 (가윤). remediation/ 기준 상대경로
+  suggest_dir: ../rag/outputs/suggest        # 05 추천 멘트 (rag/suggest.py) — 표현 검토에 대안 문구로 붙임
   judge_model: gpt-6-luna                    # {ad_id}__{judge_model}.json만 읽음 (모델이 섞이지 않게)
 
 # 05 판정 노트북(rag/05)의 코드 판정 기준과 같은 값
@@ -42,6 +43,7 @@ ladder:
   max_trim: 0.06            # T안: 사진 아래쪽은 원본 높이의 이 비율까지만 다듬음
   min_visual_scale_combo: 0.86  # 조합안: 다른 방법과 나눠 쓸 때 비주얼 축소 한도
   min_visual_scale: 0.9     # C안: 위쪽 비주얼은 이 배율까지만 줄임
+  video_max_size_factor: 2.5   # 영상: 이보다 크게 키워야 하면 원래 자막 형태가 깨짐 → 디자이너 검토
   video_static_diff: 8      # 영상: 고지 구간 처음·끝 프레임의 평균 색 차이가 이 미만이면 정지 배경
   seam_max_diff: 5          # 늘릴 줄과 위아래 줄의 평균 색 차이가 이보다 크면(옆 단 글자가 걸림) L4
 

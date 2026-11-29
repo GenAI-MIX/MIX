@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .color import contrast, delta_e, fit_ink, luminance, palette, pick_ink
 from .measure import analyze_block
-from .render import erase, lines_of, wrap
+from .render import erase, extract_words, ink_color, lines_of, paste_word, scale_word, split_word, wrap
 
 
 def grab(video, t, dst):
@@ -22,19 +22,28 @@ def grab(video, t, dst):
     return Image.open(dst).convert("RGB")
 
 
-def checks(m, duration, th):
+def checks(m, duration, th, product=None):
+    """05와 같은 기준. A5(노출 시간)는 05처럼 투자성 상품에만 (상품유형을 모르면 적용), 1/3과 반올림 없이 비교.
+    A2 명암비를 잴 수 없으면(null) 05처럼 '확인 필요'로 표시 (ok=None, needs_check=True)."""
     d = duration or 0
     e = m.get("risk_exposure_s") or 0
     vp = (m.get("risk_display_min_pt") or {}).get("mobile_landscape")
+    a5_applies = product in (None, "", "투자성")
     rows = [("A2", "명암비", m.get("risk_contrast_min"), th["contrast"], ">="),
             ("A4", "헤드라인 대비", m.get("risk_headline_ratio_min"), th["ratio_video"], ">="),
-            ("A5", "노출 비율", round(e / d, 3) if d else None, round(th["exposure_frac"], 3), ">="),
+            ("A5", "노출 비율", (e / d) if d and a5_applies else None, 1 / 3, ">="),
             ("A6", "초당 글자 수", m.get("risk_cps_max"), th["cps"], "<="),
             ("A7", "글자 크기(pt)", vp, th["video_pt"], ">=")]
     out = []
     for i, n, v, t, op in rows:
         ok = None if v is None else bool(v >= t if op == ">=" else v <= t)
-        out.append({"id": i, "name": n, "value": v, "threshold": t, "op": op, "ok": ok})
+        row = {"id": i, "name": n, "value": round(v, 3) if isinstance(v, float) else v, "threshold": round(t, 3), "op": op, "ok": ok}
+        if i == "A5" and not a5_applies:
+            row["note"] = "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+        if i == "A2" and v is None and m.get("n_risk_cards"):
+            row["needs_check"] = True
+            row["note"] = "명암비를 잴 수 없음 — 화면에서 확인 필요 (05: 확인필요)"
+        out.append(row)
     return out
 
 
@@ -48,7 +57,7 @@ def union_len(windows):
     return tot
 
 
-def plan_timeline(ad, th, margin):
+def plan_timeline(ad, th, margin, a5=True):
     """고지 노출 구간을 늘릴 계획. 반환: {card_id: (new_start, new_end)}, 메모."""
     D = ad["duration"]
     exps = ad.get("risk_exposures", [])
@@ -63,7 +72,7 @@ def plan_timeline(ad, th, margin):
             windows[e["id"]][0] = a
             notes.append(f"A6: 자막 {e['risk_chars']}자를 읽을 시간 확보 → {e['t_start']:.1f}초가 아니라 {a:.1f}초부터 표시")
     # A5: 전체 노출이 영상의 1/3 미만 → 글자가 가장 많은 정지 자막을 앞 장면까지 유지
-    need_total = D * th["exposure_frac"] * margin
+    need_total = D * th["exposure_frac"] * margin if a5 else 0.0     # A5는 투자성에만 (05와 같음)
     have = union_len(windows.values())
     statics = [e for e in exps if e.get("kind") == "static" and e.get("text_card_id") is not None]
     if have < need_total and statics:
@@ -85,7 +94,7 @@ def plan_timeline(ad, th, margin):
 class CardFix:
     """정지 고지 자막 하나를 다시 그린 오버레이 두 장: main(원래 구간: 원래 글자를 지우고 덮음), ext(늘린 구간: 띠+글자)."""
 
-    def __init__(self, frame, card, blocks, obstacles, h_target, fonts, mcfg, th, ladder, static=True):
+    def __init__(self, frame, card, blocks, obstacles, h_target, fonts, mcfg, th, ladder, static=True, extra=()):
         W, H = frame.size
         img = np.asarray(frame).copy()
         lines = lines_of(blocks)
@@ -97,9 +106,11 @@ class CardFix:
         h0 = float(np.median([b["h_px"] for b in blocks if b.get("h_px")] or [y1 - y0]))
         same = [o for o in obstacles if o[1] < y1 and o[3] > y0]
         gap = 0.8 * h0
-        lw = max([o[2] for o in same if o[2] <= x0 + 2] + [0.04 * W]) + gap
-        rw = min([o[0] for o in same if o[0] >= x1 - 2] + [0.96 * W]) - gap
+        lw = max([o[2] + gap for o in same if o[2] <= x0 + 2] + [min(0.04 * W, x0)])
+        rw = min([o[0] - gap for o in same if o[0] >= x1 - 2] + [max(0.96 * W, x1)])
         font = fonts.font_for(weight, h_target)
+        # 원래 줄 구조 유지: 글머리표 목록이거나 줄이 몇 줄 안 되면 원래 줄마다 줄바꿈 (한 문단으로 합치지 않음)
+        bullet = (sum(1 for l in lines if l["text"].lstrip()[:1] in "■•※*·-▶●") >= max(2, len(lines) // 2)) or len(lines) <= 6
         text = " ".join(l["text"] for l in lines)          # 자막은 한 문단으로 다시 줄바꿈 (짧은 꼬리 줄 방지)
         tops = [l["bbox"][1] for l in lines]
         pr = float(np.clip(np.median(np.diff(tops)) / h0 if len(lines) > 1 else 1.5, 1.25, 1.8))
@@ -109,19 +120,60 @@ class CardFix:
         safe_b, safe_t = H * 0.955, H * 0.05
         gap = 0.8 * h0
 
+        # 원본 글자 픽셀 재배치: 원래 글꼴·강조색·기호·철자를 그대로 (다시 타이핑하지 않음)
+        wl = [extract_words(img, l["bbox"], h0) for l in lines] if h0 >= 8 and h_target / h0 <= 2.4 else [None]
+        self.pixel = all(w is not None for w in wl)
+        sc = h_target / h0
+        words_by_line = [[scale_word(w, sc) for w in ws] for ws in wl] if self.pixel else None
+        if self.pixel:
+            fg = ink_color([w for ws in words_by_line for w in ws])
+            ext_ = [np.nonzero(w["a"].max(axis=1) > 0.3)[0] for ws in words_by_line for w in ws]
+            ext_ = [e[-1] - e[0] + 1 for e in ext_ if len(e)]
+            # 원본 줄 간격을 그대로 따르되(1.25배 하한 없음), 글자끼리 닿지만 않게
+            orig_pr = float(np.median(np.diff(tops)) / h0) if len(lines) > 1 else 1.5
+            pitch = h_target * max(orig_pr, 1.0)
+            if ext_:
+                pitch = max(pitch, 1.12 * float(max(ext_)))      # 가장 큰 글자(굵은 줄 포함)도 겹치지 않게
+        wsp = 0.3 * h_target
+        extra_lines = list(extra)
+
         def layout(width):
-            tl = wrap(text, font, width)
+            if self.pixel:
+                wbl = [[p_ for w in ws for p_ in split_word(w, width)] for ws in words_by_line]
+                widths = [sum(w["a"].shape[1] for w in ws) + wsp * (len(ws) - 1) for ws in wbl]
+                if max(widths) <= width * 1.03:      # 원래 줄이 들어가면 줄바꿈을 바꾸지 않음
+                    tl = [("px", ws) for ws in wbl]
+                else:
+                    tl, cur, cw = [], [], 0.0
+                    for w in [w for ws in wbl for w in ws]:
+                        ww = w["a"].shape[1]
+                        if cur and cw + wsp + ww > width:
+                            tl.append(("px", cur)); cur, cw = [], 0.0
+                        cw += (wsp if cur else 0) + ww
+                        cur.append(w)
+                    if cur:
+                        tl.append(("px", cur))
+            else:
+                # 글머리표 목록이면 원래 줄 구조를 지킴 (항목마다 줄바꿈)
+                tl = [t for l in lines for t in wrap(l["text"], font, width)] if bullet else wrap(text, font, width)
+            tl = tl + [t for e in extra_lines for t in wrap(e, font, width)]
             return tl, pitch * (len(tl) - 1) + h_target * 1.45
 
         def span(t_, b_, cx_):
             rowo = [o for o in obstacles if o[1] < b_ + gap / 2 and o[3] > t_ - gap / 2]
             if any(o[0] < cx_ < o[2] for o in rowo):
                 return None
-            l_ = max([o[2] for o in rowo if o[2] <= cx_] + [0.04 * W]) + gap
-            r_ = min([o[0] for o in rowo if o[0] >= cx_] + [0.96 * W]) - gap
+            # 기본 좌우 한계는 화면 4% 여백, 단 원래 고지가 그보다 넓게 쓰였으면 원래 폭까지 허용
+            l_ = max([o[2] + gap for o in rowo if o[2] <= cx_] + [min(0.04 * W, x0)])
+            r_ = min([o[0] - gap for o in rowo if o[0] >= cx_] + [max(0.96 * W, x1)])
             return (l_, r_) if r_ - l_ > max(0.25 * W, 6 * h_target) else None
 
         orig_w = max(x1 - x0, 8 * h_target)
+        # 고지 형태 유지 조건: 원래 단 폭보다 좁아지지 않음(원래가 넓으면 화면 폭 60% 이상), 블록 높이 ≤ 화면 20%,
+        # 줄 수 ≤ 원래의 2배. 화면 가운데가 아니라 위·아래 가장자리 띠에만 둠 → 못 맞추면 자동 수정안을 내지 않음
+        min_w = max(0.9 * (x1 - x0), 0.6 * W if (x1 - x0) > 0.5 * W else 0)
+        max_lines = max(2 * len(lines), 3) + 2 * len(extra)
+        max_bh = max(0.2 * H, 1.5 * (y1 - y0) * h_target / h0)    # 원래 고지 블록이 이미 크면 그 비율까지
         chosen, last = None, None
         for anchor, yb in (("bottom", y1), ("bottom", max(y1, safe_b)), ("top", safe_t)):
             for cx in ((x0 + x1) / 2, W / 2):
@@ -133,30 +185,40 @@ class CardFix:
                     if sp is None:
                         break
                     half = min(cx - sp[0], sp[1] - cx)
-                    new_w = min(2 * half, 0.9 * W)
+                    new_w = min(2 * half, max(0.9 * W, x1 - x0))
                     if abs(new_w - width) < 4:
                         break
                     width = new_w
                 tl, bh = layout(width)
                 top_, bot_ = (yb - bh, yb) if anchor == "bottom" else (yb, yb + bh)
                 al, ar = cx - width / 2, cx + width / 2
-                ok_ = (top_ >= 0.03 * H and bot_ <= H * 0.985 and
+                shape_ok = (width >= min_w - 2 and bh <= max_bh and len(tl) <= max_lines
+                            and (bot_ >= 0.75 * H or top_ <= 0.25 * H))
+                ok_ = (shape_ok and top_ >= 0.03 * H and bot_ <= H * 0.985 and
                        not any(o[3] > top_ and o[1] < bot_ and o[0] < ar and o[2] > al for o in obstacles))
-                last = last or (al, ar, tl, top_, bot_)
+                self.tried = getattr(self, "tried", []) + [{"anchor": anchor, "cx": round(cx), "width": round(width), "min_w": round(min_w),
+                                                             "bh": round(bh), "max_bh": round(max_bh), "lines": len(tl),
+                                                             "max_lines": max_lines, "top": round(top_), "bot": round(bot_),
+                                                             "shape_ok": shape_ok, "ok": ok_}]
+                if shape_ok and last is None:
+                    last = (al, ar, tl, top_, bot_)
                 if ok_:
                     chosen = (al, ar, tl, top_, bot_)
                     break
             if chosen:
                 break
+        self.shape_fail = chosen is None
         if chosen is None:
-            chosen = last
+            # 형태를 지키는 자리가 없음 → 원래 자리·폭 그대로 (결과로 내보내지 않고 디자이너 검토)
+            tl, bh = layout(x1 - x0)
+            chosen = last or (x0, x1, tl, y1 - bh, y1)
         avail_l, avail_r, text_lines, top, bottom = chosen
         self.placement = ("원래 자리" if abs(bottom - y1) < 2 and abs((avail_l + avail_r) / 2 - (x0 + x1) / 2) < 2
                           else "자리 조정 (겹침 피함)")
-        self.fail = []
+        self.fail = ["원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"] if self.shape_fail else []
         if top < 0.03 * H:
             self.fail.append("화면 위쪽까지 넘침")
-        if any(o[3] > top and o[1] < bottom and o[0] < avail_r and o[2] > avail_l for o in obstacles):
+        if not self.shape_fail and any(o[3] > top and o[1] < bottom and o[0] < avail_r and o[2] > avail_l for o in obstacles):
             self.fail.append("어느 자리에 두어도 다른 글자와 겹침")
         # 원래 자리 정렬: 원래 줄들이 가운데 정렬이면 가운데, 아니면 왼쪽
         cents = [(l["bbox"][0] + l["bbox"][2]) / 2 for l in lines]
@@ -177,12 +239,20 @@ class CardFix:
         d0 = ImageDraw.Draw(Image.new("RGB", (W, H)))
         asc = font.getbbox("가")[1]
         for i, t in enumerate(text_lines):
+            if isinstance(t, tuple):
+                tw = sum(w["a"].shape[1] for w in t[1]) + wsp * (len(t[1]) - 1)
+                x = (avail_l + avail_r - tw) / 2 if center else avail_l
+                y = top + i * pitch                      # 글자 윗선
+                rows.append((x, y, t))
+                boxes.append([int(x) - 2, int(y) - 3, int(x + tw) + 2, int(y + h_target * 1.3) + 3])
+                continue
             tw = font.getlength(t)
             x = (avail_l + avail_r - tw) / 2 if center else avail_l
             y = top + i * pitch - asc
             bb = d0.textbbox((x, y), t, font=font)
             rows.append((x, y, t))
             boxes.append([int(bb[0]) - 2, int(bb[1]) - 3, int(bb[2]) + 2, int(bb[3]) + 3])
+        self.sp = wsp
         self.rows, self.boxes = rows, boxes
         tb = [min(b[0] for b in boxes) - pad, min(b[1] for b in boxes) - pad, max(b[2] for b in boxes) + pad,
               max(b[3] for b in boxes) + pad]
@@ -204,7 +274,7 @@ class CardFix:
         if ink is None:
             ink = fg
         self.ink, self.how = ink, how
-        self.info = {"card": card["id"], "font": fonts.name(weight), "h_before_px": h0, "h_after_px": round(h_target, 1),
+        self.info = {"card": card["id"], "text_source": "원본 글자 그대로" if self.pixel else "OCR", "font": fonts.name(weight), "h_before_px": h0, "h_after_px": round(h_target, 1),
                      "size_factor": round(h_target / h0, 2), "lines": len(text_lines), "fg": fg, "ink": ink,
                      "ink_how": how, "center": bool(center), "static_bg": bool(static)}
         m = Image.new("L", (W, H), 0)
@@ -215,17 +285,51 @@ class CardFix:
         main = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         if static:
             main.alpha_composite(patch)
-        if self.need_local_fade:
-            main.alpha_composite(self.local_fade(np.median(reg.reshape(-1, 3), axis=0)))
-        main.alpha_composite(self.text_layer(ink))
+        if self.need_local_fade:      # 글자색만으로 안 되면 외곽선 (배경은 덮지 않음)
+            main.alpha_composite(self.outline_layer(ink, np.median(reg.reshape(-1, 3), axis=0)))
+            self.how = "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)"
+            self.info["ink_how"] = self.how
+        else:
+            main.alpha_composite(self.text_layer(ink))
         self.main = main
 
+    def outline_layer(self, ink, bg, dx=0, dy=0):
+        """박스 없이 글자 테두리만: 방송 자막처럼 얇은 외곽선 + 부드러운 그림자 (배경 색조를 어둡게/밝게 한 색)."""
+        txt = self.text_layer(ink, dx, dy)
+        a = txt.getchannel("A")
+        r = max(1, int(round(self.size[1] / 540)))          # 1080p 기준 2px
+        grown = a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(r * 0.8))
+        col = fit_ink([int(v) for v in bg], ink, self.target_c * 1.4)
+        lay = Image.new("RGBA", self.size, tuple(int(v) for v in col) + (0,))
+        lay.putalpha(grown.point(lambda v: min(255, int(v * 1.6))))
+        lay.alpha_composite(txt)
+        return lay
+
     def text_layer(self, ink, dx=0, dy=0):
+        """글자 층: 원본 글자 조각은 색만 (ink - 원래색)만큼 옮겨 붙이고, 덧붙인 문구는 같은 색 글꼴로."""
         W, H = self.size
-        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        rgb = np.zeros((H, W, 3), float)
+        al = np.zeros((H, W, 1), float)
+        shift = np.array(ink, float) - np.array(self.fg, float)
+        for x, y, t in self.rows:
+            if isinstance(t, tuple):
+                xx = x + dx
+                for w in t[1]:
+                    hh, ww = w["a"].shape
+                    yy, x_ = int(round(y + dy - w["pad"])), int(round(xx))
+                    ya, xa, yb, xb = max(0, yy), max(0, x_), min(H, yy + hh), min(W, x_ + ww)
+                    if yb > ya and xb > xa:
+                        a_ = w["a"][ya - yy:yb - yy, xa - x_:xb - x_][..., None]
+                        c_ = np.clip(w["c"][ya - yy:yb - yy, xa - x_:xb - x_] + shift, 0, 255)
+                        keep = a_ > al[ya:yb, xa:xb]
+                        rgb[ya:yb, xa:xb] = np.where(keep, c_, rgb[ya:yb, xa:xb])
+                        al[ya:yb, xa:xb] = np.maximum(al[ya:yb, xa:xb], a_)
+                    xx += ww + self.sp
+        lay = Image.fromarray(np.concatenate([rgb, al * 255], axis=2).clip(0, 255).astype(np.uint8), "RGBA")
         dd = ImageDraw.Draw(lay)
         for x, y, t in self.rows:
-            dd.text((x + dx, y + dy), t, font=self.font, fill=tuple(int(v) for v in ink) + (255,))
+            if not isinstance(t, tuple):
+                dd.text((x + dx, y + dy), t, font=self.font, fill=tuple(int(v) for v in ink) + (255,))
         return lay
 
     def local_fade(self, bg, dx=0, dy=0):
@@ -248,9 +352,10 @@ class CardFix:
         W, H = self.size
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         if ink is None:
-            lay.alpha_composite(self.local_fade(np.median(np.asarray(bg_pixels).reshape(-1, 3), axis=0), dx, dy))
-            ink, how = self.fg, "글자 바로 뒤만 원래 톤으로 부드럽게 가라앉힘"
-        lay.alpha_composite(self.text_layer(ink, dx, dy))
+            ink, how = self.fg, "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)"
+            lay.alpha_composite(self.outline_layer(ink, np.median(np.asarray(bg_pixels).reshape(-1, 3), axis=0), dx, dy))
+        else:
+            lay.alpha_composite(self.text_layer(ink, dx, dy))
         return lay, ink, how
 
 

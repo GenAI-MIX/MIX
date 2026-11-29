@@ -157,7 +157,7 @@ def video_case(im, d, rec, color, lines):
             size=23, width=px - 200, color=SUB)
     fr = (rec.get("frames") or [None])[0]
     ms = [m for m in rec.get("measured", []) if fr and abs(m.get("t", -1) - fr["t"]) < 0.05]
-    if not fr or not ms:
+    if rec["decision"] != "수정안" or not fr or not fr.get("after") or not ms:
         return
     x0 = min(m["bbox"][0] for m in ms); y0 = min(m["bbox"][1] for m in ms)
     x1 = max(m["bbox"][2] for m in ms); y1 = max(m["bbox"][3] for m in ms)
