@@ -64,13 +64,13 @@
 |---|---|
 | `product` | 상품유형 (투자성/보장성/대출성/예금성/전체/범위밖). 06 `phrases.yaml`의 `products`와 같은 값 |
 | `model` | 판정 모델 |
-| `items[]` | `check_id`, `item`, `verdict`, `source`(code/llm), `measure`, `ad_quote`, `reason`, `card_ids`(**리스트**, 샘플 파일은 빈 문자열), `quote`, `issues`, `recheck`, `post_rule`(새로 추가: 판정 뒤 보정 규칙으로 바뀐 경우 `규칙: 이전→이후`) |
+| `items[]` | `check_id`, `item`, `verdict`, `source`(code/llm), `measure`, `ad_quote`, `reason`, `card_ids`(**리스트**, 샘플 파일은 빈 문자열), `quote`, `issues`, `recheck`, `post_rule`·`pre_rule_verdict`·`pre_rule_reason`(새로 추가: 판정 뒤 보정 규칙으로 바뀐 경우 `규칙: 이전→이후`와 보정 전 판정·이유) |
 | `post_rules` | (새로 추가) 판정 뒤 보정 규칙으로 바뀐 항목 목록 `[{check_id, rule, before, after}]`. 06은 쓰지 않음 |
 | `retrieved_cards` | (새로 추가) 묶음 AD/B/CE별로 LLM에 넘긴 근거 카드 목록. 06은 쓰지 않음 |
 
 상품유형 분류(이번 커밋): JSON의 `product`(ETF·증권)가 있으면 투자성으로 정합니다. 그 밖에는 유형별 키워드를 모두 찾습니다. 한 유형만 나오고 '연금'이 없으면 그 유형으로 확정하고, 여러 유형이 섞이거나 '연금'이 있거나 아무 유형도 안 나오면 LLM(gpt-6-luna)이 광고 문구 앞부분과 브랜드를 보고 정합니다. 판정 JSON의 `product_by`(json/keyword/llm/override)와 `product_reason`에 근거가 남습니다. 이미지 126건: 투자성 65 · 예금성 28 · 범위밖 23 · 대출성 9 · 보장성 1. 이전 분류에서 45건이 바뀌었습니다(신용카드·통신 요금제·환전 서비스는 범위밖, 적금·통장은 예금성 등). 범위밖 광고는 공통 항목만 검사하므로, 06에서도 투자성 전용 문구(B3·B7·B8·D1 등)는 추가되지 않습니다.
 
-판정 뒤 보정 규칙(feat/judge-videos): 범위밖 광고는 B1~B12를 `해당없음`으로 바꿉니다. 이미지 범위밖 23건에서 B 항목 69개가 바뀌었습니다(적합→해당없음 46 · 확인필요→해당없음 18 · 위반→해당없음 5: P015·P030·P051·P063·P090 B1). `content.py`는 `위반`·`확인필요`만 문구 추가 대상으로 보므로, 이 23건에는 B1·B2·B5 문구가 더 이상 추가되지 않습니다. 06 코드는 고치지 않았습니다.
+판정 뒤 보정 규칙(feat/judge-videos, `rag/post_rules.py`): 범위밖 광고는 B1~B12를 `해당없음`으로 바꿉니다. 영상 규칙(화면 고지 0건 측정 영상의 문구 없음 B 위반 → 확인필요)은 이미지에 적용되지 않습니다. 이미지 범위밖 23건에서 B 항목 69개가 바뀌었습니다(적합→해당없음 46 · 확인필요→해당없음 18 · 위반→해당없음 5: P015·P030·P051·P063·P090 B1). `content.py`는 `위반`·`확인필요`만 문구 추가 대상으로 보므로, 이 23건에는 B1·B2·B5 문구가 더 이상 추가되지 않습니다. 06 코드는 고치지 않았습니다.
 
 ## 영상 (`remediate_video.py`)
 

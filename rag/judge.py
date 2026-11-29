@@ -457,60 +457,22 @@ def output_name(ad_id, model):
 
 
 # ---------- 10-1. 판정 뒤 보정 규칙 (LLM 판정·위반 재확인 다음 단계) ----------
-# 1) 범위밖 광고(카드·브랜드 홍보 등)는 특정 금융상품 광고가 아니므로 B1~B12 → 해당없음
-# 2) 영상에서 B '위반'인데 ad_quote가 비어 있는(문구가 없어서 위반인) 경우 → 확인필요
-#    - 위험고지가 0건으로 측정됨(A1 확인필요) → reason 앞에 '[측정 누락 가능]'
-#    - 영상에 음성이 있음(has_audio) → reason 앞에 '[음성 고지 미확인: STT 없음]'
-#    (둘 다 해당하면 두 표시를 모두 붙임)
-# 바뀐 항목은 item['post_rule']에 규칙·이전 판정을 남기고, 이미 보정된 항목은 다시 바꾸지 않습니다.
-TAG_OUT_OF_SCOPE = '[범위밖: 특정 금융상품 광고 아님]'
-TAG_MEASURE = '[측정 누락 가능]'
-TAG_AUDIO = '[음성 고지 미확인: STT 없음]'
+# 규칙 내용은 post_rules.py (eval/evaluate.py도 같은 규칙을 저장된 결과에 적용)
+from post_rules import apply_post_rules  # noqa: E402
 
 
-def apply_post_rules(items, ad, ptype):
-    """items(판정 dict 목록)를 그 자리에서 고치고, 바뀐 내역 목록을 돌려줍니다."""
-    by_id = {it['check_id']: it for it in items}
-    a1_missing = (by_id.get('A1') or {}).get('verdict') == '확인필요'
-    audio = bool(ad.get('has_audio'))
-    log = []
-    for it in items:
-        cid = str(it['check_id'])
-        if not re.fullmatch(r'B\d+', cid) or it.get('post_rule'):
-            continue
-        before = it['verdict']
-        if ptype == '범위밖':
-            if before == '해당없음':
-                continue
-            rule = 'out_of_scope'
-            it['verdict'] = '해당없음'
-            it['reason'] = (f"{TAG_OUT_OF_SCOPE} 카드·브랜드 홍보 등 특정 금융상품 광고가 아니므로 필수 내용(B) 항목은 적용하지 않음."
-                            f" (보정 전 {before}: {it.get('reason', '')})")
-        elif is_video(ad) and before == '위반' and not str(it.get('ad_quote', '')).strip():
-            tags = ([TAG_MEASURE] if a1_missing else []) + ([TAG_AUDIO] if audio else [])
-            if not tags:
-                continue
-            rule = '+'.join((['measure_missing'] if a1_missing else []) + (['no_stt'] if audio else []))
-            it['verdict'] = '확인필요'
-            it['reason'] = ''.join(tags) + ' ' + str(it.get('reason', ''))
-        else:
-            continue
-        it['post_rule'] = f'{rule}: {before}→{it["verdict"]}'
-        log.append({'check_id': cid, 'rule': rule, 'before': before, 'after': it['verdict']})
-    return log
-
-
-RESULT_COLUMNS = ['check_id', 'item', 'verdict', 'source', 'measure', 'ad_quote', 'reason', 'card_ids', 'quote', 'issues', 'recheck', 'post_rule']
+RESULT_COLUMNS = ['check_id', 'item', 'verdict', 'source', 'measure', 'ad_quote', 'reason', 'card_ids', 'quote', 'issues', 'recheck',
+                  'post_rule', 'pre_rule_verdict', 'pre_rule_reason']
 
 
 def reapply_post_rules(ad_id, model, out_dir=None):
     """저장된 판정 결과에 보정 규칙만 다시 적용해 .json·.csv를 갱신합니다 (LLM 호출 없음).
-    돌려주는 값: 이번에 새로 바뀐 내역 목록"""
+    돌려주는 값: 보정 규칙으로 바뀐 항목 목록 (이전 보정은 되돌린 뒤 다시 적용)"""
     out_dir = Path(out_dir) if out_dir else OUT_DIR
     path = out_dir / output_name(ad_id, model)
     record = json.loads(path.read_text(encoding='utf-8'))
-    log = apply_post_rules(record['items'], load_ad(ad_id), record['product'])
-    record['post_rules'] = record.get('post_rules', []) + log
+    log = apply_post_rules(record['items'], load_ad(ad_id), record['product'])   # 이전 보정을 되돌린 뒤 다시 적용
+    record['post_rules'] = log
     path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
     pd.DataFrame(record['items']).reindex(columns=RESULT_COLUMNS).fillna('') \
       .to_csv(path.with_suffix('.csv'), index=False, encoding='utf-8-sig')
