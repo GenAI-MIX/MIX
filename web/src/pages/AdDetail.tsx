@@ -283,17 +283,36 @@ function ChecksSection({ r }: { r: AdReport }) {
       )}
       {areas.length === 0 ? (
         <div className="card muted small">{r.meta.warnings[0] ?? '항목 판정 결과가 없어요.'}</div>
-      ) : areas.map(a => (
-        <details key={a.area} className="fold" open={(a.counts.위반 ?? 0) + (a.counts.확인필요 ?? 0) > 0}>
-          <summary>
-            {a.area}
-            <span className="tiny" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
-              {(['위반', '확인필요', '적합'] as const).filter(v => a.counts[v]).map(v => `${v} ${a.counts[v]}`).join(' · ')}
-            </span>
-          </summary>
-          <div className="fold-body">{a.items.map(it => <CheckRow key={it.check_id} it={it} />)}</div>
-        </details>
-      ))}
+      ) : areas.map(a => {
+        // 검토할 항목(위반·확인필요)만 펼치고, 적합·해당없음은 '적합 N건 보기'로 접음
+        const review = a.items.filter(it => it.verdict === '위반' || it.verdict === '확인필요')
+        const rest = a.items.filter(it => it.verdict !== '위반' && it.verdict !== '확인필요')
+        const nOk = rest.filter(it => it.verdict === '적합').length
+        const nNa = rest.length - nOk
+        const restLabel = [nOk ? `적합 ${nOk}건` : '', nNa ? `해당없음 ${nNa}건` : ''].filter(Boolean).join(' · ')
+        return (
+          <details key={a.area} className="fold" open={review.length > 0}>
+            <summary>
+              {a.area}
+              <span className="tiny" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
+                {review.length ? `검토 ${review.length}건` : '검토할 항목 없음'}
+                {(['위반', '확인필요', '적합'] as const).filter(v => a.counts[v]).map(v => ` · ${v} ${a.counts[v]}`).join('')}
+              </span>
+            </summary>
+            <div className="fold-body">
+              {review.map(it => <CheckRow key={it.check_id} it={it} />)}
+              {rest.length > 0 && (review.length === 0
+                ? rest.map(it => <CheckRow key={it.check_id} it={it} />)
+                : (
+                  <details className="inline rest-items">
+                    <summary>{restLabel} 보기</summary>
+                    {rest.map(it => <CheckRow key={it.check_id} it={it} />)}
+                  </details>
+                ))}
+            </div>
+          </details>
+        )
+      })}
       {(r.ai_opinion?.length ?? 0) > 0 && (
         <details className="fold">
           <summary>AI 종합 의견</summary>
