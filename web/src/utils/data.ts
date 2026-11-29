@@ -44,6 +44,12 @@ export function useAssets() {
   return { has: (src?: string | null) => !!src && !!assetSet?.has(src), demos: a.demos, ready: !!data }
 }
 
+// 썸네일이 없는 광고의 대체 썸네일 (sync_data.py → public/data/thumbs.json): {id: {src, by}}
+export type ThumbMap = Record<string, { src: string | null; by: 'keyframe' | 'frame' | 'none' }>
+export function useThumbs(): ThumbMap {
+  return useJSON<ThumbMap>('data/thumbs.json').data ?? {}
+}
+
 export const KIND_LABEL: Record<Kind, string> = { image: '이미지', video: '영상', video_capture: '기존 영상 캡처' }
 export const STATUS_LABEL: Record<Status, string> = { fix: '수정 필요', review: '확인 필요', pass: '통과', unknown: '결과 없음' }
 export const STATUS_ORDER: Status[] = ['fix', 'review', 'pass', 'unknown']

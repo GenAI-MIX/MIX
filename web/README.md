@@ -37,6 +37,9 @@ JSON의 `src`는 레포 루트 기준 상대 경로입니다. 스크립트는 �
 | 로고 `brand/*.png` | `public/brand/` |
 
 - 이미지 광고 원본은 수정 후 이미지나 06 원본이 아직 없을 때 대신 보여 주려고 복사합니다.
+- 썸네일이 없는 광고(일반 영상 V)는 대체 썸네일을 미리 정해 `public/data/thumbs.json`에 적습니다. 목록이 상세 JSON을 하나씩 불러오지 않아도 됩니다.
+  - 순서: `thumb` → 상세 `display_fix.keyframes[0].before`(06 장면) → `data/processed/video/frames/{id}_s00.png` → 회색 자리표시
+  - 프레임 PNG(1920px)는 긴 변 640px JPEG로 줄여 `public/data/thumbs/{id}.jpg`에 저장합니다(Pillow, 없으면 macOS `sips`).
 - 실제로 복사된 파일 목록은 `public/data/assets.json`에 적힙니다. 화면은 이 목록에 없는 이미지를 요청하지 않습니다.
 - `web/public/data/`와 `web/public/brand/`는 복사본이라 커밋하지 않습니다(`web/.gitignore`).
 
@@ -44,7 +47,7 @@ JSON의 `src`는 레포 루트 기준 상대 경로입니다. 스크립트는 �
 
 | 상황 | 화면 |
 |---|---|
-| 썸네일이 없음 | 회색 자리표시 ("썸네일 없음") |
+| 썸네일이 없음 | 대체 썸네일(`thumbs.json`), 그것도 없으면 회색 자리표시 ("썸네일 없음") |
 | 수정 후 이미지가 없음 (완성본이 있어야 하는데 파일이 없음) | 원본 이미지 + "완성본 준비 중" |
 | 완성본이 원래 없음 (`has_result: false`, 디자이너 검토 등) | 원본 이미지 + "완성본 없음 · {결정}" |
 | 원본도 없음 | 회색 자리표시 |

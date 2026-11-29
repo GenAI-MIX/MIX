@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import {
   AssetImage, Blanks, BottomBar, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, TopBar, VerdictBadge,
 } from '../components/ui'
-import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets } from '../utils/data'
+import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useThumbs } from '../utils/data'
 import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
 
 const PRIORITY_ORDER = { 필수: 0, 디자이너: 1, 확인: 2 } as const
@@ -29,6 +29,9 @@ export default function AdDetail() {
 
 function Report({ r }: { r: AdReport }) {
   const fallback = r.ad.original_image ?? null
+  const thumbs = useThumbs()
+  // 썸네일 대체 순서: thumb → 06 장면(keyframes[0].before) → 첫 프레임(thumbs.json) → 이미지 원본 → 자리표시
+  const heroFallback = [r.display_fix?.keyframes?.[0]?.before?.src, thumbs[r.id]?.src, fallback]
   return (
     <>
       {/* ① 요약 */}
@@ -43,7 +46,7 @@ function Report({ r }: { r: AdReport }) {
       </section>
       <div className="card">
         <div className="figure" style={{ marginBottom: 'var(--space-4)' }}>
-          <AssetImage img={r.ad.thumb} fallback={fallback} alt={`${r.id} 광고`} placeholder="이미지 없음" />
+          <AssetImage img={r.ad.thumb} fallback={heroFallback} alt={`${r.id} 광고`} placeholder="이미지 없음" />
         </div>
         <div className="stats">
           {(['필수', '디자이너', '확인'] as const).map(p => (

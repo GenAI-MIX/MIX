@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AssetImage, Loading, StatusBadge, TopBar } from '../components/ui'
-import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, useIndex } from '../utils/data'
+import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, useIndex, useThumbs } from '../utils/data'
 import type { Kind, Status } from '../utils/types'
 
 const KINDS: Kind[] = ['image', 'video', 'video_capture']
@@ -10,6 +10,7 @@ const KIND_SHORT: Record<Kind, string> = { image: '이미지', video: '영상', 
 
 export default function AdList() {
   const { data, error } = useIndex()
+  const thumbs = useThumbs()
   const [params, setParams] = useSearchParams()
   const kind = params.get('kind') ?? ''
   const status = params.get('status') ?? ''
@@ -63,7 +64,7 @@ export default function AdList() {
           <div className="ad-grid">
             {list.slice(0, shown).map(a => (
               <Link key={a.id} to={`/ads/${a.id}`} className="ad-card">
-                <div className="thumb"><AssetImage img={a.thumb} alt={`${a.id} 썸네일`} placeholder="썸네일 없음" fit /></div>
+                <div className="thumb"><AssetImage img={a.thumb} fallback={thumbs[a.id]?.src} alt={`${a.id} 썸네일`} placeholder="썸네일 없음" fit /></div>
                 <div className="body">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <StatusBadge status={a.status} label={a.status_label} />
