@@ -1,0 +1,167 @@
+{
+ "id": "V143",
+ "kind": "video",
+ "brand": "신한카드",
+ "media": "tv_cf",
+ "duration": 15.0,
+ "size": [
+  1920,
+  1080
+ ],
+ "decision": "수정안",
+ "summary": "위험고지만 고친 완성본을 만들었습니다.",
+ "grade": "A",
+ "grade_reasons": [],
+ "checks": [
+  {
+   "id": "A2",
+   "label": "명암비",
+   "help": "고지 글자가 배경과 충분히 구분되는지",
+   "threshold": 3.0,
+   "op": ">=",
+   "before": 2.6,
+   "after": 3.25,
+   "pass_before": false,
+   "pass_after": true
+  },
+  {
+   "id": "A4",
+   "label": "헤드라인 대비",
+   "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+   "threshold": 0.1,
+   "op": ">=",
+   "before": 0.2,
+   "after": 0.2,
+   "pass_before": true,
+   "pass_after": true
+  },
+  {
+   "id": "A5",
+   "label": "노출 시간",
+   "help": "영상 길이의 1/3 이상 고지가 보이는지",
+   "threshold": 0.333,
+   "op": ">=",
+   "before": null,
+   "after": null,
+   "pass_before": null,
+   "pass_after": null
+  },
+  {
+   "id": "A6",
+   "label": "읽기 속도",
+   "help": "고지가 읽을 수 있는 속도로 지나가는지",
+   "threshold": 197,
+   "op": "<=",
+   "before": 197.9,
+   "after": 185.7,
+   "pass_before": false,
+   "pass_after": true
+  },
+  {
+   "id": "A7",
+   "label": "자막 크기",
+   "help": "가로 화면에서 고지 자막이 충분히 큰지",
+   "threshold": 5.06,
+   "op": ">=",
+   "before": 7.47,
+   "after": 7.47,
+   "pass_before": true,
+   "pass_after": true
+  }
+ ],
+ "timeline": {
+  "duration": 15.0,
+  "required_seconds": 5.0,
+  "before": [
+   {
+    "start": 10.1,
+    "end": 13.9,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 9.85,
+    "end": 10.1,
+    "kind": "end_card_hold",
+    "label": "엔드 카드를 일찍 시작"
+   },
+   {
+    "start": 10.1,
+    "end": 13.9,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after_applied": true
+ },
+ "keyframes": [
+  {
+   "t": 11.8,
+   "segment_kind": "original",
+   "label": "11.8초 · 원래 구간",
+   "before": {
+    "src": "data/processed/remediation/web/img/V143/f0_before.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "after": {
+    "src": "data/processed/remediation/web/img/V143/f0_after.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "boxes": [
+    [
+     46,
+     886,
+     1843,
+     915
+    ],
+    [
+     46,
+     909,
+     1880,
+     937
+    ],
+    [
+     46,
+     931,
+     1859,
+     959
+    ],
+    [
+     46,
+     954,
+     1812,
+     982
+    ],
+    [
+     46,
+     976,
+     1884,
+     1004
+    ],
+    [
+     46,
+     998,
+     1875,
+     1027
+    ],
+    [
+     46,
+     1021,
+     1349,
+     1049
+    ]
+   ]
+  }
+ ],
+ "edit_steps": [
+  "자막 0: 앞 컷 끝을 0.2초 다듬고 고지 화면을 9.8초부터 시작 (음성·전체 길이 그대로)",
+  "자막 0: 글자 17→17px(×1.0) Pretendard Medium (모던 고딕), 글자색 명도만 조정"
+ ],
+ "why_not": []
+}

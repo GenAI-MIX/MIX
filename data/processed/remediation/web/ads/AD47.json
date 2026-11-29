@@ -1,0 +1,500 @@
+{
+ "id": "AD47",
+ "kind": "image",
+ "brand": "미래에셋증권",
+ "product": "증권",
+ "media": "poster",
+ "size": [
+  1240,
+  1754
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/AD47/original.jpg",
+  "w": 1131,
+  "h": 1600,
+  "scale": 0.9122
+ },
+ "notices": [
+  {
+   "id": 4,
+   "box": [
+    27,
+    1602,
+    1181,
+    1736
+   ],
+   "text": "[미래에셋증권 개인투자용 국채 상담센터 1644-3322]투자전설명청취 및 상품설명서 필독이 금융상품은 예금자보호법에 따라 보호 되지않습니다 청약의 권유는투자설명서에 따름발행국가(발행사)신용위험에따른원금손실가능AAA-AA·A-BBB로각+,0,-순 글로벌 투자파트너- 으로 투자적격등급 구분 만기보유시 가산금리,복리이자,분리과세혜택까지 (2억한도)개인투자용 국채의 세제혜택은: 은2027년12월31일 MIRAE ASSET 까지 매입 금액에 한하여 적용과세기준및 방법 향후 변동가능중도환매는 매수1년 후 부터 신청가능(총 환매한도 내에서선착순)단 미래에셋증권 중도환매시'표면금리 +단리'적용 2025년3월부터 5년물 청약가능 한국금융투자협회 심사필 제25-00619호(2025.02.20~2026.02.19)"
+  }
+ ],
+ "profiles": {
+  "A4": {
+   "label": "A4 인쇄",
+   "decision": "수정안 + 표현 검토",
+   "summary": "위험고지를 고친 완성본을 만들었고, 카피 표현 몇 곳은 확인이 필요합니다.",
+   "grade": "B",
+   "grade_reasons": [
+    "배경 여백 121px를 여러 곳에서 줄임 — 여백 비율 확인 필요"
+   ],
+   "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
+   "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 11.1,
+     "after": 11.2,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 2.13,
+     "op": ">=",
+     "before": 3.05,
+     "after": 3.22,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.075,
+     "op": ">=",
+     "before": 0.228,
+     "after": 0.241,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [
+    {
+     "check": "C1",
+     "label": "표현 검토",
+     "text": "수익률을 강조할 때 조건·기준일·산출기간을 수익률 바로 옆에 비슷한 크기로 표시",
+     "quote": "만기보유시 가산금리,복리이자,분리과세혜택까지",
+     "boxes": [
+      [
+       29,
+       1637,
+       192,
+       1660
+      ],
+      [
+       974,
+       1638,
+       1087,
+       1655
+      ],
+      [
+       968,
+       1655,
+       1181,
+       1688
+      ],
+      [
+       28,
+       1661,
+       817,
+       1685
+      ]
+     ],
+     "evidence_check": false,
+     "alternatives": [
+      {
+       "text": "만기 보유 조건과 이자·세제 관련 사항을 상품설명서에서 확인해 보세요.",
+       "changed": "가산금리·복리이자·분리과세 혜택을 직접 강조하지 않고 확인 안내로 완화했습니다.",
+       "fill": [],
+       "recheck": "통과",
+       "recheck_reason": ""
+      },
+      {
+       "text": "만기 보유 시 【가산금리 적용 조건】에 따라 가산금리가 적용되며, 복리이자·분리과세 관련 내용은 상품설명서를 확인하세요.",
+       "changed": "가산금리 조건을 혜택 표현과 가까이 표시하고 관련 내용을 확인하도록 안내했습니다.",
+       "fill": [
+        "가산금리 적용 조건"
+       ],
+       "recheck": "근거 필요",
+       "recheck_reason": "【 】 자리를 채워야 함"
+      }
+     ]
+    },
+    {
+     "check": "C3",
+     "label": "표현 검토",
+     "text": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
+     "quote": "만기보유시 '원리금 보장·분리과세·가산금리'",
+     "boxes": [
+      [
+       344,
+       975,
+       951,
+       1087
+      ]
+     ],
+     "evidence_check": true,
+     "alternatives": [
+      {
+       "text": "만기까지 보유해도 발행사 신용위험에 따라 원금 손실이 발생할 수 있으며, 분리과세·가산금리는 상품별 적용 조건을 확인하세요.",
+       "changed": "원리금 보장이라는 단정을 삭제하고 원금손실 위험과 혜택의 적용 조건을 안내했습니다.",
+       "fill": [],
+       "recheck": "통과",
+       "recheck_reason": ""
+      },
+      {
+       "text": "만기보유 시 분리과세 적용 여부와 가산금리는 【상품별 적용 조건】에 따르며, 발행사 신용위험에 따른 원금손실 가능성이 있습니다.",
+       "changed": "혜택을 확정적으로 표현하지 않고 상품별 조건을 확인하도록 바꾸며 신용위험을 함께 표시했습니다.",
+       "fill": [
+        "해당 상품의 분리과세 적용 여부 및 가산금리 조건"
+       ],
+       "recheck": "근거 필요",
+       "recheck_reason": "【 】 자리를 채워야 함"
+      }
+     ]
+    },
+    {
+     "check": "C5",
+     "label": "표현 검토",
+     "text": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
+     "quote": "원금손실가능",
+     "boxes": [
+      [
+       186,
+       1635,
+       938,
+       1661
+      ]
+     ],
+     "evidence_check": false,
+     "alternatives": []
+    }
+   ],
+   "result": {
+    "src": "data/processed/remediation/web/img/AD47/A4_result.jpg",
+    "w": 1131,
+    "h": 1600,
+    "scale": 0.9122,
+    "changed_boxes": [
+     [
+      621,
+      1644,
+      908,
+      1669
+     ],
+     [
+      621,
+      1679,
+      901,
+      1704
+     ],
+     [
+      621,
+      1714,
+      785,
+      1739
+     ]
+    ]
+   },
+   "method": {
+    "name": "B",
+    "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+    "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+   },
+   "alternatives": [
+    {
+     "name": "A",
+     "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 영역에 115px 부족"
+     ],
+     "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
+    },
+    {
+     "name": "B",
+     "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+     "passed": true,
+     "recommended": true,
+     "image": {
+      "src": "data/processed/remediation/web/img/AD47/A4_B.jpg",
+      "w": 1131,
+      "h": 1600,
+      "scale": 0.9122
+     },
+     "why_not": [],
+     "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "C",
+     "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+     "passed": true,
+     "recommended": false,
+     "image": {
+      "src": "data/processed/remediation/web/img/AD47/A4_C.jpg",
+      "w": 1131,
+      "h": 1600,
+      "scale": 0.9122
+     },
+     "why_not": [],
+     "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    },
+    {
+     "name": "T",
+     "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 바로 위 글자 없는 구간 2px < 필요 121px"
+     ],
+     "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    }
+   ],
+   "added_text": [
+    {
+     "check": "B7",
+     "text": "※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다.",
+     "needs_input": true,
+     "evidence_check": false
+    }
+   ],
+   "designer_brief": null
+  },
+  "mobile": {
+   "label": "모바일 피드",
+   "decision": "디자이너 검토",
+   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
+   "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 11.1,
+     "after": 11.2,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.9,
+     "op": ">=",
+     "before": 5.66,
+     "after": 5.35,
+     "pass_before": false,
+     "pass_after": false
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.075,
+     "op": ">=",
+     "before": 0.228,
+     "after": 0.215,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [
+    {
+     "check": "A3",
+     "label": "글자 크기",
+     "text": "글자 크기 5.66 (기준 5.9 이상)",
+     "boxes": [
+      [
+       27,
+       1602,
+       1181,
+       1736
+      ]
+     ]
+    },
+    {
+     "check": "C1",
+     "label": "표현 검토",
+     "text": "수익률을 강조할 때 조건·기준일·산출기간을 수익률 바로 옆에 비슷한 크기로 표시",
+     "quote": "만기보유시 가산금리,복리이자,분리과세혜택까지",
+     "boxes": [
+      [
+       29,
+       1637,
+       192,
+       1660
+      ],
+      [
+       974,
+       1638,
+       1087,
+       1655
+      ],
+      [
+       968,
+       1655,
+       1181,
+       1688
+      ],
+      [
+       28,
+       1661,
+       817,
+       1685
+      ]
+     ],
+     "evidence_check": false,
+     "alternatives": [
+      {
+       "text": "만기 보유 조건과 이자·세제 관련 사항을 상품설명서에서 확인해 보세요.",
+       "changed": "가산금리·복리이자·분리과세 혜택을 직접 강조하지 않고 확인 안내로 완화했습니다.",
+       "fill": [],
+       "recheck": "통과",
+       "recheck_reason": ""
+      },
+      {
+       "text": "만기 보유 시 【가산금리 적용 조건】에 따라 가산금리가 적용되며, 복리이자·분리과세 관련 내용은 상품설명서를 확인하세요.",
+       "changed": "가산금리 조건을 혜택 표현과 가까이 표시하고 관련 내용을 확인하도록 안내했습니다.",
+       "fill": [
+        "가산금리 적용 조건"
+       ],
+       "recheck": "근거 필요",
+       "recheck_reason": "【 】 자리를 채워야 함"
+      }
+     ]
+    },
+    {
+     "check": "C3",
+     "label": "표현 검토",
+     "text": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
+     "quote": "만기보유시 '원리금 보장·분리과세·가산금리'",
+     "boxes": [
+      [
+       344,
+       975,
+       951,
+       1087
+      ]
+     ],
+     "evidence_check": true,
+     "alternatives": [
+      {
+       "text": "만기까지 보유해도 발행사 신용위험에 따라 원금 손실이 발생할 수 있으며, 분리과세·가산금리는 상품별 적용 조건을 확인하세요.",
+       "changed": "원리금 보장이라는 단정을 삭제하고 원금손실 위험과 혜택의 적용 조건을 안내했습니다.",
+       "fill": [],
+       "recheck": "통과",
+       "recheck_reason": ""
+      },
+      {
+       "text": "만기보유 시 분리과세 적용 여부와 가산금리는 【상품별 적용 조건】에 따르며, 발행사 신용위험에 따른 원금손실 가능성이 있습니다.",
+       "changed": "혜택을 확정적으로 표현하지 않고 상품별 조건을 확인하도록 바꾸며 신용위험을 함께 표시했습니다.",
+       "fill": [
+        "해당 상품의 분리과세 적용 여부 및 가산금리 조건"
+       ],
+       "recheck": "근거 필요",
+       "recheck_reason": "【 】 자리를 채워야 함"
+      }
+     ]
+    },
+    {
+     "check": "C5",
+     "label": "표현 검토",
+     "text": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
+     "quote": "원금손실가능",
+     "boxes": [
+      [
+       186,
+       1635,
+       938,
+       1661
+      ]
+     ],
+     "evidence_check": false,
+     "alternatives": []
+    }
+   ],
+   "result": null,
+   "method": null,
+   "alternatives": [
+    {
+     "name": "A",
+     "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 영역에 918px 부족",
+      "A3 미달",
+      "새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
+     ],
+     "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
+    },
+    {
+     "name": "B",
+     "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "평평한 배경 줄이 510px 모자람"
+     ],
+     "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "C",
+     "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "비주얼을 42%까지 줄여야 함 (한도 90%)"
+     ],
+     "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    },
+    {
+     "name": "T",
+     "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 바로 위 글자 없는 구간 8px < 필요 923px"
+     ],
+     "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "여백 283px·다듬기 4px 후에도 비주얼을 51%까지 줄여야 함"
+     ],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+    }
+   ],
+   "added_text": [
+    {
+     "check": "B7",
+     "text": "※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다.",
+     "needs_input": true,
+     "evidence_check": false
+    }
+   ],
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 923px(원본 높이의 53%) 추가 공간 필요. A: 고지 영역에 918px 부족, A3 미달, 새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 510px 모자람 / C: 비주얼을 42%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 8px < 필요 923px / D: 여백 283px·다듬기 4px 후에도 비주얼을 51%까지 줄여야 함"
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "id": "V148",
+ "kind": "video",
+ "brand": "우리카드",
+ "media": "tv_cf",
+ "duration": 15.0,
+ "size": [
+  1920,
+  1080
+ ],
+ "decision": "원본 유지",
+ "summary": "위험고지 표시가 기준을 모두 통과해 원본 그대로 진행하면 됩니다.",
+ "grade": null,
+ "grade_reasons": [],
+ "checks": [
+  {
+   "id": "A2",
+   "label": "명암비",
+   "help": "고지 글자가 배경과 충분히 구분되는지",
+   "threshold": 3.0,
+   "op": ">=",
+   "before": 6.76,
+   "after": null,
+   "pass_before": true,
+   "pass_after": true
+  },
+  {
+   "id": "A4",
+   "label": "헤드라인 대비",
+   "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+   "threshold": 0.1,
+   "op": ">=",
+   "before": 0.264,
+   "after": null,
+   "pass_before": true,
+   "pass_after": true
+  },
+  {
+   "id": "A5",
+   "label": "노출 시간",
+   "help": "영상 길이의 1/3 이상 고지가 보이는지",
+   "threshold": 0.333,
+   "op": ">=",
+   "before": null,
+   "after": null,
+   "pass_before": null,
+   "pass_after": null
+  },
+  {
+   "id": "A6",
+   "label": "읽기 속도",
+   "help": "고지가 읽을 수 있는 속도로 지나가는지",
+   "threshold": 197,
+   "op": "<=",
+   "before": 156.1,
+   "after": null,
+   "pass_before": true,
+   "pass_after": true
+  },
+  {
+   "id": "A7",
+   "label": "자막 크기",
+   "help": "가로 화면에서 고지 자막이 충분히 큰지",
+   "threshold": 5.06,
+   "op": ">=",
+   "before": 7.91,
+   "after": null,
+   "pass_before": true,
+   "pass_after": true
+  }
+ ],
+ "timeline": {
+  "duration": 15.0,
+  "required_seconds": 5.0,
+  "before": [],
+  "after": [],
+  "after_applied": false
+ },
+ "keyframes": [
+  {
+   "t": 12.5,
+   "segment_kind": "original",
+   "label": "12.5초 · 원래 고지",
+   "before": {
+    "src": "data/processed/remediation/web/img/V148/f0_before.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "after": null,
+   "boxes": [
+    [
+     42,
+     846,
+     1870,
+     1053
+    ]
+   ]
+  }
+ ],
+ "edit_steps": [],
+ "why_not": [
+  "A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행"
+ ]
+}

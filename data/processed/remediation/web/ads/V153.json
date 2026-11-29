@@ -1,0 +1,175 @@
+{
+ "id": "V153",
+ "kind": "video",
+ "brand": "케이뱅크",
+ "media": "tv_cf",
+ "duration": 6.006,
+ "size": [
+  1920,
+  1080
+ ],
+ "decision": "수정안",
+ "summary": "위험고지만 고친 완성본을 만들었습니다.",
+ "grade": "B",
+ "grade_reasons": [
+  "앞 컷 끝을 1.5초 다듬음 — 편집 흐름 확인"
+ ],
+ "checks": [
+  {
+   "id": "A2",
+   "label": "명암비",
+   "help": "고지 글자가 배경과 충분히 구분되는지",
+   "threshold": 3.0,
+   "op": ">=",
+   "before": 4.5,
+   "after": 5.55,
+   "pass_before": true,
+   "pass_after": true
+  },
+  {
+   "id": "A4",
+   "label": "헤드라인 대비",
+   "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+   "threshold": 0.1,
+   "op": ">=",
+   "before": 0.085,
+   "after": 0.11,
+   "pass_before": false,
+   "pass_after": true
+  },
+  {
+   "id": "A5",
+   "label": "노출 시간",
+   "help": "영상 길이의 1/3 이상 고지가 보이는지",
+   "threshold": 0.333,
+   "op": ">=",
+   "before": null,
+   "after": null,
+   "pass_before": null,
+   "pass_after": null
+  },
+  {
+   "id": "A6",
+   "label": "읽기 속도",
+   "help": "고지가 읽을 수 있는 속도로 지나가는지",
+   "threshold": 197,
+   "op": "<=",
+   "before": 362.7,
+   "after": 186.0,
+   "pass_before": false,
+   "pass_after": true
+  },
+  {
+   "id": "A7",
+   "label": "자막 크기",
+   "help": "가로 화면에서 고지 자막이 충분히 큰지",
+   "threshold": 5.06,
+   "op": ">=",
+   "before": 4.84,
+   "after": 5.28,
+   "pass_before": false,
+   "pass_after": true
+  }
+ ],
+ "timeline": {
+  "duration": 6.006,
+  "required_seconds": 2.0,
+  "before": [
+   {
+    "start": 4.4,
+    "end": 6.01,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 2.87,
+    "end": 4.4,
+    "kind": "end_card_hold",
+    "label": "엔드 카드를 일찍 시작"
+   },
+   {
+    "start": 4.4,
+    "end": 6.01,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after_applied": true
+ },
+ "keyframes": [
+  {
+   "t": 4.9,
+   "segment_kind": "original",
+   "label": "4.9초 · 원래 구간",
+   "before": {
+    "src": "data/processed/remediation/web/img/V153/f0_before.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "after": {
+    "src": "data/processed/remediation/web/img/V153/f0_after.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "boxes": [
+    [
+     74,
+     863,
+     1396,
+     889
+    ],
+    [
+     74,
+     883,
+     1392,
+     909
+    ],
+    [
+     74,
+     903,
+     1377,
+     929
+    ],
+    [
+     74,
+     923,
+     1347,
+     949
+    ],
+    [
+     74,
+     943,
+     1412,
+     968
+    ],
+    [
+     74,
+     963,
+     1354,
+     988
+    ],
+    [
+     74,
+     983,
+     422,
+     1008
+    ],
+    [
+     74,
+     1002,
+     754,
+     1025
+    ]
+   ]
+  }
+ ],
+ "edit_steps": [
+  "자막 1: 앞 컷 끝을 1.5초 다듬고 고지 화면을 2.9초부터 시작 (음성·전체 길이 그대로)",
+  "자막 1: 글자 12→15px(×1.25) Gothic A1 Regular (정갈한 고딕), 원래 글자색 그대로"
+ ],
+ "why_not": []
+}

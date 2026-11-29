@@ -1,5 +1,7 @@
 {
   "ad_id": "V173",
+  "product": "보장성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.064,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,106 +45,8 @@
       "ok": true
     }
   ],
-  "decision": "수정안",
-  "checks_after": [
-    {
-      "id": "A2",
-      "name": "명암비",
-      "value": 5.59,
-      "threshold": 3.0,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A4",
-      "name": "헤드라인 대비",
-      "value": 0.545,
-      "threshold": 0.1,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A5",
-      "name": "노출 비율",
-      "value": 0.353,
-      "threshold": 0.333,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A6",
-      "name": "초당 글자 수",
-      "value": 18.0,
-      "threshold": 197,
-      "op": "<=",
-      "ok": true
-    },
-    {
-      "id": "A7",
-      "name": "글자 크기(pt)",
-      "value": 12.75,
-      "threshold": 5.06,
-      "op": ">=",
-      "ok": true
-    }
-  ],
-  "steps": [
-    {
-      "card": 44,
-      "font": "Gothic A1 Medium (정갈한 고딕)",
-      "h_before_px": 30.0,
-      "h_after_px": 30.0,
-      "size_factor": 1.0,
-      "lines": 10,
-      "fg": [
-        0,
-        0,
-        0
-      ],
-      "ink": [
-        0,
-        0,
-        0
-      ],
-      "ink_how": "원래 글자색 그대로",
-      "center": false,
-      "static_bg": true,
-      "ext_ink_how": [],
-      "window_before": [
-        38.84,
-        60.06
-      ],
-      "windows_added": [],
-      "frame_fix": false,
-      "fail": []
-    }
-  ],
-  "edit_sheet": [
-    "자막 44: 앞 컷 끝을 17.4초 다듬고 고지 화면을 38.8초부터 시작 (음성·전체 길이 그대로)",
-    "자막 44: 원래 크기·색 그대로"
-  ],
-  "fails": [],
-  "measured": [],
-  "windows_before": {
-    "0": [
-      56.2,
-      60.06
-    ]
-  },
-  "windows_after": [
-    [
-      56.2,
-      60.06
-    ],
-    [
-      38.84,
-      56.2
-    ]
-  ],
-  "frames": [],
-  "hold": [
-    38.84,
-    17.36
-  ],
-  "fixed_video": null
+  "content_add": [],
+  "content_flag": [],
+  "decision": "원본 유지",
+  "note": "A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행"
 }

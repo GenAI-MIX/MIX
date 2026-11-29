@@ -1,0 +1,302 @@
+{
+ "id": "P046",
+ "kind": "image",
+ "brand": null,
+ "product": null,
+ "media": null,
+ "size": [
+  2163,
+  2967
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/P046/original.jpg",
+  "w": 1166,
+  "h": 1600,
+  "scale": 0.53927
+ },
+ "notices": [],
+ "profiles": {
+  "A4": {
+   "label": "A4 인쇄",
+   "decision": "디자이너 검토",
+   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "situation": "고지 없음",
+   "font": "Noto Sans KR Medium (표준 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 2.56,
+     "after": 2.6,
+     "pass_before": false,
+     "pass_after": false
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 2.13,
+     "op": ">=",
+     "before": 2.04,
+     "after": 2.04,
+     "pass_before": false,
+     "pass_after": false
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.075,
+     "op": ">=",
+     "before": 0.179,
+     "after": 0.179,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [
+    {
+     "check": "A2",
+     "label": "명암비",
+     "text": "명암비 2.56 (기준 3.0 이상)",
+     "boxes": []
+    },
+    {
+     "check": "A3",
+     "label": "글자 크기",
+     "text": "글자 크기 2.04 (기준 2.13 이상)",
+     "boxes": []
+    }
+   ],
+   "result": null,
+   "method": null,
+   "alternatives": [
+    {
+     "name": "A",
+     "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
+    },
+    {
+     "name": "B",
+     "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "평평한 배경 줄이 10px 모자람"
+     ],
+     "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "C",
+     "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    },
+    {
+     "name": "T",
+     "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 바로 위 글자 없는 구간 77px < 필요 148px"
+     ],
+     "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+    }
+   ],
+   "added_text": [
+    {
+     "check": "B5",
+     "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+     "needs_input": false,
+     "evidence_check": false
+    },
+    {
+     "check": "B6",
+     "text": "※ 이 예금은 예금자보호법에 따라 원금과 소정의 이자를 합하여 1인당 최고 1억원까지 보호됩니다.",
+     "needs_input": false,
+     "evidence_check": false
+    },
+    {
+     "check": "B12",
+     "text": "※ 예시된 지급금은 미래의 수익을 보장하지 않습니다.",
+     "needs_input": false,
+     "evidence_check": false
+    }
+   ],
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 148px(원본 높이의 5%) 추가 공간 필요. A: A2 미달, A3 미달 / B: 평평한 배경 줄이 10px 모자람 / C: A2 미달, A3 미달 / T: 고지 바로 위 글자 없는 구간 77px < 필요 148px / D: A2 미달, A3 미달"
+  },
+  "mobile": {
+   "label": "모바일 피드",
+   "decision": "디자이너 검토",
+   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "situation": "고지 없음",
+   "font": "Noto Sans KR Medium (표준 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 2.56,
+     "after": 2.6,
+     "pass_before": false,
+     "pass_after": false
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.9,
+     "op": ">=",
+     "before": 3.79,
+     "after": 3.79,
+     "pass_before": false,
+     "pass_after": false
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.075,
+     "op": ">=",
+     "before": 0.179,
+     "after": 0.179,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [
+    {
+     "check": "A2",
+     "label": "명암비",
+     "text": "명암비 2.56 (기준 3.0 이상)",
+     "boxes": []
+    },
+    {
+     "check": "A3",
+     "label": "글자 크기",
+     "text": "글자 크기 3.79 (기준 5.9 이상)",
+     "boxes": []
+    }
+   ],
+   "result": null,
+   "method": null,
+   "alternatives": [
+    {
+     "name": "A",
+     "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
+    },
+    {
+     "name": "B",
+     "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "평평한 배경 줄이 63px 모자람"
+     ],
+     "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "C",
+     "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    },
+    {
+     "name": "T",
+     "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 바로 위 글자 없는 구간 84px < 필요 221px"
+     ],
+     "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "A2 미달",
+      "A3 미달"
+     ],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+    }
+   ],
+   "added_text": [
+    {
+     "check": "B5",
+     "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+     "needs_input": false,
+     "evidence_check": false
+    },
+    {
+     "check": "B6",
+     "text": "※ 이 예금은 예금자보호법에 따라 원금과 소정의 이자를 합하여 1인당 최고 1억원까지 보호됩니다.",
+     "needs_input": false,
+     "evidence_check": false
+    },
+    {
+     "check": "B12",
+     "text": "※ 예시된 지급금은 미래의 수익을 보장하지 않습니다.",
+     "needs_input": false,
+     "evidence_check": false
+    }
+   ],
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 221px(원본 높이의 7%) 추가 공간 필요. A: A2 미달, A3 미달 / B: 평평한 배경 줄이 63px 모자람 / C: A2 미달, A3 미달 / T: 고지 바로 위 글자 없는 구간 84px < 필요 221px / D: A2 미달, A3 미달"
+  }
+ }
+}

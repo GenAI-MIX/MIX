@@ -88,6 +88,25 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "퇴직연금 관련 선정 이력을 확인해 보세요.",
+          "changed": "‘최초·4년 연속’ 같은 강조 표현과 확인이 필요한 선정 실적을 덜어내 표현을 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】의 【연도】 기준 퇴직연금 우수사업자로 선정되었습니다.",
+          "changed": "선정 실적의 출처와 시기를 표시하고, 해당 표기를 선정 실적 문구와 분리되지 않도록 비슷한 크기로 배치합니다.",
+          "fill": [
+            "【출처】에 선정 실적의 출처",
+            "【연도】에 선정 기준 연도"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘4년 연속 퇴직연금 우수사업자 선정’이라는 실적이 강조되어 있고 연도와 출처가 표시되어 있습니다. 다만 해당 문구와 출처·연도의 글자 크기 측정값이 없어 표시 크기 요건 충족 여부를 확인해야 합니다.",
       "card_ids": [
         "K-2-38-12"
@@ -138,6 +157,28 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "【출처】 기준 【기준기간】 퇴직연금 우수사업자로 4년 연속 선정되었습니다!",
+          "changed": "‘대한민국 최초’를 빼 최상급 표현을 완화하고, 선정 사실의 근거를 표시했습니다.",
+          "fill": [
+            "【출처】: 선정 사실을 확인할 수 있는 자료의 출처",
+            "【기준기간】: 4년 연속 선정 사실이 확인되는 기간"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        },
+        {
+          "text": "【출처】의 【기준일】 자료에 따르면, 대한민국 최초로 4년 연속 퇴직연금 우수사업자로 선정되었습니다!",
+          "changed": "‘대한민국 최초’ 주장을 유지하되 이를 뒷받침하는 출처와 기준일을 명시하도록 했습니다.",
+          "fill": [
+            "【출처】: ‘대한민국 최초 4년 연속’ 주장을 뒷받침하는 자료의 출처",
+            "【기준일】: 해당 자료의 기준일"
+          ],
+          "recheck": "불통과",
+          "recheck_reason": "남은 표현: 최초"
+        }
+      ],
       "reason": "‘대한민국 최초’는 객관적 근거 확인이 필요한 최상급 표현입니다. ‘출처:고용노동부’와 연도가 표시되어 있으나, 해당 자료가 ‘최초 4년 연속’ 선정 주장을 뒷받침하는지는 확인이 필요합니다.",
       "card_ids": [
         "K-B10-2"
@@ -151,6 +192,7 @@
       "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
       "boxes": [],
       "evidence_issue": "광고 문구 인용이 광고에 없음",
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 측정값상 모바일 피드에서 위험고지 최소 글자 크기는 0.63pt, 헤드라인 최대 글자 크기는 16.04pt입니다. 크기 차이가 커 혜택과 불이익이 균형 있게 전달되는지 전체적인 화면 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21",
@@ -158,8 +200,16 @@
       ]
     }
   ],
+  "vlm": {
+    "used": false,
+    "protected": 0
+  },
   "recommended": "B",
   "brief": null,
+  "grade": "B",
+  "grade_reasons": [
+    "배경 여백 92px를 여러 곳에서 줄임 — 여백 비율 확인 필요"
+  ],
   "candidates": [
     {
       "name": "A",
@@ -167,17 +217,18 @@
       "steps": [
         {
           "paragraph": 13,
+          "text_source": "원본 글자 그대로",
           "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
           "align": "left",
-          "lines": 1,
+          "lines": 2,
           "orig_lines": 11,
           "size_factor": 1.0,
           "level": "L2",
           "pitch_ratio": [
-            1.47,
-            1.27
+            1.95,
+            1.95
           ],
-          "short_px": 29,
+          "short_px": 86,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -191,7 +242,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 1
+          "added_lines": 2
         }
       ],
       "passed": false,
@@ -222,30 +273,36 @@
         {
           "bbox": [
             20,
-            1733,
-            790,
-            1758
+            1752,
+            678,
+            1777
           ],
           "kind": "added",
           "ink_h_px": null,
-          "fg_rgb": [
-            0,
-            0,
-            0
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            20,
+            1789,
+            131,
+            1814
           ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
+          "kind": "added",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
         }
       ],
       "why": [
-        "고지 영역에 29px 부족"
+        "고지 영역에 86px 부족"
       ],
-      "changed_pct": 0.3,
+      "changed_pct": 0.0,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
       "recommended": false
@@ -256,19 +313,20 @@
       "steps": [
         {
           "paragraph": 13,
+          "text_source": "원본 글자 그대로",
           "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
           "align": "left",
-          "lines": 1,
+          "lines": 2,
           "orig_lines": 11,
           "size_factor": 1.0,
           "level": "L3",
           "pitch_ratio": [
-            1.47,
-            1.27
+            1.95,
+            1.95
           ],
           "seam_score": 0.0,
           "seam_y": 1748,
-          "grow_px": 35,
+          "grow_px": 92,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -282,7 +340,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 1
+          "added_lines": 2
         }
       ],
       "passed": true,
@@ -297,14 +355,14 @@
         {
           "id": "A3",
           "name": "글자 크기(pt)",
-          "value": 6.45,
+          "value": 5.98,
           "threshold": 5.9,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.402,
+          "value": 0.373,
           "threshold": 0.075,
           "ok": true
         }
@@ -313,12 +371,34 @@
         {
           "bbox": [
             20,
+            1678,
+            678,
+            1703
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 21.0,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            20,
             1714,
-            790,
+            131,
             1739
           ],
           "kind": "added",
-          "ink_h_px": 22,
+          "ink_h_px": 19,
           "fg_rgb": [
             0,
             0,
@@ -334,10 +414,10 @@
         }
       ],
       "why": [],
-      "changed_pct": 18.3,
+      "changed_pct": 29.8,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "rows_removed": 35,
+      "rows_removed": 92,
       "recommended": true
     },
     {
@@ -346,19 +426,20 @@
       "steps": [
         {
           "paragraph": 13,
+          "text_source": "원본 글자 그대로",
           "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
           "align": "left",
-          "lines": 1,
+          "lines": 2,
           "orig_lines": 11,
           "size_factor": 1.0,
           "level": "L3",
           "pitch_ratio": [
-            1.47,
-            1.27
+            1.95,
+            1.95
           ],
           "seam_score": 0.0,
           "seam_y": 1748,
-          "grow_px": 35,
+          "grow_px": 92,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -372,7 +453,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 1
+          "added_lines": 2
         }
       ],
       "passed": true,
@@ -387,14 +468,14 @@
         {
           "id": "A3",
           "name": "글자 크기(pt)",
-          "value": 6.45,
+          "value": 5.98,
           "threshold": 5.9,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.402,
+          "value": 0.373,
           "threshold": 0.075,
           "ok": true
         }
@@ -403,12 +484,34 @@
         {
           "bbox": [
             20,
-            1698,
-            790,
-            1723
+            1660,
+            678,
+            1685
           ],
           "kind": "added",
-          "ink_h_px": 22,
+          "ink_h_px": 19,
+          "fg_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 21.0,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            20,
+            1697,
+            131,
+            1722
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
           "fg_rgb": [
             0,
             0,
@@ -424,100 +527,19 @@
         }
       ],
       "why": [],
-      "changed_pct": 24.5,
+      "changed_pct": 33.1,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "visual_scale": 0.98,
+      "visual_scale": 0.947,
       "recommended": false
     },
     {
       "name": "T",
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
-      "steps": [
-        {
-          "paragraph": 13,
-          "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 11,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.47,
-            1.27
-          ],
-          "seam_score": 0.0,
-          "seam_y": 1748,
-          "grow_px": 35,
-          "contrast_treatment": null,
-          "fg_before": [
-            0,
-            0,
-            0
-          ],
-          "fg_after": [
-            0,
-            0,
-            0
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 3px < 필요 92px"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 10.6,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 크기(pt)",
-          "value": 6.45,
-          "threshold": 5.9,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.402,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            20,
-            1698,
-            790,
-            1723
-          ],
-          "kind": "added",
-          "ink_h_px": 22,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 9.1,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_trimmed": 35,
       "recommended": false
     }
   ],
@@ -532,14 +554,14 @@
     {
       "id": "A3",
       "name": "글자 크기(pt)",
-      "value": 6.45,
+      "value": 5.98,
       "threshold": 5.9,
       "ok": true
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.402,
+      "value": 0.373,
       "threshold": 0.075,
       "ok": true
     }

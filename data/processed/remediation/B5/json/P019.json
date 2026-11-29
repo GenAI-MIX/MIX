@@ -147,7 +147,7 @@
     }
   ],
   "recommended": null,
-  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 83px(원본 높이의 8%) 추가 공간 필요. A: 고지 영역에 74px 부족, A3 미달 / B: 평평한 배경 줄이 42px 모자람 / C: A3 미달 / T: 고지 바로 위 글자 없는 구간 53px < 필요 83px / D: A3 미달",
+  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 98px(원본 높이의 10%) 추가 공간 필요. A: 고지 영역에 89px 부족, A3 미달 / B: 평평한 배경 줄이 42px 모자람 / C: 비주얼을 89%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 53px < 필요 98px / D: A3 미달",
   "candidates": [
     {
       "name": "A",
@@ -165,7 +165,7 @@
             1.3,
             1.25
           ],
-          "short_px": 74,
+          "short_px": 89,
           "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
           "fg_before": [
             230,
@@ -253,7 +253,7 @@
         }
       ],
       "why": [
-        "고지 영역에 74px 부족",
+        "고지 영역에 89px 부족",
         "A3 미달"
       ],
       "changed_pct": 0.3,
@@ -273,115 +273,10 @@
     {
       "name": "C",
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 21,
-          "font": "나눔손글씨 펜 Regular (손글씨)",
-          "align": "left",
-          "lines": 2,
-          "orig_lines": 7,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.3,
-            1.25
-          ],
-          "seam_score": 0.54,
-          "seam_y": 972,
-          "grow_px": 83,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
-          "fg_before": [
-            230,
-            255,
-            255
-          ],
-          "fg_after": [
-            122,
-            144,
-            145
-          ],
-          "ink_delta_e": 40.1,
-          "scrim_lines": 0,
-          "added_lines": 2
-        }
-      ],
       "passed": false,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 3.37,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 1.93,
-          "threshold": 2.13,
-          "ok": false
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.277,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            68,
-            850,
-            1085,
-            891
-          ],
-          "kind": "added",
-          "ink_h_px": 33,
-          "fg_rgb": [
-            4,
-            37,
-            88
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 14.89,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            68,
-            887,
-            1025,
-            931
-          ],
-          "kind": "added",
-          "ink_h_px": 23,
-          "fg_rgb": [
-            122,
-            144,
-            145
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 3.37,
-          "contrast_conf": "high"
-        }
-      ],
       "why": [
-        "A3 미달"
+        "비주얼을 89%까지 줄여야 함 (한도 90%)"
       ],
-      "changed_pct": 59.4,
-      "ink_delta_e": 40.1,
-      "size_factor": 1.0,
-      "visual_scale": 0.91,
       "recommended": false
     },
     {
@@ -389,7 +284,7 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 53px < 필요 83px"
+        "고지 바로 위 글자 없는 구간 53px < 필요 98px"
       ],
       "recommended": false
     },
@@ -411,7 +306,7 @@
           ],
           "seam_score": 0.54,
           "seam_y": 972,
-          "grow_px": 83,
+          "grow_px": 98,
           "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
           "fg_before": [
             230,
@@ -456,9 +351,9 @@
         {
           "bbox": [
             68,
-            878,
+            874,
             1085,
-            919
+            915
           ],
           "kind": "added",
           "ink_h_px": 33,
@@ -478,9 +373,9 @@
         {
           "bbox": [
             68,
-            915,
+            911,
             1025,
-            959
+            955
           ],
           "kind": "added",
           "ink_h_px": 23,
@@ -501,12 +396,12 @@
       "why": [
         "A3 미달"
       ],
-      "changed_pct": 53.8,
+      "changed_pct": 54.7,
       "ink_delta_e": 40.1,
       "size_factor": 1.0,
-      "rows_removed": 28,
+      "rows_removed": 39,
       "rows_trimmed": 0,
-      "visual_scale": 0.941,
+      "visual_scale": 0.936,
       "recommended": false
     }
   ],

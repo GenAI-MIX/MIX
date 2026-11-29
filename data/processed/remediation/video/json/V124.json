@@ -1,5 +1,7 @@
 {
   "ad_id": "V124",
+  "product": "대출성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.093,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,7 +45,37 @@
       "ok": true
     }
   ],
+  "content_add": [
+    {
+      "check_id": "B1",
+      "item": "설명서·약관을 읽어볼 것 권유",
+      "verdict": "위반",
+      "text": "※ 계약 체결 전 금융상품설명서 및 약관을 반드시 읽어보시기 바랍니다.",
+      "placeholder": false,
+      "reason": "광고 문구에 금융상품 설명서 및 약관을 읽어볼 것을 권유하는 내용이 없습니다. 대출성 상품 광고에도 해당 내용은 포함되어야 합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "L-22-3"
+      ]
+    },
+    {
+      "check_id": "B5",
+      "item": "충분한 설명을 받을 권리",
+      "verdict": "확인필요",
+      "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+      "placeholder": false,
+      "reason": "광고 문구에서 충분한 설명을 받을 권리 또는 투자 전 설명 청취 문구를 확인할 수 없습니다. 다만 시행령 사항은 매체·시간 제약에 따라 일부 제외될 수 있어 제외 가능 여부를 확인해야 합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "E-18-3",
+        "E-18-4"
+      ]
+    }
+  ],
+  "content_flag": [],
   "decision": "수정안",
+  "grade": "A",
+  "grade_reasons": [],
   "checks_after": [
     {
       "id": "A2",
@@ -63,15 +96,16 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.353,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": true
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
       "name": "초당 글자 수",
-      "value": 30.4,
+      "value": 115.4,
       "threshold": 197,
       "op": "<=",
       "ok": true
@@ -88,14 +122,15 @@
   "steps": [
     {
       "card": 2,
+      "text_source": "원본 글자 그대로",
       "font": "Noto Sans KR Medium (표준 고딕)",
       "h_before_px": 13.0,
       "h_after_px": 13.0,
       "size_factor": 1.0,
-      "lines": 3,
+      "lines": 4,
       "fg": [
         65,
-        152,
+        153,
         237
       ],
       "ink": [
@@ -108,7 +143,7 @@
       "static_bg": true,
       "ext_ink_how": [],
       "window_before": [
-        16.79,
+        24.6,
         27.4
       ],
       "windows_added": [],
@@ -117,7 +152,6 @@
     }
   ],
   "edit_sheet": [
-    "자막 2: 앞 컷 끝을 7.8초 다듬고 고지 화면을 16.8초부터 시작 (음성·전체 길이 그대로)",
     "자막 2: 글자 13→13px(×1.0) Noto Sans KR Medium (표준 고딕), 광고에 쓰인 색으로 글자색 변경"
   ],
   "fails": [],
@@ -127,23 +161,23 @@
       "t": 26.0,
       "where": "원래 구간",
       "bbox": [
-        95,
-        981,
-        1731,
-        1005
+        48,
+        961,
+        1886,
+        984
       ],
       "ink_h_px": 13,
       "fg_rgb": [
         154,
-        179,
-        204
+        180,
+        205
       ],
       "bg_rgb": [
         0,
         80,
         171
       ],
-      "contrast_ratio": 3.54,
+      "contrast_ratio": 3.58,
       "contrast_conf": "high"
     },
     {
@@ -151,10 +185,34 @@
       "t": 26.0,
       "where": "원래 구간",
       "bbox": [
-        95,
+        48,
+        979,
+        1879,
+        1002
+      ],
+      "ink_h_px": 13,
+      "fg_rgb": [
+        154,
+        180,
+        205
+      ],
+      "bg_rgb": [
+        0,
+        80,
+        171
+      ],
+      "contrast_ratio": 3.58,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 2,
+      "t": 26.0,
+      "where": "원래 구간",
+      "bbox": [
+        48,
         997,
-        1723,
-        1021
+        489,
+        1018
       ],
       "ink_h_px": 13,
       "fg_rgb": [
@@ -175,10 +233,10 @@
       "t": 26.0,
       "where": "원래 구간",
       "bbox": [
-        95,
-        1014,
-        740,
-        1038
+        48,
+        1015,
+        604,
+        1035
       ],
       "ink_h_px": 13,
       "fg_rgb": [
@@ -205,10 +263,6 @@
     [
       24.6,
       27.4
-    ],
-    [
-      16.79,
-      24.6
     ]
   ],
   "frames": [
@@ -220,9 +274,6 @@
       "after": "data/processed/remediation/video/frames/V124_c2_orig_26.0s_after.jpg"
     }
   ],
-  "hold": [
-    16.79,
-    7.81
-  ],
+  "hold": null,
   "fixed_video": null
 }

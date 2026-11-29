@@ -43,12 +43,12 @@
     }
   ],
   "content_flag": [],
-  "recommended": "A",
+  "recommended": "B",
   "brief": null,
   "candidates": [
     {
       "name": "A",
-      "label": "제자리 수정 (규격·배치 그대로)",
+      "label": "A안 · 고지 영역 안에서 줄 간격 정리",
       "steps": [
         {
           "paragraph": 16,
@@ -58,6 +58,11 @@
           "orig_lines": 16,
           "size_factor": 1.0,
           "level": "L2",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "short_px": 36,
           "contrast_treatment": null,
           "fg_before": [
             11,
@@ -74,12 +79,12 @@
           "added_lines": 1
         }
       ],
-      "passed": true,
+      "passed": false,
       "checks_after": [
         {
           "id": "A2",
           "name": "명암비",
-          "value": 10.75,
+          "value": 10.85,
           "threshold": 3.0,
           "ok": true
         },
@@ -102,9 +107,9 @@
         {
           "bbox": [
             76,
-            2718,
+            2717,
             878,
-            2744
+            2743
           ],
           "kind": "added",
           "ink_h_px": 23,
@@ -114,26 +119,308 @@
             7
           ],
           "bg_rgb": [
-            201,
-            188,
-            183
+            202,
+            189,
+            182
           ],
-          "contrast_ratio": 10.75,
+          "contrast_ratio": 10.85,
           "contrast_conf": "low"
         }
       ],
-      "why": [],
+      "why": [
+        "고지 영역에 36px 부족",
+        "새 글자가 다른 요소 1곳과 겹침"
+      ],
       "changed_pct": 0.1,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "steps": [
+        {
+          "paragraph": 16,
+          "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 16,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_score": 13.91,
+          "note": "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음",
+          "seam_y": 2750,
+          "grow_px": 42,
+          "contrast_treatment": null,
+          "fg_before": [
+            11,
+            9,
+            7
+          ],
+          "fg_after": [
+            11,
+            9,
+            7
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 10.85,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.24,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.096,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            76,
+            2714,
+            878,
+            2740
+          ],
+          "kind": "added",
+          "ink_h_px": 23,
+          "fg_rgb": [
+            11,
+            9,
+            7
+          ],
+          "bg_rgb": [
+            202,
+            189,
+            182
+          ],
+          "contrast_ratio": 10.85,
+          "contrast_conf": "low"
+        }
+      ],
+      "why": [
+        "새 글자가 다른 요소 1곳과 겹침"
+      ],
+      "changed_pct": 34.7,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_removed": 42,
       "recommended": true
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "steps": [
+        {
+          "paragraph": 16,
+          "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 16,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_score": 13.91,
+          "note": "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음",
+          "seam_y": 2750,
+          "grow_px": 42,
+          "contrast_treatment": null,
+          "fg_before": [
+            11,
+            9,
+            7
+          ],
+          "fg_after": [
+            11,
+            9,
+            7
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 10.85,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.24,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.096,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            76,
+            2675,
+            878,
+            2701
+          ],
+          "kind": "added",
+          "ink_h_px": 23,
+          "fg_rgb": [
+            11,
+            9,
+            7
+          ],
+          "bg_rgb": [
+            202,
+            189,
+            182
+          ],
+          "contrast_ratio": 10.85,
+          "contrast_conf": "low"
+        }
+      ],
+      "why": [
+        "새 글자가 다른 요소 1곳과 겹침"
+      ],
+      "changed_pct": 45.4,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "visual_scale": 0.985,
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "steps": [
+        {
+          "paragraph": 16,
+          "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 16,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_score": 13.91,
+          "note": "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음",
+          "seam_y": 2750,
+          "grow_px": 42,
+          "contrast_treatment": null,
+          "fg_before": [
+            11,
+            9,
+            7
+          ],
+          "fg_after": [
+            11,
+            9,
+            7
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 10.85,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.24,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.096,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            76,
+            2675,
+            878,
+            2701
+          ],
+          "kind": "added",
+          "ink_h_px": 23,
+          "fg_rgb": [
+            11,
+            9,
+            7
+          ],
+          "bg_rgb": [
+            202,
+            189,
+            182
+          ],
+          "contrast_ratio": 10.85,
+          "contrast_conf": "low"
+        }
+      ],
+      "why": [
+        "새 글자가 다른 요소 1곳과 겹침"
+      ],
+      "changed_pct": 9.8,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_trimmed": 42,
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 10.75,
+      "value": 10.85,
       "threshold": 3.0,
       "ok": true
     },

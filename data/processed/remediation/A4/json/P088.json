@@ -94,6 +94,22 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "주가 흐름을 차근차근 살펴봐요! / 연금 준비도 차근차근 살펴봐요!",
+          "changed": "주가 상승이나 자산 증가를 기대하게 하는 표현을 정보 확인과 준비를 권하는 문구로 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "주가와 연금, 꼼꼼하게 알아봐요! / 투자와 노후 준비, 차분하게 살펴봐요!",
+          "changed": "자산 증가를 연상시키는 구호 대신 투자와 노후 준비에 관한 정보를 살펴보도록 안내했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        }
+      ],
       "reason": "“주가야 올라라 뚝딱!”, “연금아불어나라뚝딱!”이 주가 상승이나 자산 증가에 대한 기대를 줄 수 있습니다. 다만 구호성 표현으로도 볼 수 있어 과도한 수익 기대를 유발하는지는 확인이 필요합니다.",
       "card_ids": [
         "K-B10-2"
@@ -107,6 +123,7 @@
       "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
       "boxes": [],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 위험고지 문구는 포함되어 있으나, 모바일 피드에서 위험고지 최소 글자 크기는 5.19pt이고 헤드라인 최대 크기는 39.23pt이며 위험고지 비율은 0.132입니다. 크기 차이로 불이익 정보가 충분히 전달되는지 전체 화면 기준 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21",
@@ -114,8 +131,16 @@
       ]
     }
   ],
-  "recommended": "T",
+  "vlm": {
+    "used": false,
+    "protected": 0
+  },
+  "recommended": "C",
   "brief": null,
+  "grade": "B",
+  "grade_reasons": [
+    "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요"
+  ],
   "candidates": [
     {
       "name": "A",
@@ -123,9 +148,10 @@
       "steps": [
         {
           "paragraph": 13,
+          "text_source": "OCR",
           "font": "나눔고딕 Bold (클래식 고딕)",
           "align": "left",
-          "lines": 1,
+          "lines": 2,
           "orig_lines": 8,
           "size_factor": 1.0,
           "level": "L2",
@@ -133,7 +159,7 @@
             1.3,
             1.25
           ],
-          "short_px": 5,
+          "short_px": 57,
           "contrast_treatment": null,
           "fg_before": [
             52,
@@ -147,7 +173,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 1
+          "added_lines": 2
         }
       ],
       "passed": false,
@@ -155,7 +181,7 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 7.32,
+          "value": 7.24,
           "threshold": 3.0,
           "ok": true
         },
@@ -177,10 +203,10 @@
       "measured": [
         {
           "bbox": [
-            32,
-            1611,
-            578,
-            1635
+            732,
+            1620,
+            1027,
+            1644
           ],
           "kind": "added",
           "ink_h_px": 16,
@@ -190,16 +216,38 @@
             54
           ],
           "bg_rgb": [
-            244,
-            186,
-            19
+            252,
+            183,
+            16
           ],
-          "contrast_ratio": 7.32,
+          "contrast_ratio": 7.35,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            732,
+            1640,
+            982,
+            1664
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            52,
+            48,
+            54
+          ],
+          "bg_rgb": [
+            254,
+            180,
+            11
+          ],
+          "contrast_ratio": 7.24,
           "contrast_conf": "low"
         }
       ],
       "why": [
-        "고지 영역에 5px 부족"
+        "고지 영역에 57px 부족"
       ],
       "changed_pct": 0.2,
       "ink_delta_e": 0.0,
@@ -211,7 +259,7 @@
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
       "passed": false,
       "why": [
-        "평평한 배경 줄이 6px 모자람"
+        "평평한 배경 줄이 46px 모자람"
       ],
       "recommended": false
     },
@@ -221,9 +269,10 @@
       "steps": [
         {
           "paragraph": 13,
+          "text_source": "OCR",
           "font": "나눔고딕 Bold (클래식 고딕)",
           "align": "left",
-          "lines": 1,
+          "lines": 2,
           "orig_lines": 8,
           "size_factor": 1.0,
           "level": "L4",
@@ -231,10 +280,10 @@
             1.3,
             1.25
           ],
-          "seam_score": 10.48,
+          "seam_score": 20.08,
           "note": "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음",
-          "seam_y": 1630,
-          "grow_px": 9,
+          "seam_y": 1620,
+          "grow_px": 62,
           "contrast_treatment": null,
           "fg_before": [
             52,
@@ -248,7 +297,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 1
+          "added_lines": 2
         }
       ],
       "passed": true,
@@ -256,7 +305,7 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 7.47,
+          "value": 11.25,
           "threshold": 3.0,
           "ok": true
         },
@@ -278,10 +327,10 @@
       "measured": [
         {
           "bbox": [
-            32,
-            1602,
-            578,
-            1626
+            732,
+            1558,
+            1027,
+            1582
           ],
           "kind": "added",
           "ink_h_px": 16,
@@ -291,118 +340,58 @@
             54
           ],
           "bg_rgb": [
-            248,
-            187,
-            20
+            239,
+            239,
+            238
           ],
-          "contrast_ratio": 7.47,
+          "contrast_ratio": 11.25,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            732,
+            1578,
+            982,
+            1602
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            52,
+            48,
+            54
+          ],
+          "bg_rgb": [
+            239,
+            240,
+            237
+          ],
+          "contrast_ratio": 11.32,
           "contrast_conf": "low"
         }
       ],
       "why": [],
-      "changed_pct": 43.7,
+      "changed_pct": 57.6,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "visual_scale": 0.994,
-      "recommended": false
+      "visual_scale": 0.962,
+      "recommended": true
     },
     {
       "name": "T",
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
-      "steps": [
-        {
-          "paragraph": 13,
-          "font": "나눔고딕 Bold (클래식 고딕)",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 8,
-          "size_factor": 1.0,
-          "level": "L4",
-          "pitch_ratio": [
-            1.3,
-            1.25
-          ],
-          "seam_score": 10.48,
-          "note": "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음",
-          "seam_y": 1630,
-          "grow_px": 9,
-          "contrast_treatment": null,
-          "fg_before": [
-            52,
-            48,
-            54
-          ],
-          "fg_after": [
-            52,
-            48,
-            54
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 16px < 필요 62px"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 7.47,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 2.79,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.132,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            32,
-            1602,
-            578,
-            1626
-          ],
-          "kind": "added",
-          "ink_h_px": 16,
-          "fg_rgb": [
-            52,
-            48,
-            54
-          ],
-          "bg_rgb": [
-            248,
-            187,
-            20
-          ],
-          "contrast_ratio": 7.47,
-          "contrast_conf": "low"
-        }
-      ],
-      "why": [],
-      "changed_pct": 7.8,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_trimmed": 9,
-      "recommended": true
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 7.47,
+      "value": 11.25,
       "threshold": 3.0,
       "ok": true
     },

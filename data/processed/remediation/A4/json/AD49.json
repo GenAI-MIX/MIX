@@ -88,6 +88,26 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "퇴직연금 적립금 현황과 공시정보를 확인해 보세요.",
+          "changed": "순위와 기준일·출처 표기를 덜어내 확인이 필요한 통계 표현을 사용하지 않습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "퇴직연금 증권업계 적립금 【순위】 (【기준일】 기준, 【출처】 공시자료 기준)",
+          "changed": "순위·기준일·출처를 근거에 맞게 채우고, 기준일과 출처를 순위 문구 가까이에 충분한 크기로 표시합니다.",
+          "fill": [
+            "【순위】: 확인된 증권업계 적립금 순위",
+            "【기준일】: 통계 기준일",
+            "【출처】: 통계 출처"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘적립금 1위’ 통계와 기준일·출처가 표시되어 있습니다. 해당 문구와 기준일·출처의 글자 크기 측정값이 없어 표시 크기 요건 충족 여부는 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-12"
@@ -138,6 +158,29 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "전업권 고객을 위한 【대상】",
+          "changed": "‘유일’이라는 최상급 표현을 빼고 대상 중심으로 완화했습니다.",
+          "fill": [
+            "대상(광고에서 유일하다고 표현한 서비스·상품 등)"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        },
+        {
+          "text": "【기준】 기준 전업권 유일 【대상】(【출처】, 【기준일】)",
+          "changed": "‘유일’ 표현을 유지하되 객관적 근거와 적용 기준을 함께 표시하도록 했습니다.",
+          "fill": [
+            "기준",
+            "대상(유일성을 주장하는 서비스·상품 등)",
+            "출처",
+            "기준일"
+          ],
+          "recheck": "불통과",
+          "recheck_reason": "남은 표현: 유일"
+        }
+      ],
       "reason": "‘전업권 유일’이라는 최상급 표현이 있으나, 광고 정보만으로 그 객관적 근거를 확인하기 어렵습니다. ‘적립금 1위’에는 기준일과 공시기준이 함께 표시되어 있습니다.",
       "card_ids": [
         "K-B10-2"
@@ -188,14 +231,20 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 측정값상 위험고지의 최소 글자 크기는 0.63pt이고 헤드라인 최대 글자 크기는 22.96pt입니다. 위험고지 비율과 대비값도 함께 고려할 때 혜택 문구와 불이익 정보의 시각적 균형은 추가 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21"
       ]
     }
   ],
-  "recommended": "B",
+  "recommended": "D",
   "brief": null,
+  "grade": "B",
+  "grade_reasons": [
+    "위쪽 비주얼을 95%로 줄임 — 구도 확인 필요",
+    "배경 여백 117px를 여러 곳에서 줄임 — 여백 비율 확인 필요"
+  ],
   "candidates": [
     {
       "name": "A",
@@ -203,17 +252,18 @@
       "steps": [
         {
           "paragraph": 18,
+          "text_source": "원본 글자 그대로",
           "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
           "align": "left",
-          "lines": 2,
+          "lines": 4,
           "orig_lines": 10,
           "size_factor": 1.0,
           "level": "L2",
           "pitch_ratio": [
-            1.42,
-            1.27
+            2.42,
+            2.42
           ],
-          "short_px": 55,
+          "short_px": 196,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -227,7 +277,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 2
+          "added_lines": 4
         }
       ],
       "passed": false,
@@ -242,14 +292,14 @@
         {
           "id": "A3",
           "name": "글자 높이(mm)",
-          "value": 3.22,
+          "value": 3.47,
           "threshold": 2.13,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.26,
+          "value": 0.281,
           "threshold": 0.075,
           "ok": true
         }
@@ -257,32 +307,52 @@
       "measured": [
         {
           "bbox": [
-            16,
-            1737,
-            754,
-            1762
+            220,
+            1763,
+            690,
+            1788
           ],
           "kind": "added",
-          "ink_h_px": 14,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
         },
         {
           "bbox": [
-            16,
-            1761,
-            785,
-            1786
+            220,
+            1809,
+            487,
+            1834
+          ],
+          "kind": "added",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            220,
+            1855,
+            652,
+            1880
+          ],
+          "kind": "added",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            220,
+            1901,
+            556,
+            1926
           ],
           "kind": "added",
           "ink_h_px": null,
@@ -293,9 +363,9 @@
         }
       ],
       "why": [
-        "고지 영역에 55px 부족"
+        "고지 영역에 196px 부족"
       ],
-      "changed_pct": 0.2,
+      "changed_pct": 0.0,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
       "recommended": false
@@ -303,22 +373,50 @@
     {
       "name": "B",
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "passed": false,
+      "why": [
+        "평평한 배경 줄이 28px 모자람"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "passed": false,
+      "why": [
+        "비주얼을 89%까지 줄여야 함 (한도 90%)"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 12px < 필요 201px"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
       "steps": [
         {
           "paragraph": 18,
+          "text_source": "원본 글자 그대로",
           "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
           "align": "left",
-          "lines": 2,
+          "lines": 4,
           "orig_lines": 10,
           "size_factor": 1.0,
           "level": "L3",
           "pitch_ratio": [
-            1.42,
-            1.27
+            2.42,
+            2.42
           ],
           "seam_score": 0.0,
           "seam_y": 1748,
-          "grow_px": 61,
+          "grow_px": 201,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -332,7 +430,7 @@
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
-          "added_lines": 2
+          "added_lines": 4
         }
       ],
       "passed": true,
@@ -362,10 +460,10 @@
       "measured": [
         {
           "bbox": [
-            16,
-            1691,
-            754,
-            1716
+            220,
+            1598,
+            690,
+            1623
           ],
           "kind": "added",
           "ink_h_px": 19,
@@ -384,9 +482,53 @@
         },
         {
           "bbox": [
-            16,
+            220,
+            1637,
+            487,
+            1662
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 21.0,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            220,
+            1676,
+            652,
+            1701
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 21.0,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            220,
             1715,
-            785,
+            556,
             1740
           ],
           "kind": "added",
@@ -406,235 +548,13 @@
         }
       ],
       "why": [],
-      "changed_pct": 10.7,
+      "changed_pct": 47.8,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "rows_removed": 61,
+      "rows_removed": 117,
+      "rows_trimmed": 3,
+      "visual_scale": 0.952,
       "recommended": true
-    },
-    {
-      "name": "C",
-      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 18,
-          "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 2,
-          "orig_lines": 10,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.42,
-            1.27
-          ],
-          "seam_score": 0.0,
-          "seam_y": 1748,
-          "grow_px": 61,
-          "contrast_treatment": null,
-          "fg_before": [
-            0,
-            0,
-            0
-          ],
-          "fg_after": [
-            0,
-            0,
-            0
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 2
-        }
-      ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 10.4,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.22,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.26,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            16,
-            1676,
-            754,
-            1701
-          ],
-          "kind": "added",
-          "ink_h_px": 19,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            16,
-            1700,
-            785,
-            1725
-          ],
-          "kind": "added",
-          "ink_h_px": 19,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 43.1,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "visual_scale": 0.965,
-      "recommended": false
-    },
-    {
-      "name": "T",
-      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
-      "steps": [
-        {
-          "paragraph": 18,
-          "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 2,
-          "orig_lines": 10,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.42,
-            1.27
-          ],
-          "seam_score": 0.0,
-          "seam_y": 1748,
-          "grow_px": 61,
-          "contrast_treatment": null,
-          "fg_before": [
-            0,
-            0,
-            0
-          ],
-          "fg_after": [
-            0,
-            0,
-            0
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 2
-        }
-      ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 10.4,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.22,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.26,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            16,
-            1676,
-            754,
-            1701
-          ],
-          "kind": "added",
-          "ink_h_px": 19,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            16,
-            1700,
-            785,
-            1725
-          ],
-          "kind": "added",
-          "ink_h_px": 19,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 9.8,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_trimmed": 61,
-      "recommended": false
     }
   ],
   "checks_after": [

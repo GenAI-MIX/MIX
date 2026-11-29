@@ -1,5 +1,7 @@
 {
   "ad_id": "V102",
+  "product": "투자성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -42,7 +44,13 @@
       "ok": true
     }
   ],
+  "content_add": [],
+  "content_flag": [],
   "decision": "수정안",
+  "grade": "B",
+  "grade_reasons": [
+    "고지 문구를 OCR로 다시 씀 — 원문 문구 확인 필요"
+  ],
   "checks_after": [
     {
       "id": "A2",
@@ -88,6 +96,7 @@
   "steps": [
     {
       "card": 8,
+      "text_source": "OCR",
       "font": "Noto Sans KR Bold (표준 고딕)",
       "h_before_px": 17.0,
       "h_after_px": 25.8,
@@ -103,7 +112,7 @@
         255,
         255
       ],
-      "ink_how": "배경이 얼룩져 글자색만으로는 대비 부족",
+      "ink_how": "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
       "center": true,
       "static_bg": false,
       "ext_ink_how": [],
@@ -117,7 +126,7 @@
     }
   ],
   "edit_sheet": [
-    "자막 8: 글자 17→26px(×1.52) Noto Sans KR Bold (표준 고딕), 배경이 얼룩져 글자색만으로는 대비 부족, 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+    "자막 8: 글자 17→26px(×1.52) Noto Sans KR Bold (표준 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
   ],
   "fails": [],
   "measured": [
@@ -138,12 +147,12 @@
         255
       ],
       "bg_rgb": [
-        34,
-        84,
-        72
+        29,
+        82,
+        68
       ],
-      "contrast_ratio": 8.64,
-      "contrast_conf": "high"
+      "contrast_ratio": 8.96,
+      "contrast_conf": "low"
     },
     {
       "card": 8,
@@ -162,11 +171,11 @@
         255
       ],
       "bg_rgb": [
-        30,
-        81,
-        69
+        29,
+        82,
+        68
       ],
-      "contrast_ratio": 9.06,
+      "contrast_ratio": 8.96,
       "contrast_conf": "high"
     }
   ],

@@ -1,5 +1,7 @@
 {
   "ad_id": "V135",
+  "product": "투자성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -42,20 +44,144 @@
       "ok": true
     }
   ],
-  "decision": "수정안",
+  "content_add": [
+    {
+      "check_id": "B7",
+      "item": "손실 상황 및 손실 추정액",
+      "verdict": "확인필요",
+      "text": "※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다.",
+      "placeholder": true,
+      "reason": "광고에는 원금손실 가능성만 안내되어 있고, 손실이 발생할 수 있는 구체적 상황과 손실 추정액은 확인되지 않습니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "K-B9-1"
+      ]
+    }
+  ],
+  "content_flag": [
+    {
+      "check_id": "C3",
+      "item": "허위·과장, 최상급, 수익 과도 기대 표현",
+      "verdict": "확인필요",
+      "ad_quote": "[미래에셋증권]  부자 되는 즐거움 : 배당 플래너편",
+      "suggest": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
+      "boxes": [
+        [
+          88,
+          51,
+          351,
+          107
+        ],
+        [
+          90,
+          56,
+          349,
+          107
+        ],
+        [
+          405,
+          379,
+          1522,
+          572
+        ],
+        [
+          405,
+          381,
+          1526,
+          572
+        ],
+        [
+          407,
+          384,
+          1522,
+          568
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [],
+      "reason": "제목의 “부자 되는 즐거움”은 부를 얻을 수 있다는 인상을 줄 여지가 있습니다. 다만 수익을 보장하거나 구체적인 수익을 단정하는 표현은 아니어서 전체 광고 인상에 대한 확인이 필요합니다.",
+      "card_ids": [
+        "K-B10-2"
+      ],
+      "times": [
+        1.5,
+        1.9,
+        2.5,
+        7.3
+      ]
+    },
+    {
+      "check_id": "C5",
+      "item": "혜택·불이익 균형 (전체 인상)",
+      "verdict": "확인필요",
+      "ad_quote": "흩어져 있는 배당금 한눈에 보여주는 배당플래너 / 원금손실 발생 가능 및 투자자 귀속",
+      "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
+      "boxes": [
+        [
+          1022,
+          889,
+          1455,
+          953
+        ],
+        [
+          468,
+          890,
+          614,
+          950
+        ],
+        [
+          617,
+          891,
+          718,
+          951
+        ],
+        [
+          872,
+          891,
+          1019,
+          950
+        ],
+        [
+          723,
+          892,
+          869,
+          950
+        ],
+        [
+          301,
+          971,
+          1617,
+          999
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [],
+      "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 배당금을 한눈에 보여준다는 혜택 문구와 원금손실 고지가 함께 있습니다. 다만 측정값상 위험고지 노출 2건이 모두 판독불가로 표시되고 최소 대비값도 2.44이므로, 혜택과 불이익이 균형 있게 전달되는지 확인이 필요합니다.",
+      "card_ids": [
+        "K-2-38-21",
+        "R-18"
+      ],
+      "times": [
+        7.3
+      ]
+    }
+  ],
+  "decision": "디자이너 검토",
+  "grade": null,
+  "grade_reasons": [],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 4.27,
+      "value": 2.44,
       "threshold": 3.0,
       "op": ">=",
-      "ok": true
+      "ok": false
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.409,
+      "value": 0.356,
       "threshold": 0.1,
       "op": ">=",
       "ok": true
@@ -79,7 +205,7 @@
     {
       "id": "A7",
       "name": "글자 크기(pt)",
-      "value": 9.23,
+      "value": 8.79,
       "threshold": 5.06,
       "op": ">=",
       "ok": true
@@ -87,29 +213,30 @@
   ],
   "steps": [
     {
-      "card": 3,
-      "font": "Noto Sans KR Regular (표준 고딕)",
-      "h_before_px": 23.5,
-      "h_after_px": 23.5,
+      "card": 4,
+      "text_source": "OCR",
+      "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+      "h_before_px": 21.0,
+      "h_after_px": 21.0,
       "size_factor": 1.0,
-      "lines": 1,
+      "lines": 3,
       "fg": [
+        232,
         255,
-        251,
-        220
+        255
       ],
       "ink": [
-        61,
-        60,
-        35
+        232,
+        255,
+        255
       ],
-      "ink_how": "글자색 명도만 조정",
+      "ink_how": "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
       "center": true,
       "static_bg": false,
       "ext_ink_how": [],
       "window_before": [
         7.3,
-        9.6
+        13.3
       ],
       "windows_added": [],
       "frame_fix": true,
@@ -117,32 +244,80 @@
     }
   ],
   "edit_sheet": [
-    "자막 3: 글자 24→24px(×1.0) Noto Sans KR Regular (표준 고딕), 글자색 명도만 조정, 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+    "자막 4: 글자 21→21px(×1.0) IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭)), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
   ],
   "fails": [],
   "measured": [
     {
-      "card": 3,
-      "t": 8.4,
+      "card": 4,
+      "t": 11.9,
       "where": "원래 구간",
       "bbox": [
-        529,
-        917,
-        1394,
-        952
+        300,
+        934,
+        1617,
+        962
       ],
-      "ink_h_px": 27,
+      "ink_h_px": 21,
       "fg_rgb": [
-        61,
-        60,
-        35
+        232,
+        255,
+        255
       ],
       "bg_rgb": [
-        241,
-        146,
-        63
+        81,
+        119,
+        142
       ],
-      "contrast_ratio": 4.77,
+      "contrast_ratio": 4.61,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 4,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        586,
+        965,
+        1330,
+        992
+      ],
+      "ink_h_px": 20,
+      "fg_rgb": [
+        232,
+        255,
+        255
+      ],
+      "bg_rgb": [
+        87,
+        126,
+        148
+      ],
+      "contrast_ratio": 4.19,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 4,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        537,
+        996,
+        1379,
+        1024
+      ],
+      "ink_h_px": 21,
+      "fg_rgb": [
+        232,
+        255,
+        255
+      ],
+      "bg_rgb": [
+        91,
+        129,
+        150
+      ],
+      "contrast_ratio": 4.02,
       "contrast_conf": "high"
     }
   ],
@@ -168,11 +343,11 @@
   ],
   "frames": [
     {
-      "card": 3,
+      "card": 4,
       "where": "원래 구간",
-      "t": 8.4,
-      "before": "data/processed/remediation/video/frames/V135_c3_orig_8.4s_before.jpg",
-      "after": "data/processed/remediation/video/frames/V135_c3_orig_8.4s_after.jpg"
+      "t": 11.9,
+      "before": "data/processed/remediation/video/frames/V135_c4_orig_11.9s_before.jpg",
+      "after": null
     }
   ],
   "hold": null,

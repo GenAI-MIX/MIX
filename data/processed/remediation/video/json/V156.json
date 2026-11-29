@@ -1,5 +1,7 @@
 {
   "ad_id": "V156",
+  "product": "예금성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.123,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,12 +45,41 @@
       "ok": true
     }
   ],
-  "decision": "디자이너 검토",
+  "content_add": [
+    {
+      "check_id": "B5",
+      "item": "충분한 설명을 받을 권리",
+      "verdict": "확인필요",
+      "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+      "placeholder": false,
+      "reason": "광고에는 중요한 사항을 설명받을 수 있다는 문구가 있습니다. 다만 충분한 설명을 받을 권리 또는 투자 전 설명 청취를 명시한 것으로 볼 수 있는지는 확인이 필요합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "E-18-3"
+      ]
+    },
+    {
+      "check_id": "B12",
+      "item": "예시 지급금이 미래 수익을 보장하지 않음",
+      "verdict": "확인필요",
+      "text": "※ 예시된 지급금은 미래의 수익을 보장하지 않습니다.",
+      "placeholder": false,
+      "reason": "광고는 세전이자 679원을 예시하지만, 해당 금액이 미래 수익을 보장하지 않는다는 안내는 확인되지 않습니다.",
+      "evidence_issue": "재확인 불일치(1차 위반→2차 확인필요)",
+      "card_ids": [
+        "L-22-3-3다"
+      ]
+    }
+  ],
+  "content_flag": [],
+  "decision": "수정안",
+  "grade": "A",
+  "grade_reasons": [],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 10.24,
+      "value": 17.94,
       "threshold": 3.0,
       "op": ">=",
       "ok": true
@@ -63,15 +95,16 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.247,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
       "name": "초당 글자 수",
-      "value": 176.1,
+      "value": 185.9,
       "threshold": 197,
       "op": "<=",
       "ok": true
@@ -79,7 +112,7 @@
     {
       "id": "A7",
       "name": "글자 크기(pt)",
-      "value": 6.59,
+      "value": 7.47,
       "threshold": 5.06,
       "op": ">=",
       "ok": true
@@ -88,26 +121,27 @@
   "steps": [
     {
       "card": 1,
+      "text_source": "원본 글자 그대로",
       "font": "Gothic A1 Regular (정갈한 고딕)",
       "h_before_px": 17.0,
       "h_after_px": 17.0,
       "size_factor": 1.0,
-      "lines": 8,
+      "lines": 9,
       "fg": [
-        21,
-        21,
-        21
+        12,
+        12,
+        12
       ],
       "ink": [
-        21,
-        21,
-        21
+        12,
+        12,
+        12
       ],
       "ink_how": "원래 글자색 그대로",
       "center": false,
       "static_bg": true,
       "ext_ink_how": [
-        "글자 바로 뒤만 원래 톤으로 부드럽게 가라앉힘"
+        "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)"
       ],
       "window_before": [
         14.1,
@@ -115,215 +149,453 @@
       ],
       "windows_added": [
         [
-          12.1,
+          12.31,
           14.1,
           0,
           0
         ]
       ],
-      "frame_fix": false,
+      "frame_fix": true,
       "fail": []
     }
   ],
   "edit_sheet": [
-    "자막 1: 고지 자리가 비어 있는 장면(12.1~14.1초)에 같은 자막을 이어서 표시 → +2.0초",
-    "자막 1: 원래 크기·색 그대로 · 원래 14.1~16.1초 + 추가 12.1~14.1초"
+    "자막 1: 고지 자리가 비어 있는 장면(12.3~14.1초)에 같은 자막을 이어서 표시 → +1.8초",
+    "자막 1: 글자 17→17px(×1.0) Gothic A1 Regular (정갈한 고딕), 원래 글자색 그대로 · 원래 14.1~16.1초 + 추가 12.3~14.1초"
   ],
-  "fails": [
-    "자막 1: 고지 자리에 다른 글자가 없는 장면이 2.0초뿐 (필요 3.7초)"
-  ],
+  "fails": [],
   "measured": [
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
-        820,
-        1822,
-        847
-      ],
-      "ink_h_px": 18,
-      "fg_rgb": [
-        21,
-        21,
-        21
-      ],
-      "bg_rgb": [
-        232,
-        193,
-        171
-      ],
-      "contrast_ratio": 11.0,
-      "contrast_conf": "high"
-    },
-    {
-      "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
-      "bbox": [
-        94,
-        847,
-        1806,
-        874
+        56,
+        794,
+        1830,
+        822
       ],
       "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        14,
+        14,
+        14
       ],
       "bg_rgb": [
-        231,
-        189,
-        166
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.63,
+      "contrast_ratio": 18.34,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
-        874,
-        1814,
-        901
+        56,
+        821,
+        1839,
+        849
       ],
-      "ink_h_px": 16,
+      "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        14,
+        14,
+        14
       ],
       "bg_rgb": [
-        230,
-        186,
-        161
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.35,
+      "contrast_ratio": 18.34,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
-        901,
+        56,
+        848,
         1818,
-        928
+        876
       ],
       "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        10,
+        10,
+        10
       ],
       "bg_rgb": [
-        230,
-        185,
-        161
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.28,
+      "contrast_ratio": 18.8,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
-        928,
-        1787,
-        955
+        56,
+        875,
+        1820,
+        903
       ],
-      "ink_h_px": 18,
+      "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        10,
+        10,
+        10
       ],
       "bg_rgb": [
-        229,
-        185,
-        160
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.24,
+      "contrast_ratio": 18.8,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
-        955,
-        1732,
-        981
+        56,
+        902,
+        1848,
+        930
       ],
-      "ink_h_px": 18,
+      "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        16,
+        16,
+        16
       ],
       "bg_rgb": [
-        229,
-        185,
-        160
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.24,
+      "contrast_ratio": 18.07,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
+        56,
+        929,
+        1845,
+        957
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        12,
+        12,
+        12
+      ],
+      "bg_rgb": [
+        249,
+        249,
+        249
+      ],
+      "contrast_ratio": 18.58,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 1,
+      "t": 15.0,
+      "where": "원래 구간",
+      "bbox": [
+        56,
+        956,
+        890,
+        984
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        6,
+        6,
+        6
+      ],
+      "bg_rgb": [
+        249,
+        249,
+        249
+      ],
+      "contrast_ratio": 19.25,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 1,
+      "t": 15.0,
+      "where": "원래 구간",
+      "bbox": [
+        56,
         982,
-        1750,
+        821,
         1008
       ],
-      "ink_h_px": 16,
+      "ink_h_px": 18,
       "fg_rgb": [
-        21,
-        21,
-        21
+        12,
+        12,
+        12
       ],
       "bg_rgb": [
-        230,
-        186,
-        162
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.36,
+      "contrast_ratio": 18.58,
       "contrast_conf": "high"
     },
     {
       "card": 1,
-      "t": 13.1,
-      "where": "늘린 구간",
+      "t": 15.0,
+      "where": "원래 구간",
       "bbox": [
-        94,
+        56,
         1009,
-        486,
+        516,
         1035
       ],
-      "ink_h_px": 15,
+      "ink_h_px": 17,
       "fg_rgb": [
-        21,
-        21,
-        21
+        12,
+        12,
+        12
       ],
       "bg_rgb": [
-        231,
-        190,
-        167
+        249,
+        249,
+        249
       ],
-      "contrast_ratio": 10.71,
+      "contrast_ratio": 18.58,
       "contrast_conf": "high"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        794,
+        1830,
+        822
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        14,
+        14,
+        14
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.2,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        821,
+        1839,
+        849
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        14,
+        14,
+        14
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.2,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        848,
+        1818,
+        876
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        10,
+        10,
+        10
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.66,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        875,
+        1820,
+        903
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        10,
+        10,
+        10
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.66,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        902,
+        1848,
+        930
+      ],
+      "ink_h_px": 19,
+      "fg_rgb": [
+        16,
+        16,
+        16
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 17.94,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        929,
+        1845,
+        957
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        12,
+        12,
+        12
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.44,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        956,
+        890,
+        984
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        6,
+        6,
+        6
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 19.1,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        982,
+        821,
+        1008
+      ],
+      "ink_h_px": 18,
+      "fg_rgb": [
+        12,
+        12,
+        12
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.44,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 1,
+      "t": 13.21,
+      "where": "늘린 구간",
+      "bbox": [
+        56,
+        1009,
+        516,
+        1035
+      ],
+      "ink_h_px": 17,
+      "fg_rgb": [
+        12,
+        12,
+        12
+      ],
+      "bg_rgb": [
+        249,
+        248,
+        247
+      ],
+      "contrast_ratio": 18.44,
+      "contrast_conf": "low"
     }
   ],
   "windows_before": {
@@ -338,17 +610,24 @@
       16.07
     ],
     [
-      12.1,
+      12.31,
       14.1
     ]
   ],
   "frames": [
     {
       "card": 1,
+      "where": "원래 구간",
+      "t": 15.0,
+      "before": "data/processed/remediation/video/frames/V156_c1_orig_15.0s_before.jpg",
+      "after": "data/processed/remediation/video/frames/V156_c1_orig_15.0s_after.jpg"
+    },
+    {
+      "card": 1,
       "where": "늘린 구간",
-      "t": 13.1,
-      "before": "data/processed/remediation/video/frames/V156_c1_ext_13.1s_before.jpg",
-      "after": "data/processed/remediation/video/frames/V156_c1_ext_13.1s_after.jpg"
+      "t": 13.21,
+      "before": "data/processed/remediation/video/frames/V156_c1_ext_13.2s_before.jpg",
+      "after": "data/processed/remediation/video/frames/V156_c1_ext_13.2s_after.jpg"
     }
   ],
   "hold": null,

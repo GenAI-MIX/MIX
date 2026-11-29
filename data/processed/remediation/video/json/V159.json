@@ -1,5 +1,7 @@
 {
   "ad_id": "V159",
+  "product": "범위밖",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.0,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,6 +45,8 @@
       "ok": null
     }
   ],
+  "content_add": [],
+  "content_flag": [],
   "decision": "고지 없음",
-  "note": "화면 위험고지 자막 없음 — 문구 추가는 B항목(05 판정)·음성 고지 확인"
+  "note": "화면 위험고지 자막 없음 — 추가할 문구(content_add)를 넣을 고지 화면이 필요함, 음성 고지 확인"
 }

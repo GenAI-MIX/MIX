@@ -1,5 +1,7 @@
 {
   "ad_id": "V145",
+  "product": "투자성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -42,6 +44,413 @@
       "ok": true
     }
   ],
-  "decision": "원본 유지",
-  "note": "A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행"
+  "content_add": [
+    {
+      "check_id": "B1",
+      "item": "설명서·약관을 읽어볼 것 권유",
+      "verdict": "위반",
+      "text": "※ 계약 체결 전 금융상품설명서 및 약관을 반드시 읽어보시기 바랍니다.",
+      "placeholder": false,
+      "reason": "광고에 투자 전 설명을 충분히 들으라는 문구는 있으나, 설명서 및 약관을 읽어볼 것을 권유하는 문구는 확인되지 않습니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "K-B9-1"
+      ]
+    },
+    {
+      "check_id": "B7",
+      "item": "손실 상황 및 손실 추정액",
+      "verdict": "확인필요",
+      "text": "※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다.",
+      "placeholder": true,
+      "reason": "원금 손실 가능성은 고지되어 있으나, 손실이 발생할 수 있는 상황과 손실 추정액은 확인되지 않습니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "K-B9-1"
+      ]
+    }
+  ],
+  "content_flag": [
+    {
+      "check_id": "C3",
+      "item": "허위·과장, 최상급, 수익 과도 기대 표현",
+      "verdict": "확인필요",
+      "ad_quote": "최적의 자산배분과",
+      "suggest": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
+      "boxes": [
+        [
+          356,
+          94,
+          418,
+          139
+        ],
+        [
+          118,
+          98,
+          321,
+          142
+        ],
+        [
+          366,
+          128,
+          394,
+          148
+        ],
+        [
+          1421,
+          281,
+          1693,
+          379
+        ],
+        [
+          613,
+          414,
+          1307,
+          518
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "고객 상황을 고려한 자산배분과",
+          "changed": "‘최적의’라는 최상급 표현을 완화하고 고객 상황을 고려한다는 방향으로 바꿨습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】·【기준일】·【평가 기준】에 근거한 자산배분과",
+          "changed": "최상급 표현을 빼고 자산배분의 근거를 확인할 수 있도록 출처와 기준을 표시했습니다.",
+          "fill": [
+            "【출처】: 근거 자료의 출처",
+            "【기준일】: 근거 자료의 기준일",
+            "【평가 기준】: 자산배분을 평가한 객관적 기준"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
+      "reason": "‘최적의 자산배분과’라는 표현은 최상급으로 해석될 여지가 있습니다. 다만 광고 정보만으로 객관적 근거의 유무나 표현의 의미를 확정하기 어려워 확인이 필요합니다.",
+      "card_ids": [
+        "K-B10-2"
+      ],
+      "times": [
+        10.4,
+        16.1
+      ]
+    },
+    {
+      "check_id": "C5",
+      "item": "혜택·불이익 균형 (전체 인상)",
+      "verdict": "확인필요",
+      "ad_quote": "투자원금의 손실이 발생할 수 있습니다.",
+      "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
+      "boxes": [
+        [
+          613,
+          414,
+          1307,
+          518
+        ],
+        [
+          1183,
+          441,
+          1710,
+          557
+        ],
+        [
+          278,
+          519,
+          1631,
+          684
+        ],
+        [
+          1001,
+          544,
+          1723,
+          699
+        ],
+        [
+          988,
+          681,
+          1708,
+          838
+        ],
+        [
+          212,
+          886,
+          1706,
+          921
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [],
+      "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 원금 손실 가능성, 수수료와 중도해지 관련 안내가 포함되어 있습니다. 다만 측정값상 위험고지 노출 2회 모두 읽기 어려운 것으로 분류되어, 불이익 안내가 광고의 혜택과 균형 있게 전달되는지 확인이 필요합니다.",
+      "card_ids": [
+        "K-2-38-21"
+      ],
+      "times": [
+        10.4,
+        16.1
+      ]
+    }
+  ],
+  "decision": "수정안 + 표현 검토",
+  "grade": "A",
+  "grade_reasons": [],
+  "checks_after": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 3.94,
+      "threshold": 3.0,
+      "op": ">=",
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.195,
+      "threshold": 0.1,
+      "op": ">=",
+      "ok": true
+    },
+    {
+      "id": "A5",
+      "name": "노출 비율",
+      "value": 0.406,
+      "threshold": 0.333,
+      "op": ">=",
+      "ok": true
+    },
+    {
+      "id": "A6",
+      "name": "초당 글자 수",
+      "value": 69.1,
+      "threshold": 197,
+      "op": "<=",
+      "ok": true
+    },
+    {
+      "id": "A7",
+      "name": "글자 크기(pt)",
+      "value": 10.99,
+      "threshold": 5.06,
+      "op": ">=",
+      "ok": true
+    }
+  ],
+  "steps": [
+    {
+      "card": 0,
+      "text_source": "원본 글자 그대로",
+      "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+      "h_before_px": 25.5,
+      "h_after_px": 25.5,
+      "size_factor": 1.0,
+      "lines": 6,
+      "fg": [
+        205,
+        224,
+        245
+      ],
+      "ink": [
+        205,
+        224,
+        245
+      ],
+      "ink_how": "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
+      "center": false,
+      "static_bg": false,
+      "ext_ink_how": [],
+      "window_before": [
+        10.4,
+        14.6
+      ],
+      "windows_added": [],
+      "frame_fix": true,
+      "fail": []
+    }
+  ],
+  "edit_sheet": [
+    "자막 0: 글자 26→26px(×1.0) IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭)), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+  ],
+  "fails": [],
+  "measured": [
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        811,
+        1586,
+        850
+      ],
+      "ink_h_px": 25,
+      "fg_rgb": [
+        208,
+        225,
+        242
+      ],
+      "bg_rgb": [
+        51,
+        96,
+        149
+      ],
+      "contrast_ratio": 4.84,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        846,
+        1589,
+        885
+      ],
+      "ink_h_px": 26,
+      "fg_rgb": [
+        208,
+        225,
+        241
+      ],
+      "bg_rgb": [
+        52,
+        96,
+        149
+      ],
+      "contrast_ratio": 4.83,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        881,
+        1589,
+        920
+      ],
+      "ink_h_px": 25,
+      "fg_rgb": [
+        208,
+        225,
+        241
+      ],
+      "bg_rgb": [
+        65,
+        106,
+        156
+      ],
+      "contrast_ratio": 4.17,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        916,
+        1506,
+        955
+      ],
+      "ink_h_px": 25,
+      "fg_rgb": [
+        208,
+        225,
+        242
+      ],
+      "bg_rgb": [
+        70,
+        110,
+        159
+      ],
+      "contrast_ratio": 3.94,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        951,
+        896,
+        983
+      ],
+      "ink_h_px": 25,
+      "fg_rgb": [
+        205,
+        224,
+        245
+      ],
+      "bg_rgb": [
+        57,
+        100,
+        152
+      ],
+      "contrast_ratio": 4.51,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 0,
+      "t": 11.9,
+      "where": "원래 구간",
+      "bbox": [
+        93,
+        986,
+        1111,
+        1018
+      ],
+      "ink_h_px": 26,
+      "fg_rgb": [
+        205,
+        224,
+        245
+      ],
+      "bg_rgb": [
+        64,
+        106,
+        156
+      ],
+      "contrast_ratio": 4.14,
+      "contrast_conf": "high"
+    }
+  ],
+  "windows_before": {
+    "0": [
+      10.4,
+      14.6
+    ],
+    "1": [
+      16.1,
+      20.02
+    ]
+  },
+  "windows_after": [
+    [
+      10.4,
+      14.6
+    ],
+    [
+      16.1,
+      20.02
+    ]
+  ],
+  "frames": [
+    {
+      "card": 0,
+      "where": "원래 구간",
+      "t": 11.9,
+      "before": "data/processed/remediation/video/frames/V145_c0_orig_11.9s_before.jpg",
+      "after": "data/processed/remediation/video/frames/V145_c0_orig_11.9s_after.jpg"
+    }
+  ],
+  "hold": null,
+  "fixed_video": null
 }

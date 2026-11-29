@@ -2,7 +2,7 @@
   "ad_id": "P092",
   "situation": "세로 · 단색·그라데이션 배경 위 · 그라데이션 배경",
   "font": "Gothic A1 Regular (정갈한 고딕)",
-  "decision": "수정안 + 표현 검토",
+  "decision": "디자이너 검토",
   "checks_before": [
     {
       "id": "A2",
@@ -38,6 +38,7 @@
       "suggest": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
       "boxes": [],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "‘첫번째금융’이 객관적 우위를 주장하는 최상급 표현인지 브랜드 슬로건인지 문구만으로 단정하기 어렵습니다. 따라서 근거나 표현 의도를 확인할 필요가 있습니다.",
       "card_ids": [
         "K-B10-2"
@@ -88,14 +89,21 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 측정값상 위험고지 최소 글자 크기는 모바일 피드에서 2.4pt이고, 제목 최대 글자 크기는 20.88pt입니다. 위험고지 대비가 11.66으로 측정되었고 손실 고지도 포함되어 있지만, 전체 인상에서 혜택과 불이익이 균형 있게 전달되는지는 실제 이미지 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21"
       ]
     }
   ],
-  "recommended": "D",
-  "brief": null,
+  "vlm": {
+    "used": false,
+    "protected": 0
+  },
+  "recommended": null,
+  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 610px(원본 높이의 21%) 추가 공간 필요. A: 고지 영역에 604px 부족, A2 미달, A3 미달, 완성본에서 새 글자가 다른 요소 1곳과 닿음 / B: 평평한 배경 줄이 591px 모자람 / C: 비주얼을 77%까지 줄여야 함 (한도 90%) / T: 다듬을 양 610px가 한도(6%) 초과 / D: 여백 12px·다듬기 177px 후에도 비주얼을 83%까지 줄여야 함",
+  "grade": null,
+  "grade_reasons": [],
   "candidates": [
     {
       "name": "A",
@@ -103,29 +111,30 @@
       "steps": [
         {
           "paragraph": 8,
+          "text_source": "원본 글자 그대로",
           "font": "Gothic A1 Regular (정갈한 고딕)",
           "align": "center",
-          "lines": 12,
+          "lines": 10,
           "orig_lines": 6,
           "size_factor": 1.61,
           "level": "L2",
           "pitch_ratio": [
-            1.43,
-            1.28
+            2.41,
+            2.41
           ],
-          "short_px": 345,
-          "contrast_treatment": null,
+          "short_px": 604,
+          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
           "fg_before": [
-            251,
-            251,
+            254,
+            254,
             255
           ],
           "fg_after": [
-            251,
-            251,
-            255
+            90,
+            90,
+            90
           ],
-          "ink_delta_e": 0.0,
+          "ink_delta_e": 61.4,
           "scrim_lines": 0,
           "added_lines": 0
         }
@@ -135,21 +144,21 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 5.43,
+          "value": 1.01,
           "threshold": 3.0,
-          "ok": true
+          "ok": false
         },
         {
           "id": "A3",
           "name": "글자 크기(pt)",
-          "value": 6.47,
+          "value": 5.36,
           "threshold": 5.9,
-          "ok": true
+          "ok": false
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.31,
+          "value": 0.257,
           "threshold": 0.075,
           "ok": true
         }
@@ -157,184 +166,98 @@
       "measured": [
         {
           "bbox": [
-            108,
+            135,
             2707,
-            1461,
-            2752
+            1434,
+            2749
           ],
           "kind": "retypeset",
-          "ink_h_px": 35,
+          "ink_h_px": 29,
           "fg_rgb": [
-            251,
-            251,
+            254,
+            254,
             255
           ],
           "bg_rgb": [
-            43,
-            38,
-            111
+            45,
+            41,
+            126
           ],
-          "contrast_ratio": 12.64,
+          "contrast_ratio": 12.04,
           "contrast_conf": "high"
         },
         {
           "bbox": [
-            395,
-            2750,
-            1175,
-            2797
+            157,
+            2788,
+            1412,
+            2831
           ],
           "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            97,
-            93,
-            157
-          ],
-          "contrast_ratio": 5.71,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            126,
-            2793,
-            1444,
-            2838
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            100,
-            97,
-            158
-          ],
-          "contrast_ratio": 5.43,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            395,
-            2837,
-            1174,
-            2882
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            69,
-            65,
-            130
-          ],
-          "contrast_ratio": 8.73,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            153,
-            2879,
-            1416,
-            2927
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            38,
-            115
-          ],
-          "contrast_ratio": 12.5,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            349,
-            2923,
-            1220,
-            2970
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 18,
+          "ink_h_px": 29,
           "fg_rgb": [
             255,
             255,
             255
           ],
           "bg_rgb": [
+            46,
             39,
-            34,
-            118
+            125
           ],
-          "contrast_ratio": 13.32,
+          "contrast_ratio": 12.33,
           "contrast_conf": "high"
         },
         {
           "bbox": [
-            141,
-            2967,
-            1428,
-            3014
+            139,
+            2870,
+            1430,
+            2913
           ],
           "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
+          "ink_h_px": 27,
+          "fg_rgb": [
+            254,
+            254,
+            255
+          ],
+          "bg_rgb": [
+            45,
+            40,
+            124
+          ],
+          "contrast_ratio": 12.21,
+          "contrast_conf": "high"
         },
         {
           "bbox": [
-            305,
-            3009,
-            1265,
-            3056
+            125,
+            2952,
+            1444,
+            2995
           ],
           "kind": "retypeset",
           "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            136,
-            3052,
-            1433,
-            3099
+          "fg_rgb": [
+            254,
+            254,
+            254
           ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
+          "bg_rgb": [
             255,
-            3096,
-            1315,
-            3147
+            255,
+            255
+          ],
+          "contrast_ratio": 1.01,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            228,
+            3034,
+            1341,
+            3076
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -345,10 +268,10 @@
         },
         {
           "bbox": [
-            479,
-            3139,
-            1091,
-            3189
+            177,
+            3115,
+            1392,
+            3158
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -359,10 +282,52 @@
         },
         {
           "bbox": [
-            334,
-            3182,
-            1236,
-            3229
+            385,
+            3197,
+            1184,
+            3240
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            105,
+            3279,
+            1464,
+            3322
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            151,
+            3361,
+            1418,
+            3403
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            513,
+            3442,
+            1056,
+            3485
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -373,10 +338,13 @@
         }
       ],
       "why": [
-        "고지 영역에 345px 부족"
+        "고지 영역에 604px 부족",
+        "A2 미달",
+        "A3 미달",
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음"
       ],
-      "changed_pct": 3.5,
-      "ink_delta_e": 0.0,
+      "changed_pct": 2.9,
+      "ink_delta_e": 61.4,
       "size_factor": 1.61,
       "recommended": false
     },
@@ -385,7 +353,7 @@
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
       "passed": false,
       "why": [
-        "평평한 배경 줄이 332px 모자람"
+        "평평한 배경 줄이 591px 모자람"
       ],
       "recommended": false
     },
@@ -394,7 +362,7 @@
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
       "passed": false,
       "why": [
-        "비주얼을 87%까지 줄여야 함 (한도 90%)"
+        "비주얼을 77%까지 줄여야 함 (한도 90%)"
       ],
       "recommended": false
     },
@@ -403,364 +371,39 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "다듬을 양 351px가 한도(6%) 초과"
+        "다듬을 양 610px가 한도(6%) 초과"
       ],
       "recommended": false
     },
     {
       "name": "D",
       "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-      "steps": [
-        {
-          "paragraph": 8,
-          "font": "Gothic A1 Regular (정갈한 고딕)",
-          "align": "center",
-          "lines": 12,
-          "orig_lines": 6,
-          "size_factor": 1.61,
-          "level": "L3",
-          "pitch_ratio": [
-            1.43,
-            1.28
-          ],
-          "seam_score": 3.65,
-          "seam_y": 2888,
-          "grow_px": 351,
-          "contrast_treatment": null,
-          "fg_before": [
-            251,
-            251,
-            255
-          ],
-          "fg_after": [
-            251,
-            251,
-            255
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 0
-        }
+      "passed": false,
+      "why": [
+        "여백 12px·다듬기 177px 후에도 비주얼을 83%까지 줄여야 함"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 5.43,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 크기(pt)",
-          "value": 6.47,
-          "threshold": 5.9,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.31,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            108,
-            2366,
-            1461,
-            2411
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            38,
-            111
-          ],
-          "contrast_ratio": 12.64,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            395,
-            2409,
-            1175,
-            2456
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            97,
-            93,
-            157
-          ],
-          "contrast_ratio": 5.71,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            126,
-            2452,
-            1444,
-            2497
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            100,
-            97,
-            158
-          ],
-          "contrast_ratio": 5.43,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            395,
-            2496,
-            1174,
-            2541
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            69,
-            65,
-            130
-          ],
-          "contrast_ratio": 8.73,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            153,
-            2538,
-            1416,
-            2586
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            38,
-            111
-          ],
-          "contrast_ratio": 12.64,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            349,
-            2582,
-            1220,
-            2629
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            141,
-            2626,
-            1428,
-            2673
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            305,
-            2668,
-            1265,
-            2715
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            136,
-            2711,
-            1433,
-            2758
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            255,
-            2755,
-            1315,
-            2806
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 34,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            44,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.51,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            479,
-            2798,
-            1091,
-            2848
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 35,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            334,
-            2841,
-            1236,
-            2888
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 32,
-          "fg_rgb": [
-            251,
-            251,
-            255
-          ],
-          "bg_rgb": [
-            43,
-            39,
-            111
-          ],
-          "contrast_ratio": 12.54,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 64.6,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.61,
-      "rows_removed": 12,
-      "rows_trimmed": 177,
-      "visual_scale": 0.935,
-      "recommended": true
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 5.43,
+      "value": 1.01,
       "threshold": 3.0,
-      "ok": true
+      "ok": false
     },
     {
       "id": "A3",
       "name": "글자 크기(pt)",
-      "value": 6.47,
+      "value": 5.36,
       "threshold": 5.9,
-      "ok": true
+      "ok": false
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.31,
+      "value": 0.257,
       "threshold": 0.075,
       "ok": true
     }

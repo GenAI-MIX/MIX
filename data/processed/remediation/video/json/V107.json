@@ -1,5 +1,7 @@
 {
   "ad_id": "V107",
+  "product": "투자성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -42,6 +44,421 @@
       "ok": true
     }
   ],
-  "decision": "원본 유지",
-  "note": "A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행"
+  "content_add": [
+    {
+      "check_id": "B3",
+      "item": "투자 위험 (원금손실 가능, 손실은 투자자 귀속)",
+      "verdict": "위반",
+      "text": "※ 이 금융투자상품은 원금 손실이 발생할 수 있으며, 그 손실은 투자자에게 귀속됩니다.",
+      "placeholder": false,
+      "reason": "광고에는 투자원금 손실 가능성과 손실의 투자자 귀속을 알리는 문구가 확인되지 않습니다. 예금자보호 관련 문구만으로는 해당 투자 위험 고지를 대신할 수 없습니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "K-B9-1"
+      ]
+    },
+    {
+      "check_id": "B7",
+      "item": "손실 상황 및 손실 추정액",
+      "verdict": "확인필요",
+      "text": "※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다.",
+      "placeholder": true,
+      "reason": "광고에서 자산가격 변동 등 손실이 발생할 수 있는 상황과 손실 추정액을 확인할 수 없습니다. 두 요소가 모두 확인되지 않아 기준 충족 여부를 확인할 필요가 있습니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "K-B9-1"
+      ]
+    }
+  ],
+  "content_flag": [
+    {
+      "check_id": "C3",
+      "item": "허위·과장, 최상급, 수익 과도 기대 표현",
+      "verdict": "확인필요",
+      "ad_quote": "걱정할일없이 올라운드로 케어해주니까",
+      "suggest": "최상급·단정 표현은 객관적 근거(출처·기준일)를 붙이거나 완화 (예: '최고' → '○○ 기준 1위(출처, 기준일)')",
+      "boxes": [
+        [
+          1359,
+          317,
+          1856,
+          424
+        ],
+        [
+          1358,
+          534,
+          1860,
+          639
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "투자 관련 정보를 살펴보며 이용할 수 있으니까",
+          "changed": "걱정할 필요가 없다는 단정적 안심 표현을 덜어내고 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】에 기재된 【서비스 범위】에 따라 투자 관련 정보를 안내하니까",
+          "changed": "서비스 범위를 객관적 근거로 확인할 수 있도록 출처와 범위를 표시했습니다.",
+          "fill": [
+            "【출처】: 서비스 범위를 확인할 수 있는 자료의 출처",
+            "【서비스 범위】: 실제 제공하는 투자 관련 안내·지원 범위"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
+      "reason": "“걱정할일없이”라는 표현은 상품 이용 시 우려가 없다는 인상을 줄 수 있어, 광고 전체 맥락에서 과도한 안심을 유발하는지 확인이 필요합니다. 2,100여 개 상품 및 2,200여 명 전문가에 관한 문구에는 기준 시점과 변동 가능성이 함께 표시되어 있습니다.",
+      "card_ids": [
+        "K-B10-2"
+      ],
+      "times": [
+        9.8
+      ]
+    },
+    {
+      "check_id": "C5",
+      "item": "혜택·불이익 균형 (전체 인상)",
+      "verdict": "확인필요",
+      "ad_quote": "걱정할일없이 올라운드로 케어해주니까",
+      "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
+      "boxes": [
+        [
+          1359,
+          317,
+          1856,
+          424
+        ],
+        [
+          1358,
+          534,
+          1860,
+          639
+        ]
+      ],
+      "evidence_issue": null,
+      "alternatives": [],
+      "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 혜택 표현이 강조된 반면 위험고지 측정값에서 위험고지 unreadable exposures가 2회이고 risk_cps_max가 64.4로 나타났습니다. 불이익 정보가 혜택과 균형 있게 전달되는지 실제 방송 화면 확인이 필요합니다.",
+      "card_ids": [
+        "K-2-38-21",
+        "R-18"
+      ],
+      "times": [
+        9.8
+      ]
+    }
+  ],
+  "decision": "디자이너 검토",
+  "grade": null,
+  "grade_reasons": [],
+  "checks_after": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 2.71,
+      "threshold": 3.0,
+      "op": ">=",
+      "ok": false
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.32,
+      "threshold": 0.1,
+      "op": ">=",
+      "ok": true
+    },
+    {
+      "id": "A5",
+      "name": "노출 비율",
+      "value": 0.987,
+      "threshold": 0.333,
+      "op": ">=",
+      "ok": true
+    },
+    {
+      "id": "A6",
+      "name": "초당 글자 수",
+      "value": 64.4,
+      "threshold": 197,
+      "op": "<=",
+      "ok": true
+    },
+    {
+      "id": "A7",
+      "name": "글자 크기(pt)",
+      "value": 7.03,
+      "threshold": 5.06,
+      "op": ">=",
+      "ok": true
+    }
+  ],
+  "steps": [
+    {
+      "card": 5,
+      "text_source": "OCR",
+      "font": "나눔고딕 Bold (클래식 고딕)",
+      "h_before_px": 24.0,
+      "h_after_px": 24.0,
+      "size_factor": 1.0,
+      "lines": 8,
+      "fg": [
+        15,
+        19,
+        25
+      ],
+      "ink": [
+        131,
+        132,
+        127
+      ],
+      "ink_how": "광고에 쓰인 색으로 글자색 변경",
+      "center": false,
+      "static_bg": false,
+      "ext_ink_how": [],
+      "window_before": [
+        9.8,
+        15.02
+      ],
+      "windows_added": [],
+      "frame_fix": true,
+      "fail": [
+        "원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"
+      ]
+    }
+  ],
+  "edit_sheet": [
+    "자막 5: 글자 24→24px(×1.0) 나눔고딕 Bold (클래식 고딕), 광고에 쓰인 색으로 글자색 변경, 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+  ],
+  "fails": [
+    "자막 5: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"
+  ],
+  "measured": [
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        807,
+        1794,
+        840
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        64,
+        68,
+        59
+      ],
+      "bg_rgb": [
+        224,
+        233,
+        238
+      ],
+      "contrast_ratio": 8.09,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        838,
+        588,
+        869
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        28,
+        26,
+        22
+      ],
+      "bg_rgb": [
+        135,
+        105,
+        85
+      ],
+      "contrast_ratio": 3.46,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        867,
+        1811,
+        900
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        58,
+        69,
+        67
+      ],
+      "bg_rgb": [
+        210,
+        230,
+        238
+      ],
+      "contrast_ratio": 7.71,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        897,
+        546,
+        930
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        28,
+        25,
+        22
+      ],
+      "bg_rgb": [
+        144,
+        122,
+        105
+      ],
+      "contrast_ratio": 4.31,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        927,
+        1813,
+        959
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        214,
+        234,
+        241
+      ],
+      "bg_rgb": [
+        131,
+        122,
+        110
+      ],
+      "contrast_ratio": 3.4,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        957,
+        545,
+        989
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        30,
+        27,
+        25
+      ],
+      "bg_rgb": [
+        155,
+        136,
+        127
+      ],
+      "contrast_ratio": 5.07,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        987,
+        1006,
+        1019
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        100,
+        93,
+        92
+      ],
+      "bg_rgb": [
+        182,
+        171,
+        163
+      ],
+      "contrast_ratio": 2.86,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 5,
+      "t": 14.7,
+      "where": "원래 구간",
+      "bbox": [
+        69,
+        1017,
+        980,
+        1049
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        104,
+        98,
+        98
+      ],
+      "bg_rgb": [
+        182,
+        173,
+        164
+      ],
+      "contrast_ratio": 2.71,
+      "contrast_conf": "low"
+    }
+  ],
+  "windows_before": {
+    "0": [
+      0.0,
+      9.6
+    ],
+    "1": [
+      9.8,
+      15.02
+    ]
+  },
+  "windows_after": [
+    [
+      0.0,
+      9.6
+    ],
+    [
+      9.8,
+      15.02
+    ]
+  ],
+  "frames": [
+    {
+      "card": 5,
+      "where": "원래 구간",
+      "t": 14.7,
+      "before": "data/processed/remediation/video/frames/V107_c5_orig_14.7s_before.jpg",
+      "after": null
+    }
+  ],
+  "hold": null,
+  "fixed_video": null
 }

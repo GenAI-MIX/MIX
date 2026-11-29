@@ -64,6 +64,26 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "현대차의 로보틱스 생태계 내 역할을 설명하는 요인입니다.",
+          "changed": "‘독보적인 존재’라는 최상급·유일성 표현을 덜어내고 역할을 설명하는 문장으로 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】의 【기준일】 기준, 현대차의 로보틱스 생태계 내 【객관적으로 확인된 차별화 요소】를 보여주는 요인입니다.",
+          "changed": "차별화 요소를 객관적 근거와 함께 제시하도록 바꿨습니다.",
+          "fill": [
+            "출처",
+            "기준일",
+            "객관적으로 확인된 차별화 요소"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘독보적인 존재’라는 표현은 최상급·유일성을 암시하지만, 광고에 그 표현을 뒷받침하는 객관적 근거가 충분한지 확인이 필요합니다.",
       "card_ids": [
         "K-B10-2"
@@ -102,14 +122,19 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 성장성과 핵심 밸류체인을 강조하는 문구가 있는 반면 위험고지도 포함되어 있습니다. 다만 위험고지 대비 위험 헤드라인 비율이 0.452이고, 측정상 위험 문구가 헤드라인보다 작게 표시되어 전체적인 시각적 균형은 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21"
       ]
     }
   ],
-  "recommended": "B",
+  "recommended": "A",
   "brief": null,
+  "grade": "B",
+  "grade_reasons": [
+    "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요"
+  ],
   "candidates": [
     {
       "name": "A",
@@ -117,6 +142,7 @@
       "steps": [
         {
           "paragraph": 28,
+          "text_source": "OCR",
           "font": "Pretendard SemiBold (모던 고딕)",
           "align": "left",
           "lines": 1,
@@ -125,9 +151,8 @@
           "level": "L2",
           "pitch_ratio": [
             1.88,
-            1.28
+            1.58
           ],
-          "short_px": 7,
           "contrast_treatment": null,
           "fg_before": [
             102,
@@ -144,12 +169,12 @@
           "added_lines": 1
         }
       ],
-      "passed": false,
+      "passed": true,
       "checks_after": [
         {
           "id": "A2",
           "name": "명암비",
-          "value": 4.95,
+          "value": 4.67,
           "threshold": 3.0,
           "ok": true
         },
@@ -171,230 +196,39 @@
       "measured": [
         {
           "bbox": [
-            23,
-            889,
-            322,
-            907
+            170,
+            897,
+            469,
+            915
           ],
           "kind": "added",
-          "ink_h_px": 14,
+          "ink_h_px": 9,
           "fg_rgb": [
-            112,
-            112,
-            112
+            116,
+            116,
+            116
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 4.95,
+          "contrast_ratio": 4.67,
           "contrast_conf": "high"
         }
       ],
-      "why": [
-        "고지 영역에 7px 부족"
-      ],
+      "why": [],
       "changed_pct": 0.2,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "recommended": false
-    },
-    {
-      "name": "B",
-      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
-      "steps": [
-        {
-          "paragraph": 28,
-          "font": "Pretendard SemiBold (모던 고딕)",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 2,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.88,
-            1.28
-          ],
-          "seam_score": 0.03,
-          "seam_y": 900,
-          "grow_px": 10,
-          "contrast_treatment": null,
-          "fg_before": [
-            102,
-            102,
-            102
-          ],
-          "fg_after": [
-            102,
-            102,
-            102
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
-      ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 4.95,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.16,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.476,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            23,
-            879,
-            322,
-            897
-          ],
-          "kind": "added",
-          "ink_h_px": 14,
-          "fg_rgb": [
-            112,
-            112,
-            112
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 4.95,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 23.5,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_removed": 10,
       "recommended": true
-    },
-    {
-      "name": "C",
-      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 28,
-          "font": "Pretendard SemiBold (모던 고딕)",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 2,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.88,
-            1.28
-          ],
-          "seam_score": 0.03,
-          "seam_y": 900,
-          "grow_px": 10,
-          "contrast_treatment": null,
-          "fg_before": [
-            102,
-            102,
-            102
-          ],
-          "fg_after": [
-            102,
-            102,
-            102
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
-      ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 4.95,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.16,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.476,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            23,
-            879,
-            322,
-            897
-          ],
-          "kind": "added",
-          "ink_h_px": 14,
-          "fg_rgb": [
-            112,
-            112,
-            112
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 4.95,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 19.4,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "visual_scale": 0.989,
-      "recommended": false
-    },
-    {
-      "name": "T",
-      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
-      "passed": false,
-      "why": [
-        "고지 바로 위 글자 없는 구간 3px < 필요 10px"
-      ],
-      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 4.95,
+      "value": 4.67,
       "threshold": 3.0,
       "ok": true
     },

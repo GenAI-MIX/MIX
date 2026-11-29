@@ -1,5 +1,7 @@
 {
   "ad_id": "V129",
+  "product": "보장성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.081,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,12 +45,30 @@
       "ok": false
     }
   ],
+  "content_add": [
+    {
+      "check_id": "B10",
+      "item": "보험금 지급제한 사유 등",
+      "verdict": "확인필요",
+      "text": "※ 보험금 지급 제한 사유 등 자세한 내용은 약관을 반드시 확인하시기 바랍니다.",
+      "placeholder": false,
+      "reason": "입원 한도와 진단 지급 제한을 안내하고 있지만, 측정상 위험고지 글자 높이가 최소 3px이고 노출 시간은 2.43초로 확인되어 제한사항을 충분히 고지했는지 확인이 필요합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "R-17-1-1",
+        "L-22-4-1"
+      ]
+    }
+  ],
+  "content_flag": [],
   "decision": "디자이너 검토",
+  "grade": null,
+  "grade_reasons": [],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 1.73,
+      "value": 2.08,
       "threshold": 3.0,
       "op": ">=",
       "ok": false
@@ -55,7 +76,7 @@
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 1.786,
+      "value": 2.286,
       "threshold": 0.1,
       "op": ">=",
       "ok": true
@@ -63,10 +84,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.081,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -79,7 +101,7 @@
     {
       "id": "A7",
       "name": "글자 크기(pt)",
-      "value": 6.15,
+      "value": 28.13,
       "threshold": 5.06,
       "op": ">=",
       "ok": true
@@ -88,11 +110,12 @@
   "steps": [
     {
       "card": 7,
+      "text_source": "OCR",
       "font": "나눔고딕 Bold (클래식 고딕)",
       "h_before_px": 21.0,
       "h_after_px": 85.3,
       "size_factor": 4.06,
-      "lines": 132,
+      "lines": 36,
       "fg": [
         230,
         237,
@@ -114,6 +137,7 @@
       "windows_added": [],
       "frame_fix": true,
       "fail": [
+        "원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음",
         "화면 위쪽까지 넘침",
         "글자를 ×4.1 키워야 함"
       ]
@@ -123,9 +147,10 @@
     "자막 7: 글자 21→85px(×4.06) 나눔고딕 Bold (클래식 고딕), 광고에 쓰인 색으로 글자색 변경, 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
   ],
   "fails": [
+    "자막 7: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음",
     "자막 7: 화면 위쪽까지 넘침",
     "자막 7: 글자를 ×4.1 키워야 함",
-    "자막 7: 고지 자리에 다른 글자가 없는 장면이 0.0초뿐 (필요 8.2초)"
+    "자막 7: 고지 자리에 다른 글자가 없는 장면이 0.0초뿐 (필요 0.7초)"
   ],
   "measured": [
     {
@@ -133,1546 +158,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
-        -15597,
-        1089,
-        -15503
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -15471,
-        1089,
-        -15376
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -15345,
-        1046,
-        -15251
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -15220,
-        1089,
-        -15126
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -15094,
-        1046,
-        -15000
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -14968,
-        1089,
-        -14873
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -14842,
-        1089,
-        -14748
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -14716,
-        1089,
-        -14622
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        813,
-        -14590,
-        1103,
-        -14493
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -14464,
-        1132,
-        -14370
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -14338,
-        1089,
-        -14244
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -14212,
-        1046,
-        -14118
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -14086,
-        1046,
-        -13992
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -13960,
-        1046,
-        -13866
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -13834,
-        1089,
-        -13739
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -13708,
-        1089,
-        -13614
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -13582,
-        1132,
-        -13488
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        713,
-        -13457,
-        1202,
-        -13362
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -13330,
-        1175,
-        -13235
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        655,
-        -13204,
-        1261,
-        -13109
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -13078,
-        1046,
-        -12984
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        638,
-        -12952,
-        1277,
-        -12855
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -12826,
-        1046,
-        -12732
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -12699,
-        1003,
-        -12606
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        767,
-        -12574,
-        1148,
-        -12477
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        698,
-        -12448,
-        1218,
-        -12354
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -12322,
-        1175,
-        -12227
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        842,
-        -12196,
-        1074,
-        -12102
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        865,
-        -12070,
-        1051,
-        -11976
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        747,
-        -11944,
-        1168,
-        -11847
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -11819,
-        1175,
-        -11725
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -11694,
-        1046,
-        -11599
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -11567,
-        1175,
-        -11473
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        834,
-        -11441,
-        1082,
-        -11344
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        727,
-        -11315,
-        1189,
-        -11221
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -11189,
-        1046,
-        -11094
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -11063,
-        1089,
-        -10970
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -10935,
-        1003,
-        -10845
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -10811,
-        1132,
-        -10717
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -10683,
-        1046,
-        -10601
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -10559,
-        1089,
-        -10465
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        698,
-        -10433,
-        1218,
-        -10339
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -10307,
-        1089,
-        -10214
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -10181,
-        1089,
-        -10086
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        751,
-        -10055,
-        1165,
-        -9961
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        811,
-        -9929,
-        1105,
-        -9835
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        412,
-        -9803,
-        1504,
-        -9706
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -9677,
-        1003,
-        -9582
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -9551,
-        1089,
-        -9459
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -9425,
-        1132,
-        -9331
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -9299,
-        1089,
-        -9206
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -9173,
-        1175,
-        -9078
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -9047,
-        1132,
-        -8953
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -8921,
-        1132,
-        -8826
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        637,
-        -8795,
-        1278,
-        -8698
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        698,
-        -8669,
-        1218,
-        -8575
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        813,
-        -8543,
-        1103,
-        -8449
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        728,
-        -8418,
-        1188,
-        -8323
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -8292,
-        1046,
-        -8198
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        813,
-        -8166,
-        1103,
-        -8072
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -8040,
-        1089,
-        -7946
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -7914,
-        1089,
-        -7820
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        727,
-        -7788,
-        1189,
-        -7693
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        856,
-        -7662,
-        1059,
-        -7568
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -7536,
-        1089,
-        -7441
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -7410,
-        1132,
-        -7316
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -7284,
-        1132,
-        -7189
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -7158,
-        1089,
-        -7063
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -7032,
-        1089,
-        -6938
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -6906,
-        1175,
-        -6812
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -6781,
-        1175,
-        -6685
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -6654,
-        1132,
-        -6560
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -6528,
-        1089,
-        -6434
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -6402,
-        1003,
-        -6308
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -6276,
-        1089,
-        -6181
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -6150,
-        1175,
-        -6056
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -6025,
-        1089,
-        -5930
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -5898,
-        1003,
-        -5804
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        627,
-        -5772,
-        1288,
-        -5677
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -5646,
-        1132,
-        -5552
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        612,
-        -5520,
-        1304,
-        -5425
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -5386,
-        1003,
-        -5310
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -5268,
-        1046,
-        -5175
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -5143,
-        1132,
-        -5048
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        814,
-        -5017,
-        1102,
-        -4923
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -4891,
-        1046,
-        -4796
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        870,
-        -4765,
-        1046,
-        -4671
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        913,
-        -4639,
-        1003,
-        -4545
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        710,
-        -4513,
-        1205,
-        -4416
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -4387,
-        1132,
-        -4293
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        741,
-        -4261,
-        1175,
-        -4167
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        857,
-        -4135,
-        1059,
-        -4040
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        827,
-        -4009,
-        1089,
-        -3915
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        784,
-        -3883,
-        1132,
-        -3789
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        681,
-        -3757,
-        1234,
-        -3660
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        813,
-        -3631,
-        1103,
-        -3537
-      ],
-      "ink_h_px": null,
-      "fg_rgb": null,
-      "bg_rgb": null,
-      "contrast_ratio": null,
-      "contrast_conf": "low"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        856,
+        203,
         -3505,
-        1060,
-        -3408
+        1713,
+        -3410
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1685,9 +174,9 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        536,
+        103,
         -3379,
-        1380,
+        1813,
         -3282
       ],
       "ink_h_px": null,
@@ -1701,10 +190,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        784,
+        302,
         -3253,
-        1132,
-        -3159
+        1614,
+        -3158
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1717,10 +206,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        536,
-        -3127,
-        1380,
-        -3030
+        171,
+        -3128,
+        1744,
+        -3032
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1733,9 +222,9 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        579,
+        183,
         -3001,
-        1337,
+        1733,
         -2904
       ],
       "ink_h_px": null,
@@ -1749,10 +238,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        784,
-        -2876,
-        1132,
-        -2781
+        239,
+        -2875,
+        1677,
+        -2780
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1765,10 +254,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        814,
-        -2749,
-        1102,
-        -2655
+        192,
+        -2750,
+        1723,
+        -2652
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1781,10 +270,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        870,
+        110,
         -2623,
-        1046,
-        -2528
+        1806,
+        -2526
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1797,10 +286,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        870,
+        173,
         -2497,
-        1046,
-        -2403
+        1743,
+        -2402
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1813,10 +302,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        710,
+        593,
         -2371,
-        1205,
-        -2274
+        1323,
+        -2277
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1829,10 +318,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        784,
+        214,
         -2245,
-        1132,
-        -2151
+        1702,
+        -2148
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1845,10 +334,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        741,
+        229,
         -2119,
-        1175,
-        -2025
+        1687,
+        -2024
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1861,10 +350,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        857,
+        181,
         -1993,
-        1059,
-        -1898
+        1734,
+        -1896
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1877,10 +366,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        175,
         -1867,
-        1089,
-        -1773
+        1741,
+        -1772
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1893,10 +382,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        784,
+        145,
         -1741,
-        1132,
-        -1647
+        1770,
+        -1646
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1909,10 +398,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        665,
+        272,
         -1615,
-        1251,
-        -1518
+        1644,
+        -1520
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1925,10 +414,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        654,
-        -1490,
-        1262,
-        -1393
+        216,
+        -1491,
+        1700,
+        -1395
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1941,9 +430,9 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        870,
-        -1364,
-        1046,
+        201,
+        -1365,
+        1714,
         -1269
       ],
       "ink_h_px": null,
@@ -1957,9 +446,9 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        870,
+        272,
         -1238,
-        1046,
+        1644,
         -1143
       ],
       "ink_h_px": null,
@@ -1973,10 +462,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        913,
-        -1112,
-        1003,
-        -1020
+        116,
+        -1113,
+        1799,
+        -1015
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -1989,10 +478,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        117,
         -986,
-        1089,
-        -892
+        1799,
+        -891
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2005,10 +494,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        412,
         -860,
-        1089,
-        -765
+        1503,
+        -763
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2021,10 +510,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        351,
         -734,
-        1089,
-        -640
+        1565,
+        -637
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2037,10 +526,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        741,
+        146,
         -608,
-        1175,
-        -514
+        1770,
+        -511
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2053,10 +542,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        913,
-        -482,
-        1003,
-        -387
+        172,
+        -483,
+        1743,
+        -385
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2069,10 +558,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        117,
         -356,
-        1089,
-        -262
+        1799,
+        -261
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2085,10 +574,10 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        741,
+        96,
         -230,
-        1175,
-        -135
+        1820,
+        -133
       ],
       "ink_h_px": null,
       "fg_rgb": null,
@@ -2101,16 +590,40 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        770,
-        -105,
-        1146,
-        -10
+        117,
+        -104,
+        1799,
+        -9
       ],
       "ink_h_px": null,
       "fg_rgb": null,
       "bg_rgb": null,
       "contrast_ratio": null,
       "contrast_conf": "low"
+    },
+    {
+      "card": 7,
+      "t": 28.0,
+      "where": "원래 구간",
+      "bbox": [
+        542,
+        20,
+        1374,
+        116
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        112,
+        137,
+        145
+      ],
+      "bg_rgb": [
+        59,
+        63,
+        47
+      ],
+      "contrast_ratio": 2.93,
+      "contrast_conf": "high"
     },
     {
       "card": 7,
@@ -2118,22 +631,22 @@
       "where": "원래 구간",
       "bbox": [
         398,
-        21,
+        147,
         1518,
-        115
+        241
       ],
       "ink_h_px": null,
       "fg_rgb": [
-        115,
-        142,
-        151
+        150,
+        161,
+        162
       ],
       "bg_rgb": [
-        58,
-        63,
-        48
+        62,
+        69,
+        51
       ],
-      "contrast_ratio": 3.13,
+      "contrast_ratio": 3.76,
       "contrast_conf": "high"
     },
     {
@@ -2142,46 +655,22 @@
       "where": "원래 구간",
       "bbox": [
         457,
-        147,
-        1458,
-        244
-      ],
-      "ink_h_px": null,
-      "fg_rgb": [
-        140,
-        154,
-        153
-      ],
-      "bg_rgb": [
-        64,
-        70,
-        52
-      ],
-      "contrast_ratio": 3.36,
-      "contrast_conf": "high"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        427,
         273,
-        1488,
+        1458,
         370
       ],
       "ink_h_px": null,
       "fg_rgb": [
-        195,
-        210,
+        194,
+        209,
         212
       ],
       "bg_rgb": [
         94,
         93,
-        70
+        72
       ],
-      "contrast_ratio": 4.31,
+      "contrast_ratio": 4.26,
       "contrast_conf": "high"
     },
     {
@@ -2189,47 +678,47 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        827,
+        285,
         399,
-        1089,
-        493
-      ],
-      "ink_h_px": 50,
-      "fg_rgb": [
-        179,
-        184,
-        193
-      ],
-      "bg_rgb": [
-        112,
-        115,
-        121
-      ],
-      "contrast_ratio": 2.39,
-      "contrast_conf": "high"
-    },
-    {
-      "card": 7,
-      "t": 28.0,
-      "where": "원래 구간",
-      "bbox": [
-        601,
-        525,
-        1314,
-        620
+        1630,
+        496
       ],
       "ink_h_px": null,
       "fg_rgb": [
-        208,
-        219,
-        224
+        217,
+        230,
+        232
       ],
       "bg_rgb": [
         94,
-        100,
-        105
+        108,
+        109
       ],
-      "contrast_ratio": 4.25,
+      "contrast_ratio": 4.28,
+      "contrast_conf": "low"
+    },
+    {
+      "card": 7,
+      "t": 28.0,
+      "where": "원래 구간",
+      "bbox": [
+        272,
+        525,
+        1644,
+        622
+      ],
+      "ink_h_px": null,
+      "fg_rgb": [
+        215,
+        228,
+        231
+      ],
+      "bg_rgb": [
+        83,
+        79,
+        83
+      ],
+      "contrast_ratio": 6.18,
       "contrast_conf": "low"
     },
     {
@@ -2249,11 +738,11 @@
         39
       ],
       "bg_rgb": [
-        101,
+        102,
         115,
         124
       ],
-      "contrast_ratio": 2.79,
+      "contrast_ratio": 2.8,
       "contrast_conf": "low"
     },
     {
@@ -2261,23 +750,23 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        926,
-        812,
-        990,
-        861
+        134,
+        777,
+        1782,
+        872
       ],
-      "ink_h_px": 14,
+      "ink_h_px": 64,
       "fg_rgb": [
-        229,
-        241,
-        253
+        201,
+        209,
+        214
       ],
       "bg_rgb": [
-        93,
-        111,
-        124
+        94,
+        112,
+        120
       ],
-      "contrast_ratio": 4.55,
+      "contrast_ratio": 3.34,
       "contrast_conf": "high"
     },
     {
@@ -2285,23 +774,23 @@
       "t": 28.0,
       "where": "원래 구간",
       "bbox": [
-        682,
-        904,
-        1233,
-        1000
+        258,
+        902,
+        1658,
+        997
       ],
-      "ink_h_px": 50,
+      "ink_h_px": null,
       "fg_rgb": [
-        66,
-        79,
-        89
+        116,
+        127,
+        137
       ],
       "bg_rgb": [
-        103,
-        115,
-        124
+        70,
+        78,
+        83
       ],
-      "contrast_ratio": 1.73,
+      "contrast_ratio": 2.08,
       "contrast_conf": "high"
     }
   ],
@@ -2323,7 +812,7 @@
       "where": "원래 구간",
       "t": 28.0,
       "before": "data/processed/remediation/video/frames/V129_c7_orig_28.0s_before.jpg",
-      "after": "data/processed/remediation/video/frames/V129_c7_orig_28.0s_after.jpg"
+      "after": null
     }
   ],
   "hold": null,

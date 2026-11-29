@@ -43,12 +43,12 @@
     }
   ],
   "content_flag": [],
-  "recommended": "A",
+  "recommended": "B",
   "brief": null,
   "candidates": [
     {
       "name": "A",
-      "label": "제자리 수정 (규격·배치 그대로)",
+      "label": "A안 · 고지 영역 안에서 줄 간격 정리",
       "steps": [
         {
           "paragraph": 9,
@@ -58,6 +58,102 @@
           "orig_lines": 10,
           "size_factor": 1.0,
           "level": "L2",
+          "pitch_ratio": [
+            1.5,
+            1.25
+          ],
+          "short_px": 19,
+          "contrast_treatment": null,
+          "fg_before": [
+            101,
+            101,
+            101
+          ],
+          "fg_after": [
+            101,
+            101,
+            101
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.83,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 4.05,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.128,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            41,
+            1982,
+            646,
+            2004
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            101,
+            101,
+            101
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.83,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "고지 영역에 19px 부족"
+      ],
+      "changed_pct": 0.1,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "steps": [
+        {
+          "paragraph": 9,
+          "font": "Noto Sans KR Bold (표준 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 10,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.5,
+            1.25
+          ],
+          "seam_score": 0.34,
+          "seam_y": 1997,
+          "grow_px": 23,
           "contrast_treatment": null,
           "fg_before": [
             101,
@@ -86,14 +182,14 @@
         {
           "id": "A3",
           "name": "글자 높이(mm)",
-          "value": 2.98,
+          "value": 4.05,
           "threshold": 2.13,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.094,
+          "value": 0.128,
           "threshold": 0.075,
           "ok": true
         }
@@ -102,12 +198,12 @@
         {
           "bbox": [
             41,
-            1986,
+            1977,
             646,
-            2008
+            1999
           ],
           "kind": "added",
-          "ink_h_px": 14,
+          "ink_h_px": 19,
           "fg_rgb": [
             101,
             101,
@@ -119,14 +215,195 @@
             255
           ],
           "contrast_ratio": 5.83,
-          "contrast_conf": "low"
+          "contrast_conf": "high"
         }
       ],
       "why": [],
-      "changed_pct": 0.1,
+      "changed_pct": 38.4,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
+      "rows_removed": 23,
       "recommended": true
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "steps": [
+        {
+          "paragraph": 9,
+          "font": "Noto Sans KR Bold (표준 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 10,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.5,
+            1.25
+          ],
+          "seam_score": 0.34,
+          "seam_y": 1997,
+          "grow_px": 23,
+          "contrast_treatment": null,
+          "fg_before": [
+            101,
+            101,
+            101
+          ],
+          "fg_after": [
+            101,
+            101,
+            101
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.83,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 4.05,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.128,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            41,
+            1959,
+            646,
+            1981
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            101,
+            101,
+            101
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.83,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [],
+      "changed_pct": 45.9,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "visual_scale": 0.988,
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "steps": [
+        {
+          "paragraph": 9,
+          "font": "Noto Sans KR Bold (표준 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 10,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.5,
+            1.25
+          ],
+          "seam_score": 0.34,
+          "seam_y": 1997,
+          "grow_px": 23,
+          "contrast_treatment": null,
+          "fg_before": [
+            101,
+            101,
+            101
+          ],
+          "fg_after": [
+            101,
+            101,
+            101
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.83,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 4.05,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.128,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            41,
+            1959,
+            646,
+            1981
+          ],
+          "kind": "added",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            101,
+            101,
+            101
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.83,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [],
+      "changed_pct": 6.5,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_trimmed": 23,
+      "recommended": false
     }
   ],
   "checks_after": [
@@ -140,14 +417,14 @@
     {
       "id": "A3",
       "name": "글자 높이(mm)",
-      "value": 2.98,
+      "value": 4.05,
       "threshold": 2.13,
       "ok": true
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.094,
+      "value": 0.128,
       "threshold": 0.075,
       "ok": true
     }

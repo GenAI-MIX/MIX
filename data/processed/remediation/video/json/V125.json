@@ -1,5 +1,7 @@
 {
   "ad_id": "V125",
+  "product": "대출성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.103,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,12 +45,42 @@
       "ok": true
     }
   ],
-  "decision": "수정안",
+  "content_add": [
+    {
+      "check_id": "B1",
+      "item": "설명서·약관을 읽어볼 것 권유",
+      "verdict": "위반",
+      "text": "※ 계약 체결 전 금융상품설명서 및 약관을 반드시 읽어보시기 바랍니다.",
+      "placeholder": false,
+      "reason": "광고에는 대출 관련 주의문구와 금리·수수료 등이 있으나, 금융상품 설명서 및 약관을 읽어볼 것을 권유하는 문구는 확인되지 않습니다. 이 항목은 반드시 포함해야 합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "L-22-3"
+      ]
+    },
+    {
+      "check_id": "B5",
+      "item": "충분한 설명을 받을 권리",
+      "verdict": "확인필요",
+      "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+      "placeholder": false,
+      "reason": "광고에서 ‘충분한 설명을 받을 권리’ 또는 ‘투자 전 설명 청취’에 해당하는 문구는 확인되지 않습니다. 다만 시행령 사항은 매체 특성이나 광고시간 제약에 따라 일부 제외될 수 있어 확인이 필요합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "E-18-3",
+        "E-18-4"
+      ]
+    }
+  ],
+  "content_flag": [],
+  "decision": "디자이너 검토",
+  "grade": null,
+  "grade_reasons": [],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 5.85,
+      "value": 5.06,
       "threshold": 3.0,
       "op": ">=",
       "ok": true
@@ -55,7 +88,7 @@
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.611,
+      "value": 0.622,
       "threshold": 0.1,
       "op": ">=",
       "ok": true
@@ -63,15 +96,16 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.353,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": true
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
       "name": "초당 글자 수",
-      "value": 19.6,
+      "value": 67.1,
       "threshold": 197,
       "op": "<=",
       "ok": true
@@ -79,7 +113,7 @@
     {
       "id": "A7",
       "name": "글자 크기(pt)",
-      "value": 11.43,
+      "value": 11.87,
       "threshold": 5.06,
       "op": ">=",
       "ok": true
@@ -88,173 +122,186 @@
   "steps": [
     {
       "card": 8,
+      "text_source": "원본 글자 그대로",
       "font": "Noto Sans KR Medium (표준 고딕)",
       "h_before_px": 27.5,
       "h_after_px": 27.5,
       "size_factor": 1.0,
-      "lines": 4,
+      "lines": 6,
       "fg": [
-        140,
-        145,
+        138,
+        144,
         166
       ],
       "ink": [
-        140,
-        145,
+        138,
+        144,
         166
       ],
-      "ink_how": "배경이 얼룩져 글자색만으로는 대비 부족",
+      "ink_how": "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
       "center": true,
       "static_bg": false,
-      "ext_ink_how": [
-        "글자 바로 뒤만 원래 톤으로 부드럽게 가라앉힘"
-      ],
+      "ext_ink_how": [],
       "window_before": [
         22.4,
         25.5
       ],
-      "windows_added": [
-        [
-          11.49,
-          12.1,
-          0,
-          -832
-        ],
-        [
-          12.1,
-          14.5,
-          0,
-          -832
-        ],
-        [
-          14.5,
-          15.7,
-          0,
-          -832
-        ],
-        [
-          17.1,
-          18.7,
-          0,
-          -832
-        ],
-        [
-          26.6,
-          27.5,
-          0,
-          -832
-        ],
-        [
-          28.1,
-          28.9,
-          0,
-          -832
-        ]
-      ],
-      "frame_fix": false,
-      "fail": []
+      "windows_added": [],
+      "frame_fix": true,
+      "fail": [
+        "원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"
+      ]
     }
   ],
   "edit_sheet": [
-    "자막 8: 고지 자리가 비어 있는 장면(11.5~12.1초(자리 옮김), 12.1~14.5초(자리 옮김), 14.5~15.7초(자리 옮김), 17.1~18.7초(자리 옮김), 26.6~27.5초(자리 옮김), 28.1~28.9초(자리 옮김))에 같은 자막을 이어서 표시 → +7.5초",
-    "자막 8: 원래 크기·색 그대로 · 원래 22.4~25.5초 + 추가 11.5~12.1초, 12.1~14.5초, 14.5~15.7초, 17.1~18.7초, 26.6~27.5초, 28.1~28.9초"
+    "자막 8: 글자 28→28px(×1.0) Noto Sans KR Medium (표준 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
   ],
-  "fails": [],
+  "fails": [
+    "자막 8: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"
+  ],
   "measured": [
     {
       "card": 8,
-      "t": 11.79,
-      "where": "늘린 구간",
+      "t": 25.0,
+      "where": "원래 구간",
       "bbox": [
-        224,
-        77,
-        1798,
-        118
+        783,
+        839,
+        1240,
+        881
       ],
       "ink_h_px": 28,
       "fg_rgb": [
-        140,
-        145,
-        166
+        244,
+        245,
+        250
       ],
       "bg_rgb": [
-        19,
-        19,
-        36
+        26,
+        23,
+        38
       ],
-      "contrast_ratio": 5.86,
+      "contrast_ratio": 16.15,
       "contrast_conf": "high"
     },
     {
       "card": 8,
-      "t": 11.79,
-      "where": "늘린 구간",
+      "t": 25.0,
+      "where": "원래 구간",
       "bbox": [
-        202,
-        112,
-        1820,
-        152
+        252,
+        874,
+        1770,
+        915
       ],
       "ink_h_px": 27,
       "fg_rgb": [
-        140,
+        139,
         145,
         166
       ],
       "bg_rgb": [
-        19,
-        19,
-        36
+        27,
+        25,
+        38
       ],
-      "contrast_ratio": 5.86,
+      "contrast_ratio": 5.52,
       "contrast_conf": "high"
     },
     {
       "card": 8,
-      "t": 11.79,
-      "where": "늘린 구간",
+      "t": 25.0,
+      "where": "원래 구간",
       "bbox": [
-        329,
-        145,
-        1693,
-        186
+        381,
+        908,
+        1642,
+        950
       ],
       "ink_h_px": 28,
       "fg_rgb": [
-        140,
+        139,
         145,
         166
       ],
       "bg_rgb": [
-        20,
-        19,
-        35
+        27,
+        25,
+        39
       ],
-      "contrast_ratio": 5.85,
+      "contrast_ratio": 5.51,
       "contrast_conf": "high"
     },
     {
       "card": 8,
-      "t": 11.79,
-      "where": "늘린 구간",
+      "t": 25.0,
+      "where": "원래 구간",
       "bbox": [
-        747,
-        181,
-        1276,
-        221
+        422,
+        943,
+        1600,
+        985
       ],
-      "ink_h_px": 26,
+      "ink_h_px": 27,
       "fg_rgb": [
-        140,
-        145,
+        139,
+        144,
         166
       ],
       "bg_rgb": [
-        20,
-        19,
-        35
+        29,
+        28,
+        43
       ],
-      "contrast_ratio": 5.85,
+      "contrast_ratio": 5.3,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 25.0,
+      "where": "원래 구간",
+      "bbox": [
+        552,
+        977,
+        1471,
+        1014
+      ],
+      "ink_h_px": 33,
+      "fg_rgb": [
+        138,
+        144,
+        166
+      ],
+      "bg_rgb": [
+        31,
+        32,
+        49
+      ],
+      "contrast_ratio": 5.06,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 25.0,
+      "where": "원래 구간",
+      "bbox": [
+        432,
+        1012,
+        1590,
+        1049
+      ],
+      "ink_h_px": 28,
+      "fg_rgb": [
+        138,
+        144,
+        166
+      ],
+      "bg_rgb": [
+        29,
+        30,
+        47
+      ],
+      "contrast_ratio": 5.18,
       "contrast_conf": "high"
     }
   ],
@@ -268,39 +315,15 @@
     [
       22.4,
       25.5
-    ],
-    [
-      11.49,
-      12.1
-    ],
-    [
-      12.1,
-      14.5
-    ],
-    [
-      14.5,
-      15.7
-    ],
-    [
-      17.1,
-      18.7
-    ],
-    [
-      26.6,
-      27.5
-    ],
-    [
-      28.1,
-      28.9
     ]
   ],
   "frames": [
     {
       "card": 8,
-      "where": "늘린 구간",
-      "t": 11.79,
-      "before": "data/processed/remediation/video/frames/V125_c8_ext_11.8s_before.jpg",
-      "after": "data/processed/remediation/video/frames/V125_c8_ext_11.8s_after.jpg"
+      "where": "원래 구간",
+      "t": 25.0,
+      "before": "data/processed/remediation/video/frames/V125_c8_orig_25.0s_before.jpg",
+      "after": null
     }
   ],
   "hold": null,

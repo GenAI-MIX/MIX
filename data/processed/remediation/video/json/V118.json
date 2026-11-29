@@ -1,5 +1,7 @@
 {
   "ad_id": "V118",
+  "product": "범위밖",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -20,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.12,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -42,189 +45,8 @@
       "ok": true
     }
   ],
-  "decision": "수정안",
-  "checks_after": [
-    {
-      "id": "A2",
-      "name": "명암비",
-      "value": 15.96,
-      "threshold": 3.0,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A4",
-      "name": "헤드라인 대비",
-      "value": 0.384,
-      "threshold": 0.1,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A5",
-      "name": "노출 비율",
-      "value": 0.353,
-      "threshold": 0.333,
-      "op": ">=",
-      "ok": true
-    },
-    {
-      "id": "A6",
-      "name": "초당 글자 수",
-      "value": 31.3,
-      "threshold": 197,
-      "op": "<=",
-      "ok": true
-    },
-    {
-      "id": "A7",
-      "name": "글자 크기(pt)",
-      "value": 9.23,
-      "threshold": 5.06,
-      "op": ">=",
-      "ok": true
-    }
-  ],
-  "steps": [
-    {
-      "card": 7,
-      "font": "Noto Sans KR Medium (표준 고딕)",
-      "h_before_px": 21.0,
-      "h_after_px": 21.0,
-      "size_factor": 1.0,
-      "lines": 2,
-      "fg": [
-        255,
-        255,
-        255
-      ],
-      "ink": [
-        114,
-        101,
-        79
-      ],
-      "ink_how": "광고에 쓰인 색으로 글자색 변경",
-      "center": false,
-      "static_bg": false,
-      "ext_ink_how": [
-        "글자 바로 뒤만 원래 톤으로 부드럽게 가라앉힘"
-      ],
-      "window_before": [
-        11.2,
-        13.0
-      ],
-      "windows_added": [
-        [
-          0.6,
-          1.0,
-          0,
-          0
-        ],
-        [
-          4.2,
-          6.4,
-          0,
-          0
-        ],
-        [
-          14.1,
-          15.0,
-          0,
-          -891
-        ]
-      ],
-      "frame_fix": false,
-      "fail": []
-    }
-  ],
-  "edit_sheet": [
-    "자막 7: 고지 자리가 비어 있는 장면(0.6~1.0초, 4.2~6.4초, 14.1~15.0초(자리 옮김))에 같은 자막을 이어서 표시 → +3.5초",
-    "자막 7: 원래 크기·색 그대로 · 원래 11.2~13.0초 + 추가 0.6~1.0초, 4.2~6.4초, 14.1~15.0초"
-  ],
-  "fails": [],
-  "measured": [
-    {
-      "card": 7,
-      "t": 0.8,
-      "where": "늘린 구간",
-      "bbox": [
-        98,
-        965,
-        1787,
-        995
-      ],
-      "ink_h_px": 22,
-      "fg_rgb": [
-        255,
-        255,
-        255
-      ],
-      "bg_rgb": [
-        23,
-        36,
-        37
-      ],
-      "contrast_ratio": 15.96,
-      "contrast_conf": "high"
-    },
-    {
-      "card": 7,
-      "t": 0.8,
-      "where": "늘린 구간",
-      "bbox": [
-        98,
-        994,
-        1701,
-        1026
-      ],
-      "ink_h_px": 21,
-      "fg_rgb": [
-        255,
-        255,
-        255
-      ],
-      "bg_rgb": [
-        23,
-        36,
-        37
-      ],
-      "contrast_ratio": 15.96,
-      "contrast_conf": "high"
-    }
-  ],
-  "windows_before": {
-    "0": [
-      11.2,
-      13.0
-    ]
-  },
-  "windows_after": [
-    [
-      11.2,
-      13.0
-    ],
-    [
-      0.6,
-      1.0
-    ],
-    [
-      4.2,
-      6.4
-    ],
-    [
-      14.1,
-      15.0
-    ]
-  ],
-  "frames": [
-    {
-      "card": 7,
-      "where": "늘린 구간",
-      "t": 0.8,
-      "before": "data/processed/remediation/video/frames/V118_c7_ext_0.8s_before.jpg",
-      "after": "data/processed/remediation/video/frames/V118_c7_ext_0.8s_after.jpg"
-    }
-  ],
-  "hold": null,
-  "fixed_video": null
+  "content_add": [],
+  "content_flag": [],
+  "decision": "원본 유지",
+  "note": "A2·A4·A5·A6·A7 모두 기준 통과 — 원본 영상 그대로 진행"
 }
