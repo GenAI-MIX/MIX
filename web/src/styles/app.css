@@ -179,9 +179,48 @@ button.row:hover, a.row:hover { background: var(--surface-2); }
 }
 .seg button[aria-pressed='true'] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: var(--fw-semi); }
 
-/* ---------- 광고 카드 목록 ---------- */
+/* ---------- 광고 목록: 필터 한 줄 + 표 ---------- */
+.toolbar {
+  display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap;
+  padding: var(--space-3) 0 var(--space-4); border-bottom: 1px solid var(--line); margin-bottom: var(--space-4);
+}
+.filter-inline { display: flex; align-items: center; gap: var(--space-2); }
+.filter-inline .label, .select span { font-size: var(--fs-small); color: var(--text-muted); font-weight: var(--fw-semi); }
+.select { display: flex; align-items: center; gap: var(--space-2); }
+.select select {
+  height: 34px; border-radius: var(--radius-btn); border: 1px solid var(--line-strong); background: var(--bg);
+  color: var(--text); padding: 0 var(--space-3); font: inherit; font-size: var(--fs-small);
+}
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.toolbar .search { width: 280px; height: 38px; }
+.table-wrap { border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+.ad-table th {
+  text-align: left; font-size: var(--fs-tiny); color: var(--text-muted); font-weight: var(--fw-semi);
+  background: var(--surface); padding: 10px var(--space-3); border-bottom: 1px solid var(--line-strong); white-space: nowrap;
+}
+.ad-table td { padding: 10px var(--space-3); border-top: 1px solid var(--line); vertical-align: middle; }
+.ad-table tbody tr { cursor: pointer; }
+.ad-table tbody tr:hover { background: var(--surface); }
+.ad-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ad-table .nowrap { white-space: nowrap; }
+.ad-table .headline-cell { min-width: 240px; }
+.id-link { font-weight: var(--fw-bold); text-decoration: none; white-space: nowrap; }
+.id-link:hover { text-decoration: underline; }
+.mini-thumb { width: 64px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--surface-strong); border: 1px solid var(--line); }
+.mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mini-thumb .ph { min-height: 0; padding: 0; font-size: 10px; }
+.mini-thumb .ph span:first-child { display: none; }
+@media (max-width: 1023px) {
+  .toolbar-right { margin-left: 0; width: 100%; }
+  .toolbar .search { flex: 1; width: auto; }
+  .table-wrap { overflow-x: auto; }
+}
+
+/* ---------- 광고 카드 목록 (카드 보기) ---------- */
 .ad-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-5); }
 @media (min-width: 560px) { .ad-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1024px) { .ad-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ad-card { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; display: flex; flex-direction: column; }
 .ad-card:hover { border-color: var(--line-strong); }
 .ad-card .thumb { aspect-ratio: 16 / 10; background: var(--surface-strong); }
