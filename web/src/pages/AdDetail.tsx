@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
@@ -115,55 +115,59 @@ function SectionNav({ count }: { count: number }) {
 }
 
 // ---------- 왼쪽: 광고 이미지 영역 (스크롤해도 고정) ----------
-type View = 'both' | 'before' | 'after'
+// 기본은 '수정 후' 한 장(완성본이 없으면 '수정 전'). 이미지를 누르면 확대 보기, '나란히'는 확대 보기 안에서만.
+type Side = 'before' | 'after'
+type Mode = Side | 'both'
+type NoticeInfo = { size: [number, number]; boxes: [number, number, number, number][] }
+type Shot = { img?: Img | null; fallback?: (string | null | undefined)[]; tag: string; after?: boolean; note?: string; placeholder: string; caption?: string }
 
 function MediaPanel({ r, keys, profile, setProfile }: { r: AdReport; keys: string[]; profile: string; setProfile: (k: string) => void }) {
   const d = r.display_fix
   const thumbs = useThumbs()
   const fallback = r.ad.original_image ?? null
-  // 썸네일 대체 순서: thumb → 06 장면(keyframes[0].before) → 첫 프레임(thumbs.json) → 이미지 원본 → 자리표시
+  // 썸네일 대체 순서: thumb → 장면(keyframes[0].before) → 첫 프레임(thumbs.json) → 이미지 원본 → 자리표시
   const heroFallback = [d?.keyframes?.[0]?.before?.src, thumbs[r.id]?.src, fallback]
-  const [view, setView] = useState<View>('both')
   if (!d) {
     return <Figure tag="광고"><AssetImage img={r.ad.thumb} fallback={heroFallback} alt={`${r.id} 광고`} placeholder="이미지 없음" /></Figure>
   }
   return (
     <div className="media-panel">
       {d.kind === 'video'
-        ? <VideoMedia r={r} d={d} view={view} />
-        : <ImageMedia r={r} d={d} keys={keys} profile={profile} setProfile={setProfile} view={view} fallback={fallback} />}
-      <div className="view-switch" role="group" aria-label="보기">
-        {([['both', '나란히'], ['before', '수정 전'], ['after', '수정 후']] as [View, string][]).map(([v, t]) => (
-          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t}</button>
-        ))}
-      </div>
+        ? <VideoMedia r={r} d={d} />
+        : <ImageMedia r={r} d={d} keys={keys} profile={profile} setProfile={setProfile} fallback={fallback} />}
     </div>
   )
 }
 
-function ImageMedia({ r, d, keys, profile, setProfile, view, fallback }: {
-  r: AdReport; d: DisplayFix; keys: string[]; profile: string; setProfile: (k: string) => void; view: View; fallback: string | null
+function SideSwitch({ side, setSide, afterOk, labels = ['수정 전', '수정 후'] }: { side: Side; setSide: (s: Side) => void; afterOk: boolean; labels?: [string, string] }) {
+  return (
+    <div className="view-switch" role="group" aria-label="수정 전·후">
+      <button aria-pressed={side === 'before'} onClick={() => setSide('before')}>{labels[0]}</button>
+      <button aria-pressed={side === 'after'} disabled={!afterOk} onClick={() => setSide('after')}>{afterOk ? labels[1] : `${labels[1]} 없음`}</button>
+    </div>
+  )
+}
+
+function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
+  r: AdReport; d: DisplayFix; keys: string[]; profile: string; setProfile: (k: string) => void; fallback: string | null
 }) {
   const p = d.profiles?.[profile]
   const orig = d.original_image?.src ?? null
   const notices = useNotices()[r.id]
   const [showNotice, setShowNotice] = useState(true)
-  const before = (
-    <Figure tag="수정 전" caption={notices ? `위험고지 줄 ${notices.boxes.length}개 위치 표시` : undefined}>
-      <div className="notice-host">
-        <AssetImage img={d.original_image} fallback={fallback} alt="수정 전 원본" placeholder="원본 이미지 없음" />
-        {notices && showNotice && <NoticeBoxes n={notices} />}
-      </div>
-    </Figure>
-  )
-  const after = !p ? null : (
-    // 완성본이 원래 없는 판형(디자이너 검토 등)은 원본에 '완성본 없음'을 붙이고 라임 테두리는 쓰지 않음
-    <Figure tag={p.has_result ? '수정 후' : '수정 후 없음'} after={p.has_result} caption={p.method?.label}>
-      {p.has_result
-        ? <AssetImage img={p.result_image} fallback={[orig, fallback]} alt="수정 후" note="완성본 준비 중" placeholder="완성본 준비 중" />
-        : <AssetImage img={null} fallback={[orig, fallback]} alt="완성본 없음" note={`완성본 없음 · ${p.decision ?? ''}`} placeholder={`완성본 없음 · ${p.decision ?? ''}`} />}
-    </Figure>
-  )
+  const [pick, setPick] = useState<Side | null>(null)          // 사용자가 고른 쪽 (없으면 기본)
+  const afterOk = !!p?.has_result
+  const side: Side = pick === 'before' || !afterOk ? 'before' : 'after'
+  const [box, setBox] = useState<{ mode: Mode; zoom: number | null } | null>(null)   // 확대 보기
+  const before: Shot = {
+    img: d.original_image, fallback: [fallback], tag: '수정 전', placeholder: '원본 이미지 없음',
+    caption: notices ? `위험고지 줄 ${notices.boxes.length}개 위치 표시` : undefined,
+  }
+  const after: Shot | null = p && afterOk ? {
+    img: p.result_image, fallback: [orig, fallback], tag: '수정 후', after: true, note: '완성본 준비 중', placeholder: '완성본 준비 중',
+    caption: p.method?.label,
+  } : null
+  const shot = side === 'after' && after ? after : before
   return (
     <>
       {keys.length > 1 && (
@@ -176,66 +180,189 @@ function ImageMedia({ r, d, keys, profile, setProfile, view, fallback }: {
         </div>
       )}
       {keys.length === 1 && p && <p className="tiny muted" style={{ marginBottom: 'var(--space-2)' }}>판형: {p.label}</p>}
-      <div className={view === 'both' ? 'compare' : 'single'}>
-        {view !== 'after' && before}
-        {view !== 'before' && after}
-      </div>
+      <SideSwitch side={side} setSide={setPick} afterOk={afterOk} />
+      {!afterOk && p && <p className="tiny muted" style={{ marginTop: 6 }}>이 판형은 완성본이 없습니다 · {p.decision ?? ''}</p>}
+      <ShotView shot={shot} zoomable onOpen={() => setBox({ mode: side, zoom: null })}
+                notices={side === 'before' && showNotice ? notices : undefined}
+                onPickBox={i => setBox({ mode: 'before', zoom: i })} />
       {notices && (
         <label className="check-toggle">
           <input type="checkbox" checked={showNotice} onChange={e => setShowNotice(e.target.checked)} />
-          <span className="legend-swatch" aria-hidden /> 고지 줄 위치 표시 (수정 전 원본)
+          <span className="legend-swatch" aria-hidden /> 고지 줄 위치 표시 (수정 전 원본 · 누르면 그 줄 확대)
         </label>
+      )}
+      {box && (
+        <Lightbox title={`${r.id} · ${p?.label ?? ''}`} before={before} after={after} notices={notices}
+                  initialMode={box.mode} initialZoom={box.zoom} onClose={() => setBox(null)} />
       )}
     </>
   )
 }
 
-// 원본 이미지 위 고지 줄 위치 (06 좌표계 → 비율)
-function NoticeBoxes({ n }: { n: { size: [number, number]; boxes: [number, number, number, number][] } }) {
+// 한 장 보기: 누르면 확대 보기. 수정 전 원본이면 고지 줄 위치를 겹쳐 보여 주고, 줄을 누르면 그 줄 확대
+function ShotView({ shot, notices, onPickBox, zoomable, onOpen }: {
+  shot: Shot; notices?: NoticeInfo; onPickBox?: (i: number) => void; zoomable?: boolean; onOpen?: () => void
+}) {
+  return (
+    <Figure tag={shot.tag} after={shot.after} caption={shot.caption}>
+      <div className="notice-host">
+        {zoomable ? (
+          <button className="zoom-btn" onClick={onOpen} aria-label={`${shot.tag} 이미지 크게 보기`}>
+            <AssetImage img={shot.img} fallback={shot.fallback} alt={shot.tag} note={shot.note} placeholder={shot.placeholder} />
+            <span className="zoom-hint" aria-hidden>⤢ 크게 보기</span>
+          </button>
+        ) : <AssetImage img={shot.img} fallback={shot.fallback} alt={shot.tag} note={shot.note} placeholder={shot.placeholder} />}
+        {notices && <NoticeBoxes n={notices} onPick={onPickBox} />}
+      </div>
+    </Figure>
+  )
+}
+
+// 원본 이미지 위 고지 줄 위치 (06 좌표계 → 비율). onPick이 있으면 줄을 눌러 확대
+function NoticeBoxes({ n, onPick, active }: { n: NoticeInfo; onPick?: (i: number) => void; active?: number | null }) {
   const [w, h] = n.size
   return (
-    <div className="notice-boxes" aria-hidden>
-      {n.boxes.map((b, i) => (
-        <span key={i} style={{ left: `${(b[0] / w) * 100}%`, top: `${(b[1] / h) * 100}%`, width: `${((b[2] - b[0]) / w) * 100}%`, height: `${((b[3] - b[1]) / h) * 100}%` }} />
-      ))}
+    <div className="notice-boxes">
+      {n.boxes.map((b, i) => {
+        const style = { left: `${(b[0] / w) * 100}%`, top: `${(b[1] / h) * 100}%`, width: `${((b[2] - b[0]) / w) * 100}%`, height: `${((b[3] - b[1]) / h) * 100}%` }
+        return onPick
+          ? <button key={i} className={`nb${active === i ? ' active' : ''}`} style={style} onClick={e => { e.stopPropagation(); onPick(i) }} aria-label={`위험고지 줄 ${i + 1} 확대`} />
+          : <span key={i} className="nb" style={style} aria-hidden />
+      })}
     </div>
   )
 }
 
-function VideoMedia({ r, d, view }: { r: AdReport; d: DisplayFix; view: View }) {
+// 실제로 보여 줄 이미지 경로 (복사된 파일 중 첫 번째)
+function useResolved(shot: Shot) {
+  const { has } = useAssets()
+  return [shot.img?.src, ...(shot.fallback ?? [])].find(s => s && has(s)) ?? null
+}
+
+// 고지 줄 확대: 줄 주변을 잘라 화면 폭에 맞춰 보여 줌
+function NoticeZoom({ src, n, i }: { src: string; n: NoticeInfo; i: number }) {
+  const [W, H] = n.size
+  const [x0, y0, x1, y1] = n.boxes[i]
+  const padX = (x1 - x0) * 0.04 + 8
+  let bx0 = Math.max(0, x0 - padX), bx1 = Math.min(W, x1 + padX)
+  let by0 = Math.max(0, y0 - 12), by1 = Math.min(H, y1 + 12)
+  const minH = (bx1 - bx0) / 6                     // 아주 납작한 줄은 위아래를 조금 더 보여 줌
+  if (by1 - by0 < minH) { const c = (by0 + by1) / 2; by0 = Math.max(0, c - minH / 2); by1 = Math.min(H, c + minH / 2) }
+  const bw = bx1 - bx0, bh = by1 - by0
+  return (
+    <div className="nzoom" style={{ aspectRatio: `${bw} / ${bh}` }}>
+      <img src={url(src)} alt={`위험고지 줄 ${i + 1} 확대`}
+           style={{ width: `${(W / bw) * 100}%`, left: `${(-bx0 / bw) * 100}%`, top: `${(-by0 / bh) * 100}%` }} />
+      <span className="nb active" aria-hidden
+            style={{ left: `${((x0 - bx0) / bw) * 100}%`, top: `${((y0 - by0) / bh) * 100}%`, width: `${((x1 - x0) / bw) * 100}%`, height: `${((y1 - y0) / bh) * 100}%` }} />
+    </div>
+  )
+}
+
+// 확대 보기 (모달): 수정 전/후/나란히, 고지 줄 켜고 끄기, 줄 확대, ESC로 닫기
+function Lightbox({ title, before, after, notices, initialMode, initialZoom, onClose }: {
+  title: string; before: Shot; after: Shot | null; notices?: NoticeInfo
+  initialMode: Mode; initialZoom?: number | null; onClose: () => void
+}) {
+  const [mode, setMode] = useState<Mode>(after ? initialMode : 'before')
+  const [showNotice, setShowNotice] = useState(true)
+  const [zoom, setZoom] = useState<number | null>(initialZoom ?? null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const beforeSrc = useResolved(before)
+  useEffect(() => {   // 열릴 때 한 번: 닫기 버튼에 초점, ESC로 닫기, 뒤 화면 스크롤 막기 → 닫히면 원래 초점으로
+    const prev = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current() } }
+    document.addEventListener('keydown', onKey)
+    const ov = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ov; prev?.focus?.() }
+  }, [])
+  const nb = showNotice ? notices : undefined
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${title} 크게 보기`} onClick={onClose}>
+      <div className="lb-bar" onClick={e => e.stopPropagation()}>
+        <b className="lb-title">{title}</b>
+        <div className="view-switch lb-seg" role="group" aria-label="보기">
+          {([['before', '수정 전'], ['after', '수정 후'], ['both', '나란히']] as [Mode, string][]).map(([m, t]) => (
+            <button key={m} aria-pressed={mode === m && zoom === null} disabled={m !== 'before' && !after}
+                    onClick={() => { setMode(m); setZoom(null) }}>{t}</button>
+          ))}
+        </div>
+        {notices && (
+          <label className="check-toggle lb-check">
+            <input type="checkbox" checked={showNotice} onChange={e => setShowNotice(e.target.checked)} />
+            <span className="legend-swatch" aria-hidden /> 고지 줄 표시
+          </label>
+        )}
+        <button ref={closeRef} className="lb-close" onClick={onClose} aria-label="닫기 (ESC)">✕ 닫기</button>
+      </div>
+      <div className="lb-body" onClick={e => e.stopPropagation()}>
+        {zoom !== null && notices && beforeSrc ? (
+          <div className="lb-zoom">
+            <div className="lb-zoom-head">
+              <button className="chip outline" onClick={() => setZoom(null)}>← 전체 보기</button>
+              <span>위험고지 줄 {zoom + 1} / {notices.boxes.length} (수정 전 원본)</span>
+              <div className="chips">
+                {notices.boxes.map((_, i) => (
+                  <button key={i} className={`chip ${i === zoom ? 'dark' : 'outline'}`} onClick={() => setZoom(i)}>줄 {i + 1}</button>
+                ))}
+              </div>
+            </div>
+            <NoticeZoom src={beforeSrc} n={notices} i={zoom} />
+          </div>
+        ) : (
+          <div className={mode === 'both' ? 'lb-pair' : 'lb-single'}>
+            {mode !== 'after' && <ShotView shot={before} notices={nb} onPickBox={i => setZoom(i)} />}
+            {mode !== 'before' && after && <ShotView shot={after} />}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function VideoMedia({ r, d }: { r: AdReport; d: DisplayFix }) {
   const { demos, has } = useAssets()
   const demo = demos[r.id]
   const kfs = d.keyframes ?? []
   const poster = (src?: string | null) => (src && has(src) ? url(src) : undefined)   // 재생 전 첫 장면
   const thumbs = useThumbs()
-  const pair = (a: ReactNode, b: ReactNode) => (
-    <div className={view === 'both' ? 'compare' : 'single'}>{view !== 'after' && a}{view !== 'before' && b}</div>
-  )
+  const [side, setSide] = useState<Side>('after')
+  const [open, setOpen] = useState<number | null>(null)
+  const kfShot = (k: typeof kfs[number], s: Side): Shot => s === 'before'
+    ? { img: k.before, tag: '수정 전', placeholder: '장면 이미지 준비 중', caption: k.label }
+    : { img: k.after, tag: '수정 후', after: true, placeholder: '장면 이미지 준비 중', caption: k.label }
+  if (!demo && kfs.length === 0) {
+    return <Figure tag="광고"><AssetImage img={r.ad.thumb as Img | null} fallback={[thumbs[r.id]?.src]} alt={`${r.id} 광고`} placeholder="이미지 없음" /></Figure>
+  }
   return (
     <>
+      <SideSwitch side={side} setSide={setSide} afterOk labels={['원본 (수정 전)', '수정안 (수정 후)']} />
       {demo && (
-        <div style={{ marginBottom: 'var(--space-4)' }}>
+        <div style={{ margin: 'var(--space-3) 0 var(--space-4)' }}>
           <p className="media-label">데모 영상</p>
-          {pair(
-            <Figure tag="원본"><video src={url(demo.before)} poster={poster(kfs[0]?.before?.src)} controls muted playsInline preload="metadata" /></Figure>,
-            <Figure tag="수정안" after><video src={url(demo.after)} poster={poster(kfs[0]?.after?.src)} controls muted playsInline preload="metadata" /></Figure>,
-          )}
+          {side === 'before'
+            ? <Figure tag="원본"><video key="b" src={url(demo.before)} poster={poster(kfs[0]?.before?.src)} controls muted playsInline preload="metadata" /></Figure>
+            : <Figure tag="수정안" after><video key="a" src={url(demo.after)} poster={poster(kfs[0]?.after?.src)} controls muted playsInline preload="metadata" /></Figure>}
         </div>
       )}
-      {kfs.length > 0 ? (
+      {kfs.length > 0 && (
         <>
-          <p className="media-label">장면 비교</p>
+          <p className="media-label" style={{ marginTop: demo ? 0 : 'var(--space-3)' }}>장면 비교 <span className="muted tiny">이미지를 누르면 크게 보기</span></p>
           {kfs.map((k, i) => (
             <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 0 }}>
-              {pair(
-                <Figure tag="수정 전"><AssetImage img={k.before} alt={`${k.label} 수정 전`} placeholder="장면 이미지 준비 중" /></Figure>,
-                <Figure tag="수정 후" after><AssetImage img={k.after} alt={`${k.label} 수정 후`} placeholder="장면 이미지 준비 중" /></Figure>,
-              )}
-              <div className="cap">{k.label}</div>
+              <ShotView shot={kfShot(k, side)} zoomable onOpen={() => setOpen(i)} />
             </div>
           ))}
+          {open !== null && (
+            <Lightbox title={`${r.id} · ${kfs[open].label}`} before={kfShot(kfs[open], 'before')} after={kfShot(kfs[open], 'after')}
+                      initialMode={side} onClose={() => setOpen(null)} />
+          )}
         </>
-      ) : !demo && <Figure tag="광고"><AssetImage img={r.ad.thumb as Img | null} fallback={thumbs[r.id]?.src} alt={`${r.id} 광고`} placeholder="이미지 없음" /></Figure>}
+      )}
     </>
   )
 }
