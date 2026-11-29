@@ -1,0 +1,224 @@
+"""리포트 JSON과 이미지·데모 영상을 web/public/ 아래로 복사합니다.
+
+JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 있게 같은 상대 경로로 복사합니다.
+
+  python report/build_report.py --all     # 먼저 리포트 JSON 만들기
+  python web/scripts/sync_data.py         # 레포 루트에서 실행
+
+복사하는 것
+  - data/processed/report/            → web/public/data/processed/report/
+  - JSON 안의 모든 "src" 이미지        → web/public/{src} (없는 파일은 건너뛰고 개수만 셈)
+  - 이미지 광고 원본(ad.original_image, data/raw) → web/public/{original_image}
+      06 web/img 원본(original.jpg)이 없는 광고만 복사합니다. 화면에서 대신 보여 줄 원본입니다.
+  - data/processed/remediation/demo/*.mp4 → web/public/data/processed/remediation/demo/
+  - brand/*.png                         → web/public/brand/
+  - 썸네일이 없는 광고(일반 영상)의 대체 썸네일 → web/public/data/thumbs.json
+      thumb → 상세 JSON display_fix.keyframes[0].before → data/processed/video/frames/{id}_s00.png
+      (프레임 PNG는 긴 변 640px JPEG로 줄여 web/public/data/thumbs/{id}.jpg로 저장) → 없으면 자리표시
+  - 06 고지 줄 위치(data/processed/remediation/web/ads/{id}.json의 notices[].box, size) → web/public/data/notices.json
+      리포트 JSON에는 좌표가 없어서, 상세 화면이 원본 이미지 위에 고지 줄 위치를 표시할 때만 씁니다 (읽기만 함).
+그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
+목록에 없는 예전 복사본(예: 이제 필요 없는 data/raw 원본)은 web/public/data/ 아래에서 지웁니다.
+화면은 이 목록에 없는 이미지를 불러오지 않고 바로 대체 화면을 보여 줍니다.
+표준 라이브러리만으로 동작합니다. 프레임 축소는 Pillow가 있으면 Pillow, 없으면 macOS sips를 쓰고,
+둘 다 없으면 PNG를 그대로 복사합니다.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+PUBLIC = REPO / 'web' / 'public'
+REPORT = Path('data/processed/report')
+DEMO = Path('data/processed/remediation/demo')
+BRAND = Path('brand')
+EXPORT_ADS = Path('data/processed/remediation/web/ads')   # 06 export_web 결과 (고지 줄 좌표)
+FRAMES = Path('data/processed/video/frames')
+THUMBS = Path('data/thumbs')          # web/public/ 아래 (레포에는 없는 경로)
+THUMB_MAX = 640
+
+
+def walk_src(o, out):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == 'src' and isinstance(v, str):
+                out.add(v)
+            else:
+                walk_src(v, out)
+    elif isinstance(o, list):
+        for x in o:
+            walk_src(x, out)
+
+
+def copy(rel, copied, missing):
+    rel = Path(rel)
+    if rel.is_absolute() or '..' in rel.parts:
+        missing.append(str(rel))
+        return
+    src, dst = REPO / rel, PUBLIC / rel
+    if not src.is_file():
+        missing.append(str(rel))
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.exists() or dst.stat().st_size != src.stat().st_size or dst.stat().st_mtime < src.stat().st_mtime:
+        shutil.copy2(src, dst)
+    copied.append(rel.as_posix())
+
+
+def shrink(src, dst):
+    """src 이미지를 긴 변 THUMB_MAX px JPEG로 줄여 dst에 저장. 저장한 경로(상대)를 돌려줌."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        return dst
+    try:
+        from PIL import Image
+        with Image.open(src) as im:
+            im = im.convert('RGB')
+            im.thumbnail((THUMB_MAX, THUMB_MAX))
+            im.save(dst, 'JPEG', quality=82, optimize=True)
+        return dst
+    except ImportError:
+        pass
+    if shutil.which('sips'):
+        r = subprocess.run(['sips', '-Z', str(THUMB_MAX), '-s', 'format', 'jpeg', str(src), '--out', str(dst)],
+                           capture_output=True)
+        if r.returncode == 0:
+            return dst
+    png = dst.with_suffix('.png')               # 줄일 도구가 없으면 원본 PNG 그대로
+    shutil.copy2(src, png)
+    return png
+
+
+def make_thumbs(copied):
+    """썸네일이 없는 광고의 대체 썸네일을 정해 {id: {src, by}}로 돌려줌."""
+    have = set(copied)
+    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
+    out = {}
+    for a in index.get('ads', []):
+        t = a.get('thumb') or {}
+        if t.get('src') in have:
+            continue
+        ad_id = a['id']
+        p = REPO / REPORT / (a.get('file') or f'ads/{ad_id}.json')
+        d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+        kf = ((d.get('display_fix') or {}).get('keyframes') or [{}])[0] or {}
+        before = (kf.get('before') or {}).get('src')
+        frame = REPO / FRAMES / f'{ad_id}_s00.png'
+        if before in have:
+            out[ad_id] = {'src': before, 'by': 'keyframe'}
+        elif frame.is_file():
+            dst = shrink(frame, PUBLIC / THUMBS / f'{ad_id}.jpg')
+            out[ad_id] = {'src': dst.relative_to(PUBLIC).as_posix(), 'by': 'frame'}
+        else:
+            out[ad_id] = {'src': None, 'by': 'none'}
+    return out
+
+
+def make_notices():
+    """광고별 고지 줄 위치 {id: {size: [w, h], boxes: [[x0, y0, x1, y1], ...]}} (06 원본 좌표계)."""
+    out = {}
+    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
+    for a in index.get('ads', []):
+        p = REPO / EXPORT_ADS / f"{a['id']}.json"
+        if not p.is_file():
+            continue
+        d = json.loads(p.read_text(encoding='utf-8'))
+        size = d.get('size')
+        boxes = [n['box'] for n in d.get('notices') or [] if isinstance(n.get('box'), list) and len(n['box']) == 4]
+        if size and boxes:
+            out[a['id']] = {'size': size, 'boxes': boxes}
+    return out
+
+
+def main():
+    if not (REPO / REPORT / 'index.json').exists():
+        sys.exit(f'{REPORT}/index.json이 없습니다. 먼저 python report/build_report.py --all 을 실행하세요.')
+
+    # 1) 리포트 JSON (이전 복사본은 지우고 새로 복사 — 지워진 광고가 남지 않게)
+    dst_report = PUBLIC / REPORT
+    if dst_report.exists():
+        shutil.rmtree(dst_report)
+    shutil.copytree(REPO / REPORT, dst_report)
+    n_json = len(list(dst_report.rglob('*.json')))
+
+    # 2) 이미지: 모든 "src" + 이미지 광고 원본
+    srcs, originals = set(), {}
+    for p in sorted((REPO / REPORT).rglob('*.json')):
+        d = json.loads(p.read_text(encoding='utf-8'))
+        walk_src(d, srcs)
+        if not isinstance(d, dict):
+            continue
+        o = (d.get('ad') or {}).get('original_image')
+        if isinstance(o, str):   # 이 광고의 06 원본 이미지 경로 (thumb · display_fix.original_image)
+            web_orig = {(d.get('ad') or {}).get('thumb', {}) and d['ad']['thumb'].get('src'),
+                        ((d.get('display_fix') or {}).get('original_image') or {}).get('src')} - {None}
+            originals[o] = web_orig
+    copied, missing = [], []
+    for s in sorted(srcs):
+        copy(s, copied, missing)
+    have = set(copied)
+    orig_copied, orig_missing, orig_skipped = [], [], 0
+    for s, web_orig in sorted(originals.items()):
+        if web_orig & have:          # 06 원본(긴 변 1600px)이 있으면 data/raw 원본은 복사하지 않음
+            orig_skipped += 1
+            continue
+        copy(s, orig_copied, orig_missing)
+
+    # 3) 데모 영상 {ID}_원본.mp4 · {ID}_수정안.mp4
+    demo_copied, demo_ids = [], {}
+    for f in sorted((REPO / DEMO).glob('*.mp4')) if (REPO / DEMO).is_dir() else []:
+        copy(DEMO / f.name, demo_copied, [])
+        m = re.match(r'(.+)_(원본|수정안)\.mp4$', f.name)
+        if m:
+            demo_ids.setdefault(m.group(1), {})['before' if m.group(2) == '원본' else 'after'] = (DEMO / f.name).as_posix()
+    demos = {k: v for k, v in demo_ids.items() if 'before' in v and 'after' in v}
+
+    # 4) 로고
+    brand = []
+    for f in sorted((REPO / BRAND).glob('*.png')):
+        copy(BRAND / f.name, brand, [])
+
+    # 5) 대체 썸네일
+    thumbs = make_thumbs(copied)
+    thumb_files = [v['src'] for v in thumbs.values() if v['by'] == 'frame']
+    (PUBLIC / 'data').mkdir(parents=True, exist_ok=True)
+    (PUBLIC / 'data' / 'thumbs.json').write_text(json.dumps(thumbs, ensure_ascii=False, indent=0), encoding='utf-8')
+    notices = make_notices()
+    (PUBLIC / 'data' / 'notices.json').write_text(json.dumps(notices, separators=(',', ':')), encoding='utf-8')
+
+    manifest = {'files': sorted(set(copied) | set(orig_copied) | set(thumb_files)), 'demos': demos}
+
+    # 6) 예전 복사본 정리: web/public/data/ 아래에서 목록·데모·리포트·목록 파일이 아닌 것은 지움
+    keep = set(manifest['files']) | set(demo_copied)
+    removed = 0
+    for f in sorted((PUBLIC / 'data').rglob('*')):
+        rel = f.relative_to(PUBLIC).as_posix()
+        if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
+                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json'):
+            f.unlink()
+            removed += 1
+    for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
+        if dpath.is_dir() and not any(dpath.iterdir()):
+            dpath.rmdir()
+    (PUBLIC / 'data' / 'assets.json').write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
+
+    print(f'리포트 JSON {n_json}개 → {dst_report.relative_to(REPO)}')
+    print(f'이미지(src) {len(srcs)}개 중 복사 {len(copied)} · 없음 {len(missing)}'
+          + (' (data/processed/remediation/web/img/를 받으면 다시 실행하세요)' if missing else ''))
+    print(f'이미지 광고 원본(data/raw) {len(originals)}개 중 복사 {len(orig_copied)} · 06 원본이 있어 건너뜀 {orig_skipped}'
+          f' · 없음 {len(orig_missing)} · 예전 복사본 정리 {removed}개')
+    print(f'데모 영상 {len(demo_copied)}개 ({len(demos)}편: {", ".join(sorted(demos))})')
+    print(f'로고 {len(brand)}개 · 목록 {(PUBLIC / "data/assets.json").relative_to(REPO)}')
+    by = {}
+    for v in thumbs.values():
+        by[v['by']] = by.get(v['by'], 0) + 1
+    print(f'대체 썸네일 {len(thumbs)}건 ' + ' · '.join(f'{k} {n}' for k, n in sorted(by.items()))
+          + ' (keyframe: 06 장면 · frame: 첫 프레임 640px · none: 자리표시) → web/public/data/thumbs.json')
+    print(f'고지 줄 위치 {len(notices)}건 (줄 {sum(len(v["boxes"]) for v in notices.values())}개) → web/public/data/notices.json')
+
+
+if __name__ == '__main__':
+    main()
