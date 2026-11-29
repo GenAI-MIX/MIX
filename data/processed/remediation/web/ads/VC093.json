@@ -1,0 +1,152 @@
+{
+ "id": "VC093",
+ "kind": "video_capture",
+ "brand": "삼성화재",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC093/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 2,
+   "box": [
+    98,
+    749,
+    1822,
+    1030
+   ],
+   "text": "삼성화재는 해당 상품에 대해 충분히 설명할 의무가 있으며, 가입자는 가입에 앞서 이에 대한 충분한 설명 을 받으시기 바랍니다. 이 계약은 해약환급금(또는 만기시 보험금이나 사고보험금)에 기타지급금을 합하여 5천만원까지(본 보험회사 모든 상품 합산) 예금자 보호됩니다. 보험계약자가 기존에 체결했던 보험계약을 해지하고 다른 보험계약을 체결하면 보험인수가 거절되거나 보험료가 인상되거나 보장내용이 달라질 수 있습니다. 또한 보장내용에 따라 보험금 지급이 제한될 수 있습니다. 보험계약 체결 전 상품설명서 및 약관 을 읽어보시기 바랍니다. 손해보험협회 심의필 제42307호(2021.04.29~2022.04.28)"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+   "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 5.12,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 15.39,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.249,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "93",
+  "brand": "삼성화재",
+  "title": "삼성화재 기업PR '건강관리의 시작' 편",
+  "link": "https://www.youtube.com/watch?v=Hb340_FVMvI",
+  "duration": 40.1,
+  "capture_t": 36.5,
+  "product": null,
+  "product_source": null
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 40.1,
+  "before": [
+   {
+    "start": 36.5,
+    "end": 40.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 25.93,
+    "end": 40.1,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 3.6초 → 영상 40.1초의 1/3(13.4초) 이상이 되도록 고지 자막을 25.9~40.1초로 유지 (원래 36.5~40.1초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.09,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": false
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 75.6,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 19.2,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

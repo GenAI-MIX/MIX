@@ -1,0 +1,104 @@
+{
+  "ad_id": "VC096",
+  "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+  "font": "나눔손글씨 펜 Regular (손글씨)",
+  "decision": "수정안 (타임라인)",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 8.31,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 10.02,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.245,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "note": "A2·A3·A4 모두 기준 통과 — 원본 디자인 그대로 진행",
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "96",
+    "brand": "하나은행",
+    "title": "[나라사랑카드] 유진이와 설레는 나의 첫 나라 사랑카드💚 #신검편",
+    "link": "https://www.youtube.com/watch?v=lvkv1A4NLrg",
+    "duration": 40.1,
+    "capture_t": 39.5,
+    "product": null,
+    "product_source": null
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 35.5,
+        "t_end": 40.1,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 25.93,
+        "t_end": 40.1,
+        "kind": "extended"
+      }
+    ],
+    "notes": [
+      "A5: 노출 4.6초 → 영상 40.1초의 1/3(13.4초) 이상이 되도록 고지 자막을 25.9~40.1초로 유지 (원래 35.5~40.1초)"
+    ],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.115,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": false
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 150.0,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.353,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 48.7,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      4.6,
+      14.17
+    ]
+  },
+  "decision_screen": "원본 유지"
+}

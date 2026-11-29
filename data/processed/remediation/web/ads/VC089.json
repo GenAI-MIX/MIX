@@ -1,0 +1,227 @@
+{
+ "id": "VC089",
+ "kind": "video_capture",
+ "brand": "현대카드",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC089/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 1,
+   "box": [
+    117,
+    918,
+    1798,
+    1030
+   ],
+   "text": "•알파벳카드B, 알파벳카드D, 알파벳카드H, 알파벳카드0, 알파벳카드R,알파벳카드S 연회비:국내전용/국내외겸용(Visa Platinum/Amex Platinum) 15,000원•알파벳카드P 연회비:국내전용/국내외겸용(Amex Platinum) 15,000원•알파벳카드T 연회비 : 국내전용/국내외겸용(Visa Platinum) 15,000원 • 알파벳카드D BOLD, 알파벳카드S BOLD 연회비 :국내전용/국내외겸용(Visa Platinum/Amex Platinum) 50,000원 • 알파벳카드T BOLD 연회비 :국내전용/국내외경용(Amex Platinum) 50,000원 ※ 카드 이용 대금 연체 시 약정 금리+ 연체 가산 금리 3%의 연체 금리가 적용됩니다. (회원별, 이용 상품별 차등 적용/법정 최고 금리 20% 이내) 단, 연체 발생 시점에 약정 금리가 없는 경우 아래와 같이 적용 - 일시불 : 거래 발생 시점 기준 최소 기간(2개월)의 유이자 할부 약정 금리 + 연체 가산 금리 3% - 무이자 할부 : 거래 발생 시점 기준 동일한 할부 계약 기간의 유이자 할부 약정 금리 + 연체 가산 금리 3% ※ 상환 능력에 비해 신용카드 이용금액이 과도할 경우, 귀하의 개인신용평점이 하락할 수 있습니다. ※ 개인신용평점 하락 시 금융거래와 관련된 불이익이 발생할 수 있습니다. ※ 일정 기간 원리금을 연체할 경우, 모든 원리금을 변제할 의무가 발생할 수 있습니다. - 신용카드 발급이 부적정한 경우(연체금 보유, 개인신용평점 낮음 등) 카드 발급이 제한될 수 있습니다. - 카드 이용대금과 이에 수반되는 모든 수수료를 지정된 대금 결제일에 상환합니다. - 금융소비자는 금융소비자보호법 제19조 제1항에 따라 해당 상품 또는 서비스에 대하여 설명을 받을 권리가 있습니다. - 자세한 내용 및 이용 조건은 카드 신청 전 현대카드 홈페이지 및 상품설명서, 약관 참고 - 준법감시심의필 제 260615-026호 (2026.06.15 ~ 2027.06.14)"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "디자이너 검토",
+   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 단색·그라데이션 배경 위 · 단색 배경",
+   "font": "Pretendard SemiBold (모던 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 20.82,
+     "after": 20.82,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 5.71,
+     "after": 10.99,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.053,
+     "after": 0.102,
+     "pass_before": false,
+     "pass_after": true
+    }
+   ],
+   "problems": [
+    {
+     "check": "A4",
+     "label": "헤드라인 대비",
+     "text": "헤드라인 대비 0.053 (기준 0.1 이상)",
+     "boxes": [
+      [
+       117,
+       918,
+       1798,
+       1030
+      ]
+     ]
+    }
+   ],
+   "result": null,
+   "method": null,
+   "alternatives": [
+    {
+     "name": "A",
+     "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 영역에 448px 부족"
+     ],
+     "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
+    },
+    {
+     "name": "B",
+     "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "평평한 배경 줄이 124px 모자람"
+     ],
+     "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "C",
+     "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "비주얼을 50%까지 줄여야 함 (한도 90%)"
+     ],
+     "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    },
+    {
+     "name": "T",
+     "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고지 바로 위 글자 없는 구간 201px < 필요 452px"
+     ],
+     "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "여백 224px·다듬기 0px 후에도 비주얼을 68%까지 줄여야 함"
+     ],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+    }
+   ],
+   "added_text": [],
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 452px(원본 높이의 42%) 추가 공간 필요. A: 고지 영역에 448px 부족 / B: 평평한 배경 줄이 124px 모자람 / C: 비주얼을 50%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 201px < 필요 452px / D: 여백 224px·다듬기 0px 후에도 비주얼을 68%까지 줄여야 함"
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "89",
+  "brand": "현대카드",
+  "title": "ALPHABET FOR LIFE [알파벳카드]",
+  "link": "https://www.youtube.com/watch?v=3PnVsytLjOU",
+  "duration": 30.1,
+  "capture_t": 23.5,
+  "product": null,
+  "product_source": null
+ },
+ "vlm": {
+  "used": false,
+  "protected_claim_blocks": [],
+  "notice_text_from_vlm": [],
+  "unmatched_risk": []
+ },
+ "timeline": {
+  "duration": 30.1,
+  "before": [
+   {
+    "start": 23.5,
+    "end": 30.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 19.47,
+    "end": 30.1,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 6.6초 → 영상 30.1초의 1/3(10.0초) 이상이 되도록 고지 자막을 19.5~30.1초로 유지 (원래 23.5~30.1초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.219,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": false
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 118.2,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 73.3,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

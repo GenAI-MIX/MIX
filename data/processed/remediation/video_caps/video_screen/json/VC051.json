@@ -1,0 +1,106 @@
+{
+  "ad_id": "VC051",
+  "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+  "font": "Pretendard Medium (모던 고딕)",
+  "decision": "수정안 (타임라인)",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 5.8,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 20.21,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.356,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "note": "A2·A3·A4 모두 기준 통과 — 원본 디자인 그대로 진행",
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "51",
+    "brand": "DB손해보험",
+    "title": "2026 자동차보험 필요하면, DB다이렉트 시작할 기회",
+    "link": "https://www.youtube.com/watch?v=PkS7y9eCq_c",
+    "duration": 15.0,
+    "capture_t": 14.5,
+    "product": "보장성",
+    "product_source": "VLM"
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 13.5,
+        "t_end": 15.0,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 13.29,
+        "t_end": 15.0,
+        "kind": "extended"
+      }
+    ],
+    "notes": [
+      "A6: 자막 318자를 읽을 시간 확보 → 13.5초가 아니라 13.3초부터 표시"
+    ],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": null,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": null,
+        "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 212.0,
+        "threshold": 197,
+        "op": "<=",
+        "ok": false
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": null,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": null,
+        "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 185.8,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      1.5,
+      1.71
+    ]
+  },
+  "decision_screen": "원본 유지"
+}

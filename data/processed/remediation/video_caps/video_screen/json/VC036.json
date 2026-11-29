@@ -1,0 +1,104 @@
+{
+  "ad_id": "VC036",
+  "situation": "가로 배너 · 단색·그라데이션 배경 위 · 그라데이션 배경",
+  "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+  "decision": "수정안 (타임라인)",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 15.76,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 7.47,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.607,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "note": "A2·A3·A4 모두 기준 통과 — 원본 디자인 그대로 진행",
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "36",
+    "brand": "신한카드",
+    "title": "[신한카드 ECO PLAN] 박보검 에디션",
+    "link": "https://www.youtube.com/watch?v=n3K7YwJbaZY",
+    "duration": 40.0,
+    "capture_t": 25.8,
+    "product": "투자성",
+    "product_source": "VLM"
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 22.8,
+        "t_end": 31.8,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 17.67,
+        "t_end": 31.8,
+        "kind": "extended"
+      }
+    ],
+    "notes": [
+      "A5: 노출 9.0초 → 영상 40.0초의 1/3(13.3초) 이상이 되도록 고지 자막을 17.7~31.8초로 유지 (원래 22.8~31.8초)"
+    ],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.225,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": false
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 79.3,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.353,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 50.5,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      9.0,
+      14.13
+    ]
+  },
+  "decision_screen": "원본 유지"
+}

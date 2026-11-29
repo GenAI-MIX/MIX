@@ -203,14 +203,35 @@ python remediate.py --all --judge-dir none        # 05 판정 없이 ② 표시 
 
 ## VLM 결과 연동 (예서 님)
 
-`config.yaml`의 `vlm_dir`(기본 `../data/processed/vlm`)에 `{ad_id}.json`(VLMAnalyzer 결과 `to_dict()`)이 있으면 자동으로 씀. 없으면 건너뜀 (`remedy/vlm.py`).
+`config.yaml`의 `vlm_dir`(기본 `../VLM/outputs`)에서 `ad_NN.json`(↔ `ADNN`), `video_NNN.json`(↔ 기존 영상 캡처 `VCNNN`)을 읽음 (`remedy/vlm.py`).
+VLM 결과의 `block_ids`는 우리 OCR 블록 번호와 맞지 않아(`ocr_mode: false`) **문구를 맞춰** 우리 OCR 블록에 연결함.
 
 | 쓰는 곳 | 내용 |
 |---|---|
-| 보호 영역 | `bbox`가 있고 이름표가 얼굴·인물·제품·로고·헤드라인·QR·캐릭터 등인 항목 → 배치 폭 계산, 여백 회수·사진 다듬기, 완성본 최종 검사에서 건드리지 않는 요소 |
-| 고지 문구 | 키 이름에 notice·고지·disclaimer·risk가 들어간 문자열 → 원본 글자 재배치가 안 될 때만 OCR 대신 사용 (원문 입력 `inputs/notice_text`가 있으면 그게 우선) |
+| 핵심 문구 보호 | `claims`(헤드라인·혜택·가입 유도) 문구의 OCR 블록 → 늘릴 줄·배치·최종 검사에서 건드리지 않는 요소 |
+| 고지 문구 | `disclosures` 중 우리 고지 문단과 80% 이상 같은 문구 → 원본 글자 재배치가 안 될 때 OCR 대신 (OCR 오탈자 보정). 원문 입력 `inputs/notice_text`가 있으면 그게 우선 |
+| 고지 누락 의심 | 위험고지·보수·보장 역할인데 이미지의 고지 블록 어디와도 안 맞는 VLM 고지 → `vlm.unmatched_risk`에 검토용으로만 기록 (VLM이 지어낸 문구일 수 있어 자동 수정 안 함) |
+| 상품 유형 | 기존 영상 캡처의 A5(노출 시간, 투자성만) 적용 여부를 `product_type`으로 판단 |
 
-bbox는 픽셀·0~1 비율·`[x, y, w, h]` 모두 읽음. 수정안 JSON의 `vlm.used`, `vlm.protected`로 반영 여부 확인.
+수정안 JSON의 `vlm`(used, product_type, protected_claim_blocks, notice_text_from_vlm, unmatched_risk, suspicions)으로 반영 내용 확인.
+VLM 결과가 없는 광고(P001~P100, 영상 101~180)는 건너뜀. AD10~AD33(보험 안내장)은 VLM 결과는 있지만 이미지 세트에서 제외된 광고.
+
+## 기존 영상 1~100 (유튜브 원본 없음 · 캡처 + CSV)
+
+VLM이 분석한 기존 영상은 mp4가 없고 고지 화면 캡처 80장과 CSV(길이·노출 구간)만 있음 → `data/raw/video_caps/`.
+
+```bash
+cd preprocessing/image && ../../.venv/bin/python preprocess.py --config config_video_caps.yaml   # macOS Vision OCR
+cd ../../remediation
+../.venv/bin/python remediate.py --ad-json data/processed/video_caps/json --all --profiles video_screen \
+    --out ../data/processed/remediation/video_caps --judge-dir none
+../.venv/bin/python remediate_caps.py
+```
+
+- 고지 화면: 이미지와 같은 방식으로 고침 (판형 `video_screen`: 폰 가로 844pt 기준 A7 5.06pt, A4 헤드라인 대비 0.10)
+- 타임라인: CSV 노출 구간으로 A5·A6 판정 → 영상 수정과 같은 `plan_timeline`으로 고지 구간 연장 계획
+- 결과: `data/processed/remediation/video_caps/video_screen/json/VC###.json` (`decision`, `decision_screen`, `timeline`, `video_meta`), 리포트 `report_input.json`의 `video_captures`, 웹 `kind: "video_capture"`
+- PaddleOCR 휠이 없는 Python(3.15)이라 OCR은 macOS Vision (`image_prep/ocr/vision.py`, 원본 CSV 분석과 같은 엔진)
 
 ## 05 판정 연동
 

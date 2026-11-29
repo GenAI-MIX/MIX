@@ -1,0 +1,673 @@
+{
+  "ad_id": "VC070",
+  "situation": "가로 배너 · 박스·카드 안 · 단색 배경",
+  "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
+  "decision": "디자이너 검토",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 18.77,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 5.06,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.067,
+      "threshold": 0.1,
+      "ok": false
+    }
+  ],
+  "note": null,
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "vlm": {
+    "used": false,
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
+  },
+  "recommended": null,
+  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 417px(원본 높이의 39%) 추가 공간 필요. A: 고지 영역에 413px 부족, 완성본에서 새 글자가 다른 요소 1곳과 닿음 / B: 평평한 배경 줄이 213px 모자람 / C: 비주얼을 54%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 72px < 필요 417px / D: 여백 141px·다듬기 64px 후에도 비주얼을 70%까지 줄여야 함",
+  "grade": null,
+  "grade_reasons": [],
+  "needs_input": false,
+  "candidates": [
+    {
+      "name": "A",
+      "label": "A안 · 고지 영역 안에서 줄 간격 정리",
+      "steps": [
+        {
+          "paragraph": 9,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            95,
+            669,
+            95,
+            669
+          ],
+          "span": [
+            94,
+            670
+          ],
+          "cuts": [
+            [
+              1376,
+              719,
+              1816,
+              1083
+            ],
+            [
+              1032,
+              835,
+              1432,
+              1083
+            ],
+            [
+              1220,
+              955,
+              1332,
+              1043
+            ],
+            [
+              740,
+              1039,
+              844,
+              1083
+            ],
+            [
+              680,
+              1047,
+              740,
+              1083
+            ]
+          ],
+          "y1": 1038,
+          "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
+          "align": "left",
+          "lines": 23,
+          "orig_lines": 7,
+          "size_factor": 1.57,
+          "level": "L2",
+          "pitch_ratio": [
+            1.48,
+            1.28
+          ],
+          "short_px": 413,
+          "contrast_treatment": null,
+          "fg_before": [
+            254,
+            255,
+            255
+          ],
+          "fg_after": [
+            254,
+            255,
+            255
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 0
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 19.55,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 크기(pt)",
+          "value": 8.35,
+          "threshold": 5.06,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.111,
+          "threshold": 0.1,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            93,
+            910,
+            613,
+            935
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            5,
+            8,
+            12
+          ],
+          "contrast_ratio": 20.03,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            933,
+            638,
+            958
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            3,
+            6,
+            9
+          ],
+          "contrast_ratio": 20.28,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            956,
+            666,
+            981
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            1,
+            4,
+            8
+          ],
+          "contrast_ratio": 20.51,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            979,
+            252,
+            1004
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            0,
+            3,
+            8
+          ],
+          "contrast_ratio": 20.62,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            1002,
+            594,
+            1027
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            0,
+            4,
+            8
+          ],
+          "contrast_ratio": 20.53,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            1025,
+            645,
+            1050
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            9,
+            12,
+            17
+          ],
+          "contrast_ratio": 19.55,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            1048,
+            565,
+            1073
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 19,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            9,
+            12,
+            17
+          ],
+          "contrast_ratio": 19.55,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            1071,
+            578,
+            1096
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 5,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            9,
+            12,
+            17
+          ],
+          "contrast_ratio": 19.55,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            93,
+            1095,
+            618,
+            1120
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1118,
+            282,
+            1143
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1142,
+            493,
+            1166
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1164,
+            627,
+            1189
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1187,
+            666,
+            1212
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1210,
+            292,
+            1235
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1233,
+            609,
+            1258
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1257,
+            528,
+            1282
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1280,
+            379,
+            1305
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1303,
+            643,
+            1328
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1326,
+            347,
+            1351
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1350,
+            444,
+            1374
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1372,
+            470,
+            1397
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1395,
+            645,
+            1420
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            93,
+            1419,
+            526,
+            1444
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        }
+      ],
+      "why": [
+        "고지 영역에 413px 부족",
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음"
+      ],
+      "changed_pct": 3.4,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.57,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "passed": false,
+      "why": [
+        "평평한 배경 줄이 213px 모자람"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "passed": false,
+      "why": [
+        "비주얼을 54%까지 줄여야 함 (한도 90%)"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 72px < 필요 417px"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "passed": false,
+      "why": [
+        "여백 141px·다듬기 64px 후에도 비주얼을 70%까지 줄여야 함"
+      ],
+      "recommended": false
+    }
+  ],
+  "checks_after": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 19.55,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 8.35,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.111,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "70",
+    "brand": "신한은행",
+    "title": "은행, 증권, 카드, 보험이 모두 모인 super 금융앱, 신한 super SOL (30s)ㅣ신한 super SOL X 박보검",
+    "link": "https://www.youtube.com/watch?v=1tWRnv0DO-A",
+    "duration": 30.1,
+    "capture_t": 19.5,
+    "product": null,
+    "product_source": null
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 16.5,
+        "t_end": 28.5,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 16.5,
+        "t_end": 28.5,
+        "kind": "original"
+      }
+    ],
+    "notes": [],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.399,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 51.9,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.399,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 51.9,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      12.0,
+      12.0
+    ]
+  },
+  "decision_screen": "디자이너 검토"
+}

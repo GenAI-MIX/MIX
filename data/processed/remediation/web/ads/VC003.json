@@ -1,0 +1,152 @@
+{
+ "id": "VC003",
+ "kind": "video_capture",
+ "brand": "신한라이프",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC003/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 3,
+   "box": [
+    93,
+    894,
+    1835,
+    1033
+   ],
+   "text": "유의사항 *본 상품은 보장성 보험이고, 은행의 예적금과는 다른 상품으로, 저축(연금) 목적에는 적합하지 않습니다. *(일반)사망보험금은 고의적 사고 및 2년 이내 자살의 경우 지급을 제한합니다. *기존 보험계약을 해지하고 다른 보험계약을 체결하면, 보험인수가 거절되거나 보험료가 인상되거나 보장내용이 변경될 수 있습니다. *이 보험계약은 예금자보호법에 따라 예금보험공사가 보호하되, 보호 한도는 본 보험회사에 있는 귀하의 모든 예금보호 대상 금융상품의 해지환급금(또는 만기 시 보험금이나 사고보험금)에 기타 지급금을 합하여 1인당 \"최고 5천만 원\"이며, 5천만 원을 초과하는 나머지 금액은 보호하지 않습니다. 다만, 보험계약자 및 보험료 납부자가 법인이면 보호되지 않습니다. *신한라이프생명보험(주) 및 모집종사자는 해당 상품에 대해 충분히 설명할 의무가 있으며, 가입자는 가입에 앞서 이에 대한 충분한 설명을 받으시기 바랍니다. *상기 내용은 요약된 것으로 보험계약 체결 전에 반드시 상품설명서 및 약관을 참조하여 자세한 내용을 확인해 주시기 바랍니다. 생명보험협회 심의필 제 2022-02825호 (2022-06-21 ~ 2023-06-20)"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 단색·그라데이션 배경 위 · 단색 배경",
+   "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 4.9,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 8.79,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.435,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "3",
+  "brand": "신한라이프",
+  "title": "[로지 종신보험 광고30초] 지금 바로! Ask Me",
+  "link": "https://www.youtube.com/watch?v=q5ZuIqAO1kk",
+  "duration": 31.0,
+  "capture_t": 25.8,
+  "product": "투자성",
+  "product_source": "VLM"
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 31.0,
+  "before": [
+   {
+    "start": 23.8,
+    "end": 27.2,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 16.25,
+    "end": 27.2,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 3.4초 → 영상 31.0초의 1/3(10.3초) 이상이 되도록 고지 자막을 16.2~27.2초로 유지 (원래 23.8~27.2초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.11,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": false
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 136.5,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 42.4,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

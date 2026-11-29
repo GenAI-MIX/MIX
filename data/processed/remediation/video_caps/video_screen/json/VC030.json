@@ -1,0 +1,104 @@
+{
+  "ad_id": "VC030",
+  "situation": "가로 배너 · 단색·그라데이션 배경 위 · 단색 배경",
+  "font": "Gothic A1 Regular (정갈한 고딕)",
+  "decision": "수정안 (타임라인)",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 7.46,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 17.14,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.65,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "note": "A2·A3·A4 모두 기준 통과 — 원본 디자인 그대로 진행",
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "30",
+    "brand": "KB손해보험",
+    "title": "[정승제의 KB다이렉트 특강] 내 집 이사 전, 꼭 알아야할 우리집 대비",
+    "link": "https://www.youtube.com/watch?v=5IpyVcQDI_k",
+    "duration": 48.0,
+    "capture_t": 38.2,
+    "product": "투자성",
+    "product_source": "VLM"
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 38.2,
+        "t_end": 41.2,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 24.24,
+        "t_end": 41.2,
+        "kind": "extended"
+      }
+    ],
+    "notes": [
+      "A5: 노출 3.0초 → 영상 48.0초의 1/3(16.0초) 이상이 되도록 고지 자막을 24.2~41.2초로 유지 (원래 38.2~41.2초)"
+    ],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.062,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": false
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 142.0,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.353,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 25.1,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      3.0,
+      16.96
+    ]
+  },
+  "decision_screen": "원본 유지"
+}

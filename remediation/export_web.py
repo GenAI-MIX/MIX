@@ -222,6 +222,25 @@ def main():
         thumb = next((k["before"] for k in v["keyframes"] if k.get("before")), None)
         index.append({"id": v["id"], "kind": "video", "brand": v["brand"], "thumb": thumb,
                       "decision": v["decision"], "grade": v["grade"]})
+    # 기존 영상 1~100: 유튜브 원본 없이 고지 화면 캡처 + CSV 노출 구간 → 화면 전후 + 타임라인
+    caps = rem / "video_caps" / "video_screen" / "json"
+    for p in sorted(caps.glob("VC*.json")) if caps.exists() else []:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        ad = json.loads((root / "data/processed/video_caps/json" / p.name).read_text(encoding="utf-8"))
+        v = image_view(ad, {"video_screen": rec}, root, out, cfg["profiles"])
+        tl = rec.get("timeline") or {}
+        seg = lambda s: {"start": s["t_start"], "end": s["t_end"], "kind": s["kind"], "label": SEG_TEXT.get(s["kind"], s["kind"])}
+        v.update(kind="video_capture", meta=rec.get("video_meta"), vlm=rec.get("vlm"),
+                 timeline={"duration": (rec.get("video_meta") or {}).get("duration"),
+                           "before": [seg(s) for s in tl.get("before", [])], "after": [seg(s) for s in tl.get("after", [])],
+                           "notes": tl.get("notes", []), "checks_before": tl.get("checks_before", []),
+                           "checks_after": tl.get("checks_after", [])})
+        if (rec.get("video_meta") or {}).get("brand"):
+            v["brand"] = rec["video_meta"]["brand"]
+        (out / "ads" / f"{v['id']}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
+        first = v["profiles"]["video_screen"]
+        index.append({"id": v["id"], "kind": "video_capture", "brand": v["brand"], "thumb": v["original"],
+                      "decision": first["decision"], "grade": first["grade"]})
     (out / "index.json").write_text(json.dumps({"profiles": {k: cfg["profiles"][k]["label"] for k in keys},
                                                 "ads": index}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(out, len(index), "ads")

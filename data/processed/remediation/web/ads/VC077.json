@@ -1,0 +1,152 @@
+{
+ "id": "VC077",
+ "kind": "video_capture",
+ "brand": "케이뱅크",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC077/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 2,
+   "box": [
+    276,
+    979,
+    1639,
+    1035
+   ],
+   "text": "이 예금은 예금자보호법에 따라 예금보험공사가 보호하되, 보호 한도는 본 은행에 있는 귀하의 모든 예금보호대상 금융상품의 원금과 소정의 이자를 합하여 1인당 최고 5천만원이며, 5천만원을 초과하는 나머지 금액은 보호하지 않습니다. 자세한 사항은 약관 및 상품설명서를 참고하시거나, 고객센터(1522-1000)로 문의하시기 바랍니다"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "원본 유지",
+   "summary": "위험고지 표시가 기준을 모두 통과해 원본 그대로 진행하면 됩니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 단색·그라데이션 배경 위 · 그라데이션 배경",
+   "font": "Pretendard Bold (모던 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 11.86,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 8.14,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.285,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "77",
+  "brand": "케이뱅크",
+  "title": "[케이뱅크] 이병헌 광고 - 주거래 정기예금 편 (30초)",
+  "link": "https://www.youtube.com/watch?v=34FVk-7M5-4",
+  "duration": 30.1,
+  "capture_t": 29.5,
+  "product": "기타",
+  "product_source": "VLM"
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 30.1,
+  "before": [
+   {
+    "start": 27.5,
+    "end": 30.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 27.5,
+    "end": 30.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "notes": [],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": null,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": null,
+    "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 56.5,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": null,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": null,
+    "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 56.5,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

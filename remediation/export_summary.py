@@ -52,7 +52,7 @@ def main():
     rel = lambda p: str(p.relative_to(root)) if p.exists() else None
 
     images = {}
-    for key, prof in cfg["profiles"].items():
+    for key, prof in [(k, p) for k, p in cfg["profiles"].items() if k != "video_screen"]:
         jd = out / key / "json"
         for p in sorted(jd.glob("*.json")) if jd.exists() else []:
             rec = json.loads(p.read_text(encoding="utf-8"))
@@ -85,6 +85,20 @@ def main():
             "panel_image": rel(out / "video" / "viz" / f"{rec['ad_id']}.jpg"),
         })
 
+    # 기존 영상 1~100 (유튜브 원본 없음): 고지 화면 캡처 수정 + CSV 노출 구간 타임라인
+    caps = []
+    for p in sorted((out / "video_caps" / "video_screen" / "json").glob("VC*.json")):
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        tl = rec.get("timeline") or {}
+        caps.append({"ad_id": rec["ad_id"], **(rec.get("video_meta") or {}), "decision": rec["decision"],
+                     "screen_decision": rec.get("decision_screen"), "screen_grade": rec.get("grade"),
+                     "screen_checks_before": rec.get("checks_before"), "screen_checks_after": rec.get("checks_after"),
+                     "timeline_before": tl.get("before"), "timeline_after": tl.get("after"), "timeline_notes": tl.get("notes"),
+                     "timeline_checks_before": tl.get("checks_before"), "timeline_checks_after": tl.get("checks_after"),
+                     "vlm": rec.get("vlm"),
+                     "fixed_image": rel(out / "video_caps" / "video_screen" / "fixed" / f"{rec['ad_id']}.png")
+                     if rec.get("recommended") else None,
+                     "panel_image": rel(out / "video_caps" / "video_screen" / "viz" / f"{rec['ad_id']}.jpg")})
     th = cfg["thresholds"]
     doc = {
         "generated_at": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -93,10 +107,11 @@ def main():
         "decisions": ["원본 유지", "수정안", "수정안 + 표현 검토", "표현 검토", "디자이너 검토", "고지 없음"],
         "images": list(images.values()),
         "videos": videos,
+        "video_captures": caps,
     }
     dst = out / "report_input.json"
     dst.write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
-    print(dst, f"이미지 {len(images)} · 영상 {len(videos)}")
+    print(dst, f"이미지 {len(images)} · 영상 {len(videos)} · 기존 영상 캡처 {len(caps)}")
 
 
 if __name__ == "__main__":

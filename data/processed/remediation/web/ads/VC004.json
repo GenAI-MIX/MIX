@@ -1,0 +1,162 @@
+{
+ "id": "VC004",
+ "kind": "video_capture",
+ "brand": "교보생명",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC004/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 0,
+   "box": [
+    48,
+    921,
+    1883,
+    1046
+   ],
+   "text": "예금자보호 안내 *교보생명은 해당 상품에 대해 충분히 설명할 의무가 있으며, 가입자는 가입에 앞서 이에 대한 충분한 설명을 받으시기 바랍니다. *이 보험계약은 예금자보호법에 따라 해약환급금(또는 만기 시 보험금)에 기타지급금을 합한 금액이 1인당 \"1억원까지\"(본 보험회사의 여타 보호상품과 합산) 보호됩니다. 이와 별도로 본 보험회사 보호상품의 사고보험금을 합산한 금액이 1인당 \"1억원까지\" 보호됩니다. 다만, 보험계약자 및 보험료납부자가 법인인 보험계약의 보호금융상품 경우에는 보호되지 않습니다. *(일반)사망보험금은 '고의적 사고' 및 '2년 이내의 자살'의 경우에 지급을 제한합니다. *기존 계약을 해지하고 신계약을 체결할 때에는 보험인수가 거절되거나 보험료가 인상될 수 있으며 보장내용이 달라질 1인당 최고 1억원 수 있습니다. *보험 계약 체결 전 상품의 자세한 내용은 상품설명서 및 약관을 읽어보시기 바랍니다. *본 광고는 법령 및 내부통제에 따른 광고관련 절차를 준수하였으며 유효기간은 1년입니다. 생명보험협회 심의필 제 2026-08428호 (2026-08-27 ~ 2027-08-26)"
+  },
+  {
+   "id": 1,
+   "box": [
+    82,
+    942,
+    183,
+    966
+   ],
+   "text": "예금보험공사"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+   "font": "Pretendard Bold (모던 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 13.55,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 7.03,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": null,
+     "after": null,
+     "pass_before": null,
+     "pass_after": null
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "4",
+  "brand": "교보생명",
+  "title": "교보생명 X 정해인 | 건강보험도 역시 교보로 부터 | 30's",
+  "link": "https://www.youtube.com/watch?v=Ink9yzbm4ck",
+  "duration": 31.0,
+  "capture_t": 29.2,
+  "product": "투자성",
+  "product_source": "VLM"
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 31.0,
+  "before": [
+   {
+    "start": 27.8,
+    "end": 30.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 19.15,
+    "end": 30.1,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 2.3초 → 영상 31.0초의 1/3(10.3초) 이상이 되도록 고지 자막을 19.1~30.1초로 유지 (원래 27.8~30.1초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.074,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": false
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 196.5,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 41.3,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

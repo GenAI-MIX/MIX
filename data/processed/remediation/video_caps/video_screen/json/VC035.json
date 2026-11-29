@@ -1,0 +1,105 @@
+{
+  "ad_id": "VC035",
+  "situation": "가로 배너 · 단색·그라데이션 배경 위 · 단색 배경",
+  "font": "Gothic A1 Regular (정갈한 고딕)",
+  "decision": "수정안 (타임라인)",
+  "checks_before": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 19.46,
+      "threshold": 3.0,
+      "ok": true
+    },
+    {
+      "id": "A3",
+      "name": "글자 크기(pt)",
+      "value": 6.6,
+      "threshold": 5.06,
+      "ok": true
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": 0.263,
+      "threshold": 0.1,
+      "ok": true
+    }
+  ],
+  "note": "A2·A3·A4 모두 기준 통과 — 원본 디자인 그대로 진행",
+  "judge_model": null,
+  "content_add": [],
+  "content_flag": [],
+  "video_meta": {
+    "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+    "no": "35",
+    "brand": "토스뱅크",
+    "title": "매일의 루틴을 위한 토스뱅크 K-패스 체크카드",
+    "link": "https://www.youtube.com/watch?v=NkYyfzVRotc",
+    "duration": 47.0,
+    "capture_t": 45.2,
+    "product": "투자성",
+    "product_source": "VLM"
+  },
+  "timeline": {
+    "before": [
+      {
+        "t_start": 45.2,
+        "t_end": 46.8,
+        "kind": "original"
+      }
+    ],
+    "after": [
+      {
+        "t_start": 30.19,
+        "t_end": 46.8,
+        "kind": "extended"
+      }
+    ],
+    "notes": [
+      "A6: 자막 726자를 읽을 시간 확보 → 45.2초가 아니라 42.9초부터 표시",
+      "A5: 노출 3.9초 → 영상 47.0초의 1/3(15.7초) 이상이 되도록 고지 자막을 30.2~46.8초로 유지 (원래 45.2~46.8초)"
+    ],
+    "checks_before": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.034,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": false
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 453.8,
+        "threshold": 197,
+        "op": "<=",
+        "ok": false
+      }
+    ],
+    "checks_after": [
+      {
+        "id": "A5",
+        "name": "노출 비율",
+        "value": 0.353,
+        "threshold": 0.333,
+        "op": ">=",
+        "ok": true
+      },
+      {
+        "id": "A6",
+        "name": "초당 글자 수",
+        "value": 43.7,
+        "threshold": 197,
+        "op": "<=",
+        "ok": true
+      }
+    ],
+    "exposure_s": [
+      1.6,
+      16.61
+    ]
+  },
+  "decision_screen": "원본 유지"
+}

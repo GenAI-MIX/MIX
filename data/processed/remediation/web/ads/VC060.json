@@ -1,0 +1,152 @@
+{
+ "id": "VC060",
+ "kind": "video_capture",
+ "brand": "RISE ETF",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC060/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 7,
+   "box": [
+    19,
+    1038,
+    1899,
+    1067
+   ],
+   "text": "KBRISE바이오TOP1O액티브증권 상장지수투자신탁(주식)/합성총보수:연0.5800%(운용회사:0.459%,지성참기:0.001%,사무관리보수:0.02%,수탁보수:0.02%,기타:0.08%), 2025년 12월 말 기준 증권거래비용 연 01989% | 위험능급: 2등급(높은 위험)|이 금융상품은 에금자보호법에 따라 보호되지 않습니다.|자신가격변동, 완율변동, 신용등 바락 등에따른원금손실(0~100%) 발생기능 및 투자자귀속[투자전설명 정취및(간이)투자설명서:집합투자규약필독|합성총보수비용및중권거래비용을 함께 고려 TETF 거래수수료는 거래 증권시별상이하므로, 거래증권사 홈페이지등 참소/증권거래비용 및 기타비용 추가 발생 가능 |한국금융투자협회 심사필 제 26-01025호(2026.0311 ~ 2027.031"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 브랜드 푸터 패널 · 단색 배경",
+   "font": "IBM Plex Sans KR Medium (기업형 고딕 (좁은 폭))",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 3.16,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 5.28,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.11,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "60",
+  "brand": "RISE ETF",
+  "title": "국장투자는 마! RISE 반.바.지.로 만 기억해!",
+  "link": "https://www.youtube.com/watch?v=YsGVZOAek_I",
+  "duration": 15.0,
+  "capture_t": 3.5,
+  "product": "투자성",
+  "product_source": "VLM"
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 15.0,
+  "before": [
+   {
+    "start": 2.5,
+    "end": 7.5,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 2.2,
+    "end": 7.5,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 5.0초 → 영상 15.0초의 1/3(5.0초) 이상이 되도록 고지 자막을 2.2~7.5초로 유지 (원래 2.5~7.5초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.333,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 70.6,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 66.6,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

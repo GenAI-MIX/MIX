@@ -53,17 +53,24 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
         t["font_key"] = font_key
     # 원문 문구 입력: inputs/notice_text/{ad_id}.txt (빈 줄로 문단 구분, 위에서부터 고지 문단 순서)
     ov = CODE_DIR / "inputs" / "notice_text" / f"{ad['ad_id']}.txt"
-    vtext = vlm.notice_text(vlm.load(CODE_DIR / cfg["paths"]["vlm_dir"], ad["ad_id"])) if cfg["paths"].get("vlm_dir") else None
-    key_ = "text_override" if ov.exists() else "text_fallback"   # VLM 문구는 원본 글자 재배치가 안 될 때만 씀
-    if ov.exists() or vtext:
-        raw_ = ov.read_text(encoding="utf-8") if ov.exists() else vtext
-        paras_ = [p_.strip() for p_ in raw_.split("\n\n") if p_.strip()]
-        tg = sorted([t for t in dg.get("targets", []) if t["action"] == "retypeset"], key=lambda t: t["bbox"][1])
+    vres = vlm.load(CODE_DIR / cfg["paths"]["vlm_dir"], ad["ad_id"]) if cfg["paths"].get("vlm_dir") else None
+    blocks0 = {b["id"]: b for b in ad["ocr_blocks"]}
+    tg = sorted([t for t in dg.get("targets", []) if t["action"] == "retypeset"], key=lambda t: t["bbox"][1])
+    vlm_text_used = []
+    if ov.exists():
+        paras_ = [p_.strip() for p_ in ov.read_text(encoding="utf-8").split("\n\n") if p_.strip()]
         if len(paras_) == len(tg):
             for t, p_ in zip(tg, paras_):
-                t[key_] = p_
+                t["text_override"] = p_
         elif tg:
-            max(tg, key=lambda t: len(t["blocks"]))[key_] = "\n\n".join(paras_)
+            max(tg, key=lambda t: len(t["blocks"]))["text_override"] = "\n\n".join(paras_)
+    elif vres:
+        # VLM이 읽은 고지 문구 중 이 문단과 거의 같은 것 → 원본 글자 재배치가 안 될 때 OCR 대신 (OCR 오탈자 보정)
+        for t in tg:
+            vt, sc = vlm.disclosure_text_for(vres, [blocks0[i] for i in t["blocks"] if i in blocks0])
+            if vt:
+                t["text_fallback"] = vt
+                vlm_text_used.append({"paragraph": t.get("paragraph"), "match": sc})
     blocks = {b["id"]: b for b in ad["ocr_blocks"]}
     judge = load_judge(judge_dir, ad["ad_id"], cfg["paths"].get("judge_model")) if judge_dir else None
     sug = load_suggest(CODE_DIR / cfg["paths"]["suggest_dir"], ad["ad_id"]) if judge and cfg["paths"].get("suggest_dir") else None
@@ -94,10 +101,12 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     ye_ = [blocks[i]["bbox"][3] for i in fix_ids] or [Hh]
     gfx = graphic_boxes(np.asarray(orig), ad, [0, max(0, min(ys_) - int(0.18 * Hh)), Ww, min(Hh, max(ye_) + int(0.06 * Hh))], fix_ids)
     # VLM 결과가 있으면 얼굴·제품·로고 같은 핵심 요소도 보호 (공간 확보·배치·최종 검사)
-    vres = vlm.load(CODE_DIR / cfg["paths"]["vlm_dir"], ad["ad_id"]) if cfg["paths"].get("vlm_dir") else None
-    vboxes = vlm.protected_boxes(vres, Ww, Hh)
-    gfx += vboxes
-    rec["vlm"] = {"used": vres is not None, "protected": len(vboxes)}
+    # VLM이 헤드라인·혜택·가입 유도로 본 문구 → 핵심 요소로 보호 (늘릴 줄·배치·최종 검사에서 건드리지 않음)
+    claim_ids = vlm.claims_blocks(vres, ad["ocr_blocks"]) - fix_ids
+    gfx += [blocks[i]["bbox"] for i in claim_ids]
+    rec["vlm"] = dict(vlm.summary(vres), protected_claim_blocks=sorted(claim_ids), notice_text_from_vlm=vlm_text_used,
+                      unmatched_risk=vlm.unmatched_risk(vres, [blocks[i] for i in fix_ids] +
+                                                        [b for b in ad["ocr_blocks"] if b.get("type") == "risk_notice"]))
 
     def build(mode):
         """모든 고칠 문단을 아래에서 위로 처리. mode: tight(A) / keep(B·C, 일단 늘린 뒤 규격 복원)."""
@@ -467,6 +476,7 @@ def main():
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--ids", help="쉼표로 구분한 ad_id 목록")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--ad-json", help="광고 JSON 폴더 (기본: config paths.ad_json). 예: data/processed/video_caps/json")
     ap.add_argument("--out", help="출력 폴더 (기본: config paths.out)")
     ap.add_argument("--profiles", help="쉼표로 구분한 판형 (기본: config의 전부). 예: A4,A3")
     ap.add_argument("--judge-dir", help="05 판정 결과 폴더 (기본: config paths.judge_dir, 'none'이면 내용 수정 생략)")
@@ -484,13 +494,13 @@ def main():
     if judge_dir is not None and not judge_dir.exists():
         print(f"  05 판정 결과 폴더 없음({judge_dir}) → 표시 방법만 수정")
         judge_dir = None
-    files = sorted((root / cfg["paths"]["ad_json"]).glob("*.json"))
+    files = sorted((root / (args.ad_json or cfg["paths"]["ad_json"])).glob("*.json"))
     if args.ids:
         want = set(args.ids.split(","))
         files = [f for f in files if f.stem in want]
     elif not args.all:
         ap.error("--ids 또는 --all")
-    keys = args.profiles.split(",") if args.profiles else list(cfg["profiles"])
+    keys = args.profiles.split(",") if args.profiles else [k for k in cfg["profiles"] if k != "video_screen"]
     allrows = []
     for key in keys:
         th = profile_th(cfg, key)
@@ -526,6 +536,8 @@ def profile_th(cfg, key):
                   unit="mm", size_label="글자 높이(mm)")
     else:
         th.update(display_width_pt=p["width"], image_pt=p["min"], unit="pt", size_label="글자 크기(pt)")
+    if p.get("ratio_key"):          # 영상 화면: A4 헤드라인 대비 기준이 0.10
+        th["ratio_image"] = th[p["ratio_key"]]
     th.update(profile=key, profile_label=p["label"])
     return th
 

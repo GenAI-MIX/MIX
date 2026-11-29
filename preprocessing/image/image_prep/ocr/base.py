@@ -26,4 +26,7 @@ def build_engine(ocr_cfg) -> OCREngine:
     if engine == "paddle":
         from .paddle import PaddleOCREngine
         return PaddleOCREngine(**ocr_cfg.get("paddle", {}))
+    if engine == "vision":
+        from .vision import VisionOCREngine
+        return VisionOCREngine(**ocr_cfg.get("vision", {}))
     raise ValueError(f"알 수 없는 OCR 엔진: {engine}")

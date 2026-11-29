@@ -1,0 +1,152 @@
+{
+ "id": "VC090",
+ "kind": "video_capture",
+ "brand": "현대해상",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC090/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 3,
+   "box": [
+    69,
+    611,
+    1846,
+    1040
+   ],
+   "text": "예금보험공사 보험계약 체결 전 상품설명서 및 약관을 읽어보시기 바랍니다. 현대해상은 해당 상품에 대해 보호금융상품 충분히 설명할 의무가 있으며, 가입자는 가입에 앞서 충분한 설명을 받으시기 바랍니다. 보험 1인당 최고 1억원 계약자가 기존에 체결했던 보험계약을 해지하고 다른 보험계약을 체결하면 보험인수가 거절되 거나 보험료가 인상되거나 보장 내용이 달라질 수 있습니다. 또한, 지급한도, 면책사항 등에 따라 보험금 지급이 제한될 수 있습니다. 이 보험계약은 예금자보호법에 따라 해약 환급금(또는 만기 시 보험금)에 기타지급금을 합한 금액이 1인당 \"1억원까지 \" (본 보험회사의 여타 보호상품과 합산) 보호됩니다. 이와 별도로 본 보험회사 보호상품의 사고보험금을 합산한 금액이 1인당\"1억원까지\" 보호됩니다. 다만, 보험계약자 및 보험료 납부자가 법인인 보험계약의 경우에는 보호되지 않습니다. 손해보험협회 심의필 제187216호(2026.08.19~2027.08.18)"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+   "font": "Noto Sans KR Medium (표준 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 4.24,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 15.39,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.315,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "90",
+  "brand": "현대해상",
+  "title": "[현대해상다이렉트] 자동차보험 ‘내 차엔 현다가 있다’_첨단안전장치 할인 편_30s",
+  "link": "https://www.youtube.com/watch?v=_hEN1l6yVBc",
+  "duration": 30.1,
+  "capture_t": 28.5,
+  "product": null,
+  "product_source": null
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 30.1,
+  "before": [
+   {
+    "start": 27.5,
+    "end": 30.1,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 19.47,
+    "end": 30.1,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A5: 노출 2.6초 → 영상 30.1초의 1/3(10.0초) 이상이 되도록 고지 자막을 19.5~30.1초로 유지 (원래 27.5~30.1초)"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.086,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": false
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 148.8,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": 0.353,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": true
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 36.4,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

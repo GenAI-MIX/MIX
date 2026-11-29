@@ -1,0 +1,154 @@
+{
+ "id": "VC051",
+ "kind": "video_capture",
+ "brand": "DB손해보험",
+ "product": null,
+ "media": null,
+ "size": [
+  1920,
+  1080
+ ],
+ "original": {
+  "src": "data/processed/remediation/web/img/VC051/original.jpg",
+  "w": 1600,
+  "h": 900,
+  "scale": 0.83333
+ },
+ "notices": [
+  {
+   "id": 3,
+   "box": [
+    48,
+    645,
+    1899,
+    1048
+   ],
+   "text": "이 토엄계약은 예금자보오법에 따라 해약한급금(또는 만기 시 보험금)에 기타지급금을 합한 금액이 1인당 \"1 억원까지\" (본 보험회사의 여티 보호상품과 합산) 보호됩니다. 의와 별도로 본 보험회사 보험상품으 사고보험금을 합산한 금액이 1인당 \"1억원까지\" 보호됩니다. 다만, 보험계약자 및 보험료납부자가 법인인\" 보험계약의 경우에는 보호되지 않습니다. 보험계약자가 기존에 제결했던 보험계약을 해지하고 다른 보험 계약을 체결하면 보험 인수가 거절되거나 보험료가 인상되거나 보장내용이 달라질 수 있습니다. 또한 지급한도, 면책사항 등에 따라 보험금 지급이 제한될 수 있습니다. 보험계약 제결 전 상품설명서 및 약관을 읽어보시기 바랍니다. 손해복험협화 심의필 제174747호(2026.03.30~2027.03.29)"
+  }
+ ],
+ "profiles": {
+  "video_screen": {
+   "label": "영상 고지 화면 (폰 가로 844pt)",
+   "decision": "수정안 (타임라인)",
+   "summary": "",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
+   "situation": "가로 배너 · 사진 위 직접 · 사진 배경",
+   "font": "Pretendard Medium (모던 고딕)",
+   "checks": [
+    {
+     "id": "A2",
+     "label": "명암비",
+     "help": "고지 글자가 배경과 충분히 구분되는지",
+     "threshold": 3.0,
+     "op": ">=",
+     "before": 5.8,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A3",
+     "label": "글자 크기",
+     "help": "출력했을 때 고지 글자가 충분히 큰지",
+     "threshold": 5.06,
+     "op": ">=",
+     "before": 20.21,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    },
+    {
+     "id": "A4",
+     "label": "헤드라인 대비",
+     "help": "헤드라인에 비해 고지 글자가 너무 작지 않은지",
+     "threshold": 0.1,
+     "op": ">=",
+     "before": 0.356,
+     "after": null,
+     "pass_before": true,
+     "pass_after": true
+    }
+   ],
+   "problems": [],
+   "result": null,
+   "method": null,
+   "alternatives": [],
+   "added_text": [],
+   "designer_brief": null
+  }
+ },
+ "meta": {
+  "source": "기존 영상 1~100 (유튜브 원본 없음 · 고지 화면 캡처 + CSV)",
+  "no": "51",
+  "brand": "DB손해보험",
+  "title": "2026 자동차보험 필요하면, DB다이렉트 시작할 기회",
+  "link": "https://www.youtube.com/watch?v=PkS7y9eCq_c",
+  "duration": 15.0,
+  "capture_t": 14.5,
+  "product": "보장성",
+  "product_source": "VLM"
+ },
+ "vlm": null,
+ "timeline": {
+  "duration": 15.0,
+  "before": [
+   {
+    "start": 13.5,
+    "end": 15.0,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 13.29,
+    "end": 15.0,
+    "kind": "extended",
+    "label": "같은 자막을 이어서 표시"
+   }
+  ],
+  "notes": [
+   "A6: 자막 318자를 읽을 시간 확보 → 13.5초가 아니라 13.3초부터 표시"
+  ],
+  "checks_before": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": null,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": null,
+    "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 212.0,
+    "threshold": 197,
+    "op": "<=",
+    "ok": false
+   }
+  ],
+  "checks_after": [
+   {
+    "id": "A5",
+    "name": "노출 비율",
+    "value": null,
+    "threshold": 0.333,
+    "op": ">=",
+    "ok": null,
+    "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+   },
+   {
+    "id": "A6",
+    "name": "초당 글자 수",
+    "value": 185.8,
+    "threshold": 197,
+    "op": "<=",
+    "ok": true
+   }
+  ]
+ }
+}

@@ -7,7 +7,7 @@ paths:
   video_out: data/processed/remediation/video
   judge_dir: ../rag/outputs                  # 05 LLM 판정 결과 (가윤). remediation/ 기준 상대경로
   suggest_dir: ../rag/outputs/suggest        # 05 추천 멘트 (rag/suggest.py) — 표현 검토에 대안 문구로 붙임
-  vlm_dir: ../data/processed/vlm              # VLM 결과 {ad_id}.json (예서 님) — 없으면 건너뜀
+  vlm_dir: ../VLM/outputs                    # 예서 님 VLM 결과 ad_NN.json (AD01~AD53) — 없으면 건너뜀
   judge_model: gpt-6-luna                    # {ad_id}__{judge_model}.json만 읽음 (모델이 섞이지 않게)
 
 # 05 판정 노트북(rag/05)의 코드 판정 기준과 같은 값
@@ -34,6 +34,7 @@ profiles:
   A3:     {label: A3 인쇄, width_mm: 297, font_pt: 9}
   news:   {label: 신문 전면, width_mm: 330, font_pt: 10}
   A2:     {label: A2 인쇄, width_mm: 420, font_pt: 9}
+  video_screen: {label: 영상 고지 화면 (폰 가로 844pt), width: 844, unit: pt, min: 5.06, ratio_key: ratio_video}   # 기존 영상 1~100 캡처
 
 # 최소 개입 단계 — 위에서부터 시도하고, 기준을 넘는 순간 멈춘다
 ladder:
