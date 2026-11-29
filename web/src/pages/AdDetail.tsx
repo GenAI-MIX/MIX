@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -10,11 +10,13 @@ import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Img, Profile, S
 
 const PRIORITY_ORDER = { 필수: 0, 디자이너: 1, 확인: 2 } as const
 const SECTION_ID: Record<Section, string> = { checks: 'sec-checks', display_fix: 'sec-display', text_fix: 'sec-text' }
-const NAV: [string, string][] = [
-  ['sec-summary', '① 요약'], ['sec-actions', '② 해야 할 일'], ['sec-checks', '③ 항목별 판정'],
-  ['sec-display', '④ 표시 방법'], ['sec-text', '⑤ 문구 제안'],
-]
-const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// 섹션으로 이동: '자세히 보기' 등 접힌 곳을 먼저 펼침
+function scrollToId(id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  for (let p: HTMLElement | null = el; p; p = p.parentElement) if (p instanceof HTMLDetailsElement) p.open = true
+  el.scrollIntoView({ behavior: 'auto', block: 'start' })
+}
 const scrollTo = (s: Section | null) => s && scrollToId(SECTION_ID[s])
 // ③의 항목으로 이동: 접힌 영역·'적합 N건 보기'를 펼치고 잠깐 강조
 function scrollToCheck(checkId: string) {
@@ -58,82 +60,159 @@ function profileKeys(d: DisplayFix | null) {
 
 function Report({ r }: { r: AdReport }) {
   const keys = profileKeys(r.display_fix)
-  const [profile, setProfile] = useState(keys[0] ?? '')   // 왼쪽 이미지와 오른쪽 ④ 수치가 같은 판형을 봄
+  const [profile, setProfile] = useState(keys[0] ?? '')   // 왼쪽 이미지와 ④ 수치가 같은 판형을 봄
+  const [active, setActive] = useState<number | null>(null)   // 강조할 번호 (카드에 마우스·초점)
+  const [pinned, setPinned] = useState<number | null>(null)   // 카드를 눌러 고정한 번호
+  const openCompare = useRef<(() => void) | null>(null)       // [수정안 보기] → 확대 보기 나란히
   const checkIds = new Set((r.checks?.areas ?? []).flatMap(a => a.items.map(it => it.check_id)))
   const hasCheck = (id: string) => checkIds.has(id)
+  const markers = useMarkers()[r.id]
+  const numbered = numberActions(r, markers, profile)
+  const shown = active ?? pinned
+  usePrintExpand()   // 브라우저 인쇄(Ctrl+P)로 저장해도 펼쳐진 리포트가 나오게
   return (
-    <div className="detail">
-      <aside className="detail-media" aria-label="광고 이미지">
-        <MediaPanel r={r} keys={keys} profile={profile} setProfile={setProfile} />
-      </aside>
-      <div className="detail-report">
-        <SectionNav count={r.actions.length} />
-        {/* ① 요약 */}
-        <section className="section first" id="sec-summary">
-          <div className="chips" style={{ marginBottom: 'var(--space-3)' }}>
-            <StatusBadge status={r.overall.status} label={r.overall.status_label} />
-            <span className="chip outline">{KIND_LABEL[r.kind]}</span>
-            {r.ad.product && <span className="chip outline">{r.ad.product}</span>}
-            {r.ad.media && <span className="chip outline">{r.ad.media}</span>}
-          </div>
-          <h1 className="detail-title">{r.overall.headline}</h1>
-          <p className="muted" style={{ marginTop: 6 }}>
-            <b style={{ color: 'var(--text)' }}>{r.id}</b> · {r.ad.brand ?? '브랜드 정보 없음'}{r.ad.title ? ` · ${r.ad.title}` : ''}{r.ad.duration ? ` · ${r.ad.duration.toFixed(1)}초` : ''}
-          </p>
-          <div className="card" style={{ marginTop: 'var(--space-4)' }}>
-            <div className="stats">
-              {(['필수', '디자이너', '확인'] as const).map(p => (
-                <div key={p} className="stat" style={{ background: 'var(--bg)' }}>
-                  <span className="label"><span className={`prio ${p}`} style={{ height: 12, alignSelf: 'center' }} aria-hidden />{p}</span>
-                  <span className="value" style={{ display: 'block' }}>{r.overall.action_counts[p] ?? 0}</span>
-                </div>
-              ))}
-            </div>
-            {r.overall.summary.length > 0 && (
-              <ul className="list small" style={{ marginTop: 'var(--space-4)' }}>{r.overall.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
-            )}
-            {r.meta.warnings.length > 0 && (
-              <ul className="list small muted" style={{ marginTop: 'var(--space-2)' }}>{r.meta.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
-            )}
-          </div>
-        </section>
-
-        <Actions actions={r.actions} has={hasCheck} />
-        <ChecksSection r={r} />
-        <DisplaySection d={r.display_fix} keys={keys} profile={profile} setProfile={setProfile} />
-        <TextSection t={r.text_fix} has={hasCheck} />
-
-        <footer className="footer">
-          {r.meta.disclaimer}<br />
-          판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
-          {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''}
-          {r.generated_at ? ` · 리포트 ${fmtDate(r.generated_at)}` : ''}
-        </footer>
+    <>
+      {/* 첫 화면: 왼쪽 광고와 ①②③ 상자, 오른쪽 사전 점검 결과와 같은 번호의 문제 카드 */}
+      <div className="report-first">
+        <aside className="rf-media" aria-label="광고와 문제 위치">
+          <MediaPanel r={r} keys={keys} profile={profile} setProfile={setProfile}
+                      markers={markers} numbered={numbered} active={shown} setActive={setActive} openCompare={openCompare} />
+        </aside>
+        <ResultPanel r={r} numbered={numbered} active={shown} setActive={setActive}
+                     pinned={pinned} setPinned={setPinned} openCompare={openCompare} />
       </div>
-    </div>
+
+      {/* 자세히 보기: 기존 섹션 (기본은 접힘) */}
+      <details className="more-details" id="sec-more">
+        <summary>
+          <b>자세히 보기</b>
+          <span className="muted small">해야 할 일 전체 {r.actions.length}건 · 항목별 판정 · 표시 방법 수정안 · 문구 수정 제안{r.display_fix?.kind === 'video' ? ' · 데모 영상' : ''}</span>
+        </summary>
+        <div className="more-body">
+          <Actions actions={r.actions} has={hasCheck} />
+          <ChecksSection r={r} />
+          <DisplaySection r={r} d={r.display_fix} keys={keys} profile={profile} setProfile={setProfile} />
+          <TextSection t={r.text_fix} has={hasCheck} />
+        </div>
+      </details>
+
+      <footer className="footer">
+        {r.meta.disclaimer}<br />
+        판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
+        {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''}
+        {r.generated_at ? ` · 리포트 ${fmtDate(r.generated_at)}` : ''}
+      </footer>
+    </>
   )
 }
 
-// 오른쪽 위 섹션 바로가기 (보이는 섹션 표시)
-function SectionNav({ count }: { count: number }) {
-  const [active, setActive] = useState(NAV[0][0])
+// 영상 시각 00:12
+const mmss = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+function noticeTimes(d: DisplayFix | null) {
+  // 겹치는 구간은 하나로 합쳐 보여 줌
+  const segs = [...(d?.timeline?.before ?? [])].sort((a, b) => a.start - b.start)
+  const merged: [number, number][] = []
+  for (const x of segs) {
+    const last = merged[merged.length - 1]
+    if (last && x.start <= last[1]) last[1] = Math.max(last[1], x.end)
+    else merged.push([x.start, x.end])
+  }
+  return merged.map(([a, b]) => `${mmss(a)}–${mmss(b)}`)
+}
+
+// 리포트 내보내기: 인쇄 창(PDF로 저장)을 엶. 인쇄할 때는 접힌 곳을 모두 펼치고(usePrintExpand), 끝나면 원래대로
+const exportReport = () => window.print()
+function usePrintExpand() {
   useEffect(() => {
-    const els = NAV.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
-    const io = new IntersectionObserver(es => {
-      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      if (vis[0]) setActive(vis[0].target.id)
-    }, { rootMargin: '-140px 0px -60% 0px' })
-    els.forEach(e => io.observe(e))
-    return () => io.disconnect()
+    let closed: HTMLDetailsElement[] = []
+    const before = () => { closed = [...document.querySelectorAll('details')].filter(d => !d.open); closed.forEach(d => { d.open = true }) }
+    const after = () => { closed.forEach(d => { d.open = false }); closed = [] }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after) }
   }, [])
+}
+
+// 오른쪽: 사전 점검 결과 + 번호 문제 카드 + 버튼
+function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCompare }: {
+  r: AdReport; numbered: Numbered[]; active: number | null; setActive: (n: number | null) => void
+  pinned: number | null; setPinned: (n: number | null) => void; openCompare: MutableRefObject<(() => void) | null>
+}) {
+  const items = new Map((r.checks?.areas ?? []).flatMap(a => a.items).map(it => [it.check_id, it]))
+  const rest = r.actions.length - numbered.length
+  const times = r.display_fix?.kind === 'video' ? noticeTimes(r.display_fix) : []
+  const hasResult = r.display_fix?.kind === 'video' ? !!r.display_fix?.keyframes?.length
+    : Object.values(r.display_fix?.profiles ?? {}).some(p => p.has_result)
   return (
-    <nav className="section-nav" aria-label="섹션 바로가기">
-      {NAV.map(([id, label]) => (
-        <button key={id} aria-current={active === id ? 'true' : undefined} onClick={() => scrollToId(id)}>
-          {label}{id === 'sec-actions' ? ` ${count}` : ''}
-        </button>
-      ))}
-    </nav>
+    <div className="rf-result">
+      <div className="rf-head">
+        <h1>사전 점검 결과</h1>
+        <StatusBadge status={r.overall.status} label={r.overall.status_label} />
+      </div>
+      <p className="muted small">{r.id} · {r.ad.brand ?? '브랜드 정보 없음'} · {KIND_LABEL[r.kind]}{r.ad.product ? ` · ${r.ad.product}` : ''}</p>
+      <div className="rf-counts" aria-label="조치 수">
+        {(['필수', '디자이너', '확인'] as const).map(p => (
+          <span key={p} className="count-badge"><span className={`prio ${p}`} aria-hidden />{p} <b>{r.overall.action_counts[p] ?? 0}</b></span>
+        ))}
+      </div>
+      <p className="rf-headline">{r.overall.headline}</p>
+      {r.meta.warnings.length > 0 && <p className="tiny muted">{r.meta.warnings.join(' · ')}</p>}
+
+      {numbered.length === 0 ? <div className="card muted small">고칠 곳이 없습니다.</div> : (
+        <ol className="problem-cards">
+          {numbered.map(n => {
+            const a = n.action
+            const ev = a.check_ids.map(c => items.get(c)).find(it => (it?.evidence?.length ?? 0) > 0)
+            return (
+              <li key={n.no}
+                  className={`problem-card${active === n.no ? ' on' : ''}${pinned === n.no ? ' pinned' : ''}`}
+                  onMouseEnter={() => setActive(n.no)} onMouseLeave={() => setActive(null)}
+                  onFocus={() => setActive(n.no)} onBlur={() => setActive(null)}>
+                <button className="pc-main" onClick={() => setPinned(pinned === n.no ? null : n.no)}
+                        aria-pressed={pinned === n.no} aria-label={`${circled(n.no)} ${a.title}. 광고 위 위치 강조`}>
+                  <span className={`pc-no ${a.priority === '필수' ? 'must' : 'check'}`} aria-hidden>{n.no}</span>
+                  <span className="pc-body">
+                    <span className="pc-line">
+                      <span className="pc-title">{a.title}</span>
+                      <span className={`chip ${a.priority === '필수' ? 'dark' : ''}`}>{a.priority}</span>
+                      {a.needs_input && <span className="chip outline">값 입력 필요</span>}
+                      {a.evidence_issue && <span className="chip outline">근거 확인 필요</span>}
+                    </span>
+                    {a.detail && <span className="pc-reason clamp1" title={a.detail}><Blanks text={a.detail} /></span>}
+                  </span>
+                </button>
+                <div className="pc-foot">
+                  <span className="tiny muted">
+                    {a.area}{a.check_ids.length ? ` · ${a.check_ids.join(', ')}` : ''} · {n.boxes.length > 0 ? (n.by === 'notice' ? '위치: 광고의 위험고지 줄' : '위치: 광고 위 같은 번호 상자')
+                      : times.length > 0 && a.area === '표시 방법' ? `위험고지 노출 구간 ${times.join(', ')}` : '위치 표시 없음'}
+                  </span>
+                <details className="pc-evidence">
+                  <summary>근거 조항 보기</summary>
+                  {ev ? ev.evidence!.map(e => (
+                    <div key={e.card_id} className="evidence">
+                      <div className="cite">{e.citation}</div>
+                      {e.text && <pre>{e.text}</pre>}
+                      {e.url && <a className="tiny" href={e.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>}
+                    </div>
+                  )) : <p className="tiny muted" style={{ marginTop: 6 }}>이 조치에 연결된 근거 조항이 없습니다. 표시 방법 수정안의 측정 기준을 참고하세요.</p>}
+                </details>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {rest > 0 && (
+        <p className="small" style={{ marginTop: 'var(--space-2)' }}>
+          외 {rest}건은 <button className="more-link" onClick={() => scrollToId('sec-actions')}>자세히 보기의 해야 할 일</button>에서 볼 수 있습니다.
+        </p>
+      )}
+      <div className="rf-buttons no-print">
+        <button className="btn" onClick={() => (hasResult && openCompare.current ? openCompare.current() : scrollToId(SECTION_ID.display_fix))}>수정안 보기</button>
+        <button className="btn secondary" onClick={exportReport}>리포트 내보내기</button>
+      </div>
+      <p className="tiny muted no-print" style={{ marginTop: 'var(--space-2)' }}>[리포트 내보내기]는 인쇄 창을 엽니다. 대상에서 'PDF로 저장'을 고르세요.</p>
+    </div>
   )
 }
 
@@ -144,7 +223,12 @@ type Mode = Side | 'both'
 type NoticeInfo = { size: [number, number]; boxes: [number, number, number, number][] }
 type Shot = { img?: Img | null; fallback?: (string | null | undefined)[]; tag: string; after?: boolean; note?: string; placeholder: string; caption?: string }
 
-function MediaPanel({ r, keys, profile, setProfile }: { r: AdReport; keys: string[]; profile: string; setProfile: (k: string) => void }) {
+type FirstProps = {
+  markers?: AdMarkers; numbered: Numbered[]; active: number | null; setActive: (n: number | null) => void
+  openCompare: MutableRefObject<(() => void) | null>
+}
+
+function MediaPanel({ r, keys, profile, setProfile, ...first }: { r: AdReport; keys: string[]; profile: string; setProfile: (k: string) => void } & FirstProps) {
   const d = r.display_fix
   const thumbs = useThumbs()
   const fallback = r.ad.original_image ?? null
@@ -156,8 +240,8 @@ function MediaPanel({ r, keys, profile, setProfile }: { r: AdReport; keys: strin
   return (
     <div className="media-panel">
       {d.kind === 'video'
-        ? <VideoMedia r={r} d={d} />
-        : <ImageMedia r={r} d={d} keys={keys} profile={profile} setProfile={setProfile} fallback={fallback} />}
+        ? <VideoFirst r={r} d={d} openCompare={first.openCompare} />
+        : <ImageMedia r={r} d={d} keys={keys} profile={profile} setProfile={setProfile} fallback={fallback} {...first} />}
     </div>
   )
 }
@@ -171,16 +255,16 @@ function SideSwitch({ side, setSide, afterOk, labels = ['수정 전', '수정 �
   )
 }
 
-function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
+function ImageMedia({ r, d, keys, profile, setProfile, fallback, markers, numbered, active, setActive, openCompare }: {
   r: AdReport; d: DisplayFix; keys: string[]; profile: string; setProfile: (k: string) => void; fallback: string | null
-}) {
+} & FirstProps) {
   const p = d.profiles?.[profile]
   const orig = d.original_image?.src ?? null
   const notices = useNotices()[r.id]
-  const [showNotice, setShowNotice] = useState(true)
-  const [pick, setPick] = useState<Side | null>(null)          // 사용자가 고른 쪽 (없으면 기본)
+  const [showNotice, setShowNotice] = useState(false)          // 첫 화면은 번호 상자가 기본, 고지 줄은 켜서 봄
+  const [pick, setPick] = useState<Side>('before')             // 첫 화면 기본은 '수정 전' 원본
   const afterOk = !!p?.has_result
-  const side: Side = pick === 'before' || !afterOk ? 'before' : 'after'
+  const side: Side = pick === 'after' && afterOk ? 'after' : 'before'
   const [box, setBox] = useState<{ mode: Mode; zoom: number | null } | null>(null)   // 확대 보기
   const before: Shot = {
     img: d.original_image, fallback: [fallback], tag: '수정 전', placeholder: '원본 이미지 없음',
@@ -191,8 +275,7 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
     caption: p.method?.label,
   } : null
   const shot = side === 'after' && after ? after : before
-  const markers = useMarkers()[r.id]
-  const numbered = numberActions(r, markers, profile)
+  openCompare.current = afterOk ? () => setBox({ mode: 'both', zoom: null }) : null
   return (
     <>
       {keys.length > 1 && (
@@ -210,11 +293,14 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
       <ShotView shot={shot} zoomable onOpen={() => setBox({ mode: side, zoom: null })}
                 notices={side === 'before' && showNotice ? notices : undefined}
                 onPickBox={i => setBox({ mode: 'before', zoom: i })}
-                overlay={side === 'before' && markers ? <NumberBoxes m={markers} items={numbered} /> : null} />
+                overlay={side === 'before' && markers ? <NumberBoxes m={markers} items={numbered} active={active} onHover={setActive} /> : null} />
+      {side === 'before' && numbered.some(n => n.boxes.length) && (
+        <p className="tiny muted" style={{ marginTop: 6 }}>번호 상자: <span className="legend-must" aria-hidden /> 수정 필요 · <span className="legend-check" aria-hidden /> 확인·디자이너 검토 · 오른쪽 카드에 마우스를 올리면 같은 번호가 강조됩니다.</p>
+      )}
       {notices && (
         <label className="check-toggle">
           <input type="checkbox" checked={showNotice} onChange={e => setShowNotice(e.target.checked)} />
-          <span className="legend-swatch" aria-hidden /> 고지 줄 위치 표시 (수정 전 원본 · 누르면 그 줄 확대)
+          <span className="legend-swatch" aria-hidden /> 고지 줄 위치도 표시 (누르면 그 줄 확대)
         </label>
       )}
       {box && (
@@ -371,6 +457,30 @@ function Lightbox({ title, before, after, notices, initialMode, initialZoom, onC
       </div>
     </div>,
     document.body,
+  )
+}
+
+// 영상 첫 화면: 대표 장면(수정 전) + 위험고지 노출 구간 시간. 장면을 누르면 확대 보기
+function VideoFirst({ r, d, openCompare }: { r: AdReport; d: DisplayFix; openCompare: MutableRefObject<(() => void) | null> }) {
+  const thumbs = useThumbs()
+  const k = d.keyframes?.[0]
+  const [open, setOpen] = useState(false)
+  const times = noticeTimes(d)
+  const before: Shot = k ? { img: k.before, tag: '수정 전', placeholder: '장면 이미지 준비 중', caption: k.label }
+    : { img: r.ad.thumb as Img | null, fallback: [thumbs[r.id]?.src], tag: '대표 장면', placeholder: '이미지 없음' }
+  const after: Shot | null = k ? { img: k.after, tag: '수정 후', after: true, placeholder: '장면 이미지 준비 중', caption: k.label } : null
+  openCompare.current = after ? () => setOpen(true) : null
+  return (
+    <>
+      <p className="media-label">대표 장면 <span className="muted tiny">누르면 크게 보기</span></p>
+      <ShotView shot={before} zoomable onOpen={() => setOpen(true)} />
+      <div className="time-box">
+        <b>위험고지 노출 구간</b>
+        <span>{times.length ? times.join(', ') : '측정된 구간 없음'}</span>
+        {d.timeline?.duration ? <span className="muted tiny">영상 {mmss(d.timeline.duration)} · 1/3 기준 {d.timeline.required_seconds?.toFixed(1)}초</span> : null}
+      </div>
+      {open && <Lightbox title={`${r.id} · ${k?.label ?? '대표 장면'}`} before={before} after={after} initialMode={after ? 'both' : 'before'} onClose={() => setOpen(false)} />}
+    </>
   )
 }
 
@@ -551,12 +661,17 @@ function CheckRow({ it }: { it: CheckItem }) {
 }
 
 // ④ 표시 방법 수정안 (오른쪽: 수치·브리프. 이미지·영상은 왼쪽 영역)
-function DisplaySection({ d, keys, profile, setProfile }: { d: DisplayFix | null; keys: string[]; profile: string; setProfile: (k: string) => void }) {
+function DisplaySection({ r, d, keys, profile, setProfile }: { r: AdReport; d: DisplayFix | null; keys: string[]; profile: string; setProfile: (k: string) => void }) {
   return (
     <section className="section" id={SECTION_ID.display_fix}>
       <h2><span className="step">④</span>표시 방법 수정안</h2>
       {!d ? <div className="card muted">표시 방법 수정안이 없어요.</div>
-        : d.kind === 'video' ? <VideoFix d={d} /> : <ImageFix d={d} keys={keys} profile={profile} setProfile={setProfile} />}
+        : d.kind === 'video' ? (
+          <div className="video-more">
+            <div className="card"><p className="row-title" style={{ marginBottom: 'var(--space-3)' }}>데모 영상·장면 비교</p><VideoMedia r={r} d={d} /></div>
+            <VideoFix d={d} />
+          </div>
+        ) : <ImageFix d={d} keys={keys} profile={profile} setProfile={setProfile} />}
     </section>
   )
 }
