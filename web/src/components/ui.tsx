@@ -131,9 +131,6 @@ export function AppHeader() {
     </header>
   )
 }
-export function BottomBar({ children }: { children: ReactNode }) {
-  return <div className="bottom-bar"><div className="inner">{children}</div></div>
-}
 
 export function Loading({ error }: { error?: string | null }) {
   return (

@@ -15,6 +15,8 @@ JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 �
   - 썸네일이 없는 광고(일반 영상)의 대체 썸네일 → web/public/data/thumbs.json
       thumb → 상세 JSON display_fix.keyframes[0].before → data/processed/video/frames/{id}_s00.png
       (프레임 PNG는 긴 변 640px JPEG로 줄여 web/public/data/thumbs/{id}.jpg로 저장) → 없으면 자리표시
+  - 06 고지 줄 위치(data/processed/remediation/web/ads/{id}.json의 notices[].box, size) → web/public/data/notices.json
+      리포트 JSON에는 좌표가 없어서, 상세 화면이 원본 이미지 위에 고지 줄 위치를 표시할 때만 씁니다 (읽기만 함).
 그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
 목록에 없는 예전 복사본(예: 이제 필요 없는 data/raw 원본)은 web/public/data/ 아래에서 지웁니다.
 화면은 이 목록에 없는 이미지를 불러오지 않고 바로 대체 화면을 보여 줍니다.
@@ -33,6 +35,7 @@ PUBLIC = REPO / 'web' / 'public'
 REPORT = Path('data/processed/report')
 DEMO = Path('data/processed/remediation/demo')
 BRAND = Path('brand')
+EXPORT_ADS = Path('data/processed/remediation/web/ads')   # 06 export_web 결과 (고지 줄 좌표)
 FRAMES = Path('data/processed/video/frames')
 THUMBS = Path('data/thumbs')          # web/public/ 아래 (레포에는 없는 경로)
 THUMB_MAX = 640
@@ -114,6 +117,22 @@ def make_thumbs(copied):
     return out
 
 
+def make_notices():
+    """광고별 고지 줄 위치 {id: {size: [w, h], boxes: [[x0, y0, x1, y1], ...]}} (06 원본 좌표계)."""
+    out = {}
+    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
+    for a in index.get('ads', []):
+        p = REPO / EXPORT_ADS / f"{a['id']}.json"
+        if not p.is_file():
+            continue
+        d = json.loads(p.read_text(encoding='utf-8'))
+        size = d.get('size')
+        boxes = [n['box'] for n in d.get('notices') or [] if isinstance(n.get('box'), list) and len(n['box']) == 4]
+        if size and boxes:
+            out[a['id']] = {'size': size, 'boxes': boxes}
+    return out
+
+
 def main():
     if not (REPO / REPORT / 'index.json').exists():
         sys.exit(f'{REPORT}/index.json이 없습니다. 먼저 python report/build_report.py --all 을 실행하세요.')
@@ -167,6 +186,8 @@ def main():
     thumb_files = [v['src'] for v in thumbs.values() if v['by'] == 'frame']
     (PUBLIC / 'data').mkdir(parents=True, exist_ok=True)
     (PUBLIC / 'data' / 'thumbs.json').write_text(json.dumps(thumbs, ensure_ascii=False, indent=0), encoding='utf-8')
+    notices = make_notices()
+    (PUBLIC / 'data' / 'notices.json').write_text(json.dumps(notices, separators=(',', ':')), encoding='utf-8')
 
     manifest = {'files': sorted(set(copied) | set(orig_copied) | set(thumb_files)), 'demos': demos}
 
@@ -176,7 +197,7 @@ def main():
     for f in sorted((PUBLIC / 'data').rglob('*')):
         rel = f.relative_to(PUBLIC).as_posix()
         if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
-                and rel not in ('data/assets.json', 'data/thumbs.json'):
+                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json'):
             f.unlink()
             removed += 1
     for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
@@ -196,6 +217,7 @@ def main():
         by[v['by']] = by.get(v['by'], 0) + 1
     print(f'대체 썸네일 {len(thumbs)}건 ' + ' · '.join(f'{k} {n}' for k, n in sorted(by.items()))
           + ' (keyframe: 06 장면 · frame: 첫 프레임 640px · none: 자리표시) → web/public/data/thumbs.json')
+    print(f'고지 줄 위치 {len(notices)}건 (줄 {sum(len(v["boxes"]) for v in notices.values())}개) → web/public/data/notices.json')
 
 
 if __name__ == '__main__':

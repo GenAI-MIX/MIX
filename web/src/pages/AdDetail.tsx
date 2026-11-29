@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  AppHeader, AssetImage, Blanks, BottomBar, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
+  AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
 } from '../components/ui'
-import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useThumbs } from '../utils/data'
-import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
+import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useNotices, useThumbs } from '../utils/data'
+import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Img, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
 
 const PRIORITY_ORDER = { 필수: 0, 디자이너: 1, 확인: 2 } as const
 const SECTION_ID: Record<Section, string> = { checks: 'sec-checks', display_fix: 'sec-display', text_fix: 'sec-text' }
-const scrollTo = (s: Section | null) => s && document.getElementById(SECTION_ID[s])?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const NAV: [string, string][] = [
+  ['sec-summary', '① 요약'], ['sec-actions', '② 해야 할 일'], ['sec-checks', '③ 항목별 판정'],
+  ['sec-display', '④ 표시 방법'], ['sec-text', '⑤ 문구 제안'],
+]
+const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const scrollTo = (s: Section | null) => s && scrollToId(SECTION_ID[s])
 
 export default function AdDetail() {
   const { id } = useParams()
@@ -17,64 +22,220 @@ export default function AdDetail() {
     <>
       <AppHeader />
       <main className="page">
-        {!r ? <Loading error={error} /> : <Report r={r} />}
+        <nav className="crumb" aria-label="위치"><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></nav>
+        {!r ? <Loading error={error} /> : <Report key={r.id} r={r} />}
       </main>
-      <BottomBar>
-        <button className="btn secondary" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="맨 위로">↑</button>
-        <Link to="/ads" className="btn">목록으로</Link>
-      </BottomBar>
     </>
   )
 }
 
+// 판형 순서: 기준 판형 먼저
+function profileKeys(d: DisplayFix | null) {
+  const keys = Object.keys(d?.profiles ?? {})
+  return d?.profile && keys.includes(d.profile) ? [d.profile, ...keys.filter(k => k !== d.profile)] : keys
+}
+
 function Report({ r }: { r: AdReport }) {
-  const fallback = r.ad.original_image ?? null
+  const keys = profileKeys(r.display_fix)
+  const [profile, setProfile] = useState(keys[0] ?? '')   // 왼쪽 이미지와 오른쪽 ④ 수치가 같은 판형을 봄
+  return (
+    <div className="detail">
+      <aside className="detail-media" aria-label="광고 이미지">
+        <MediaPanel r={r} keys={keys} profile={profile} setProfile={setProfile} />
+      </aside>
+      <div className="detail-report">
+        <SectionNav count={r.actions.length} />
+        {/* ① 요약 */}
+        <section className="section first" id="sec-summary">
+          <div className="chips" style={{ marginBottom: 'var(--space-3)' }}>
+            <StatusBadge status={r.overall.status} label={r.overall.status_label} />
+            <span className="chip outline">{KIND_LABEL[r.kind]}</span>
+            {r.ad.product && <span className="chip outline">{r.ad.product}</span>}
+            {r.ad.media && <span className="chip outline">{r.ad.media}</span>}
+          </div>
+          <h1 className="detail-title">{r.overall.headline}</h1>
+          <p className="muted" style={{ marginTop: 6 }}>
+            <b style={{ color: 'var(--text)' }}>{r.id}</b> · {r.ad.brand ?? '브랜드 정보 없음'}{r.ad.title ? ` · ${r.ad.title}` : ''}{r.ad.duration ? ` · ${r.ad.duration.toFixed(1)}초` : ''}
+          </p>
+          <div className="card" style={{ marginTop: 'var(--space-4)' }}>
+            <div className="stats">
+              {(['필수', '디자이너', '확인'] as const).map(p => (
+                <div key={p} className="stat" style={{ background: 'var(--bg)' }}>
+                  <span className="label"><span className={`prio ${p}`} style={{ height: 12, alignSelf: 'center' }} aria-hidden />{p}</span>
+                  <span className="value" style={{ display: 'block' }}>{r.overall.action_counts[p] ?? 0}</span>
+                </div>
+              ))}
+            </div>
+            {r.overall.summary.length > 0 && (
+              <ul className="list small" style={{ marginTop: 'var(--space-4)' }}>{r.overall.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
+            )}
+            {r.meta.warnings.length > 0 && (
+              <ul className="list small muted" style={{ marginTop: 'var(--space-2)' }}>{r.meta.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+            )}
+          </div>
+        </section>
+
+        <Actions actions={r.actions} />
+        <ChecksSection r={r} />
+        <DisplaySection d={r.display_fix} keys={keys} profile={profile} setProfile={setProfile} />
+        <TextSection t={r.text_fix} />
+
+        <footer className="footer">
+          {r.meta.disclaimer}<br />
+          판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
+          {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''}
+          {r.generated_at ? ` · 리포트 ${fmtDate(r.generated_at)}` : ''}
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+// 오른쪽 위 섹션 바로가기 (보이는 섹션 표시)
+function SectionNav({ count }: { count: number }) {
+  const [active, setActive] = useState(NAV[0][0])
+  useEffect(() => {
+    const els = NAV.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
+    const io = new IntersectionObserver(es => {
+      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (vis[0]) setActive(vis[0].target.id)
+    }, { rootMargin: '-140px 0px -60% 0px' })
+    els.forEach(e => io.observe(e))
+    return () => io.disconnect()
+  }, [])
+  return (
+    <nav className="section-nav" aria-label="섹션 바로가기">
+      {NAV.map(([id, label]) => (
+        <button key={id} aria-current={active === id ? 'true' : undefined} onClick={() => scrollToId(id)}>
+          {label}{id === 'sec-actions' ? ` ${count}` : ''}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+// ---------- 왼쪽: 광고 이미지 영역 (스크롤해도 고정) ----------
+type View = 'both' | 'before' | 'after'
+
+function MediaPanel({ r, keys, profile, setProfile }: { r: AdReport; keys: string[]; profile: string; setProfile: (k: string) => void }) {
+  const d = r.display_fix
   const thumbs = useThumbs()
+  const fallback = r.ad.original_image ?? null
   // 썸네일 대체 순서: thumb → 06 장면(keyframes[0].before) → 첫 프레임(thumbs.json) → 이미지 원본 → 자리표시
-  const heroFallback = [r.display_fix?.keyframes?.[0]?.before?.src, thumbs[r.id]?.src, fallback]
+  const heroFallback = [d?.keyframes?.[0]?.before?.src, thumbs[r.id]?.src, fallback]
+  const [view, setView] = useState<View>('both')
+  if (!d) {
+    return <Figure tag="광고"><AssetImage img={r.ad.thumb} fallback={heroFallback} alt={`${r.id} 광고`} placeholder="이미지 없음" /></Figure>
+  }
+  return (
+    <div className="media-panel">
+      {d.kind === 'video'
+        ? <VideoMedia r={r} d={d} view={view} />
+        : <ImageMedia r={r} d={d} keys={keys} profile={profile} setProfile={setProfile} view={view} fallback={fallback} />}
+      <div className="view-switch" role="group" aria-label="보기">
+        {([['both', '나란히'], ['before', '수정 전'], ['after', '수정 후']] as [View, string][]).map(([v, t]) => (
+          <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ImageMedia({ r, d, keys, profile, setProfile, view, fallback }: {
+  r: AdReport; d: DisplayFix; keys: string[]; profile: string; setProfile: (k: string) => void; view: View; fallback: string | null
+}) {
+  const p = d.profiles?.[profile]
+  const orig = d.original_image?.src ?? null
+  const notices = useNotices()[r.id]
+  const [showNotice, setShowNotice] = useState(true)
+  const before = (
+    <Figure tag="수정 전" caption={notices ? `위험고지 줄 ${notices.boxes.length}개 위치 표시` : undefined}>
+      <div className="notice-host">
+        <AssetImage img={d.original_image} fallback={fallback} alt="수정 전 원본" placeholder="원본 이미지 없음" />
+        {notices && showNotice && <NoticeBoxes n={notices} />}
+      </div>
+    </Figure>
+  )
+  const after = !p ? null : (
+    // 완성본이 원래 없는 판형(디자이너 검토 등)은 원본에 '완성본 없음'을 붙이고 라임 테두리는 쓰지 않음
+    <Figure tag={p.has_result ? '수정 후' : '수정 후 없음'} after={p.has_result} caption={p.method?.label}>
+      {p.has_result
+        ? <AssetImage img={p.result_image} fallback={[orig, fallback]} alt="수정 후" note="완성본 준비 중" placeholder="완성본 준비 중" />
+        : <AssetImage img={null} fallback={[orig, fallback]} alt="완성본 없음" note={`완성본 없음 · ${p.decision ?? ''}`} placeholder={`완성본 없음 · ${p.decision ?? ''}`} />}
+    </Figure>
+  )
   return (
     <>
-      {/* ① 요약 */}
-      <section className="hero on-ink" style={{ paddingBottom: 'var(--space-5)' }}>
-        <div className="chips" style={{ marginBottom: 'var(--space-3)' }}>
-          <StatusBadge status={r.overall.status} label={r.overall.status_label} />
-          <span className="chip outline" style={{ color: 'var(--text-muted)', borderColor: 'var(--line)' }}>{KIND_LABEL[r.kind]}</span>
-          {r.ad.product && <span className="chip outline" style={{ color: 'var(--text-muted)', borderColor: 'var(--line)' }}>{r.ad.product}</span>}
-        </div>
-        <h1 style={{ fontSize: 'var(--fs-title)' }}>{r.overall.headline}</h1>
-        <p>{r.ad.brand ?? '브랜드 정보 없음'}{r.ad.title ? ` · ${r.ad.title}` : ''}{r.ad.media ? ` · ${r.ad.media}` : ''}{r.ad.duration ? ` · ${r.ad.duration.toFixed(1)}초` : ''}</p>
-      </section>
-      <div className="card">
-        <div className="figure" style={{ marginBottom: 'var(--space-4)' }}>
-          <AssetImage img={r.ad.thumb} fallback={heroFallback} alt={`${r.id} 광고`} placeholder="이미지 없음" />
-        </div>
-        <div className="stats">
-          {(['필수', '디자이너', '확인'] as const).map(p => (
-            <div key={p} className="stat" style={{ background: 'var(--surface-2)' }}>
-              <span className="label"><span className={`prio ${p}`} style={{ height: 12, alignSelf: 'center' }} aria-hidden />{p}</span>
-              <span className="value" style={{ display: 'block' }}>{r.overall.action_counts[p] ?? 0}</span>
-            </div>
+      {keys.length > 1 && (
+        <div className="tabs" role="tablist" aria-label="판형">
+          {keys.map(k => (
+            <button key={k} role="tab" aria-selected={profile === k} onClick={() => setProfile(k)}>
+              {d.profiles![k].label}{k === d.profile ? ' · 기준' : ''}
+            </button>
           ))}
         </div>
-        {r.overall.summary.length > 0 && (
-          <ul className="list small" style={{ marginTop: 'var(--space-4)' }}>{r.overall.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
-        )}
-        {r.meta.warnings.length > 0 && (
-          <ul className="list small muted" style={{ marginTop: 'var(--space-2)' }}>{r.meta.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
-        )}
+      )}
+      {keys.length === 1 && p && <p className="tiny muted" style={{ marginBottom: 'var(--space-2)' }}>판형: {p.label}</p>}
+      <div className={view === 'both' ? 'compare' : 'single'}>
+        {view !== 'after' && before}
+        {view !== 'before' && after}
       </div>
+      {notices && (
+        <label className="check-toggle">
+          <input type="checkbox" checked={showNotice} onChange={e => setShowNotice(e.target.checked)} />
+          <span className="legend-swatch" aria-hidden /> 고지 줄 위치 표시 (수정 전 원본)
+        </label>
+      )}
+    </>
+  )
+}
 
-      <Actions actions={r.actions} />
-      <ChecksSection r={r} />
-      {r.display_fix && <DisplaySection d={r.display_fix} id={r.id} fallback={fallback} />}
-      {r.text_fix && <TextSection t={r.text_fix} />}
+// 원본 이미지 위 고지 줄 위치 (06 좌표계 → 비율)
+function NoticeBoxes({ n }: { n: { size: [number, number]; boxes: [number, number, number, number][] } }) {
+  const [w, h] = n.size
+  return (
+    <div className="notice-boxes" aria-hidden>
+      {n.boxes.map((b, i) => (
+        <span key={i} style={{ left: `${(b[0] / w) * 100}%`, top: `${(b[1] / h) * 100}%`, width: `${((b[2] - b[0]) / w) * 100}%`, height: `${((b[3] - b[1]) / h) * 100}%` }} />
+      ))}
+    </div>
+  )
+}
 
-      <footer className="footer">
-        {r.meta.disclaimer}<br />
-        판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
-        {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''}
-        {r.generated_at ? ` · 리포트 ${fmtDate(r.generated_at)}` : ''}
-      </footer>
+function VideoMedia({ r, d, view }: { r: AdReport; d: DisplayFix; view: View }) {
+  const { demos, has } = useAssets()
+  const demo = demos[r.id]
+  const kfs = d.keyframes ?? []
+  const poster = (src?: string | null) => (src && has(src) ? url(src) : undefined)   // 재생 전 첫 장면
+  const thumbs = useThumbs()
+  const pair = (a: ReactNode, b: ReactNode) => (
+    <div className={view === 'both' ? 'compare' : 'single'}>{view !== 'after' && a}{view !== 'before' && b}</div>
+  )
+  return (
+    <>
+      {demo && (
+        <div style={{ marginBottom: 'var(--space-4)' }}>
+          <p className="media-label">데모 영상</p>
+          {pair(
+            <Figure tag="원본"><video src={url(demo.before)} poster={poster(kfs[0]?.before?.src)} controls muted playsInline preload="metadata" /></Figure>,
+            <Figure tag="수정안" after><video src={url(demo.after)} poster={poster(kfs[0]?.after?.src)} controls muted playsInline preload="metadata" /></Figure>,
+          )}
+        </div>
+      )}
+      {kfs.length > 0 ? (
+        <>
+          <p className="media-label">장면 비교</p>
+          {kfs.map((k, i) => (
+            <div key={i} style={{ marginTop: i ? 'var(--space-3)' : 0 }}>
+              {pair(
+                <Figure tag="수정 전"><AssetImage img={k.before} alt={`${k.label} 수정 전`} placeholder="장면 이미지 준비 중" /></Figure>,
+                <Figure tag="수정 후" after><AssetImage img={k.after} alt={`${k.label} 수정 후`} placeholder="장면 이미지 준비 중" /></Figure>,
+              )}
+              <div className="cap">{k.label}</div>
+            </div>
+          ))}
+        </>
+      ) : !demo && <Figure tag="광고"><AssetImage img={r.ad.thumb as Img | null} fallback={thumbs[r.id]?.src} alt={`${r.id} 광고`} placeholder="이미지 없음" /></Figure>}
     </>
   )
 }
@@ -83,7 +244,7 @@ function Report({ r }: { r: AdReport }) {
 function Actions({ actions }: { actions: Action[] }) {
   const list = [...actions].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.rank - b.rank || a.id - b.id)
   return (
-    <section className="section">
+    <section className="section" id="sec-actions">
       <h2><span className="step">②</span>해야 할 일 <span className="muted small">{list.length}건</span></h2>
       {list.length === 0 ? <div className="card muted">해야 할 일이 없어요.</div> : (
         <div className="rows">
@@ -191,39 +352,25 @@ function CheckRow({ it }: { it: CheckItem }) {
   )
 }
 
-// ④ 표시 방법 수정안
-function DisplaySection({ d, id, fallback }: { d: DisplayFix; id: string; fallback: string | null }) {
-  const { demos } = useAssets()
-  const demo = demos[id]
+// ④ 표시 방법 수정안 (오른쪽: 수치·브리프. 이미지·영상은 왼쪽 영역)
+function DisplaySection({ d, keys, profile, setProfile }: { d: DisplayFix | null; keys: string[]; profile: string; setProfile: (k: string) => void }) {
   return (
     <section className="section" id={SECTION_ID.display_fix}>
       <h2><span className="step">④</span>표시 방법 수정안</h2>
-      {demo && (
-        <div className="card" style={{ marginBottom: 'var(--space-3)' }}>
-          <p className="row-title" style={{ marginBottom: 'var(--space-3)' }}>데모 영상</p>
-          <div className="video-pair">
-            <Figure tag="원본"><video src={url(demo.before)} controls muted playsInline preload="metadata" /></Figure>
-            <Figure tag="수정안" after><video src={url(demo.after)} controls muted playsInline preload="metadata" /></Figure>
-          </div>
-        </div>
-      )}
-      {d.kind === 'video' ? <VideoFix d={d} /> : <ImageFix d={d} fallback={fallback} />}
+      {!d ? <div className="card muted">표시 방법 수정안이 없어요.</div>
+        : d.kind === 'video' ? <VideoFix d={d} /> : <ImageFix d={d} keys={keys} profile={profile} setProfile={setProfile} />}
     </section>
   )
 }
 
-function ImageFix({ d, fallback }: { d: DisplayFix; fallback: string | null }) {
-  const keys = Object.keys(d.profiles ?? {})
-  const ordered = d.profile && keys.includes(d.profile) ? [d.profile, ...keys.filter(k => k !== d.profile)] : keys
-  const [tab, setTab] = useState(ordered[0])
-  const p = tab ? d.profiles?.[tab] : undefined
-  const orig = d.original_image?.src ?? null
+function ImageFix({ d, keys, profile, setProfile }: { d: DisplayFix; keys: string[]; profile: string; setProfile: (k: string) => void }) {
+  const p = d.profiles?.[profile]
   return (
     <>
-      {ordered.length > 1 && (
-        <div className="tabs" role="tablist" aria-label="판형">
-          {ordered.map(k => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+      {keys.length > 1 && (
+        <div className="tabs" role="tablist" aria-label="판형 (왼쪽 이미지와 함께 바뀜)">
+          {keys.map(k => (
+            <button key={k} role="tab" aria-selected={profile === k} onClick={() => setProfile(k)}>
               {d.profiles![k].label}{k === d.profile ? ' · 기준' : ''}
             </button>
           ))}
@@ -235,22 +382,10 @@ function ImageFix({ d, fallback }: { d: DisplayFix; fallback: string | null }) {
             {p.decision && <span className="chip dark">{p.decision}</span>}
             {p.grade && <span className="chip">등급 {p.grade}</span>}
             {p.needs_input && <span className="chip outline">값 입력 필요</span>}
-            {ordered.length === 1 && <span className="chip outline">{p.label}</span>}
+            <span className="chip outline">{p.label}</span>
           </div>
-          {p.summary && <p className="small" style={{ marginBottom: 'var(--space-4)' }}>{p.summary}</p>}
-          <div className="compare">
-            <Figure tag="원본">
-              <AssetImage img={d.original_image} fallback={fallback} alt="원본" placeholder="원본 이미지 없음" />
-            </Figure>
-            {/* 완성본이 원래 없는 판형(디자이너 검토 등)은 원본을 흐리게 대신 보여 주고, 라임 '수정 후' 테두리는 쓰지 않음 */}
-            <Figure tag={p.has_result ? '수정 후' : '수정 후 없음'} after={p.has_result} caption={p.method?.label}>
-              {p.has_result ? (
-                <AssetImage img={p.result_image} fallback={[orig, fallback]} alt="수정 후" note="완성본 준비 중" placeholder="완성본 준비 중" />
-              ) : (
-                <AssetImage img={null} fallback={[orig, fallback]} alt="완성본 없음" note={`완성본 없음 · ${p.decision ?? ''}`} placeholder={`완성본 없음 · ${p.decision ?? ''}`} />
-              )}
-            </Figure>
-          </div>
+          {p.summary && <p className="small">{p.summary}</p>}
+          {p.method && <p className="tiny muted" style={{ marginTop: 4 }}>방법: {p.method.label}{p.method.explain ? ` — ${p.method.explain}` : ''}</p>}
           {p.grade_reasons && p.grade_reasons.length > 0 && <ul className="list tiny muted">{p.grade_reasons.map((g, i) => <li key={i}>{g}</li>)}</ul>}
           <FixChecks checks={p.checks} hasResult={p.has_result} />
           <ProfileDetails p={p} />
@@ -348,20 +483,6 @@ function VideoFix({ d }: { d: DisplayFix }) {
         {d.why_not && d.why_not.length > 0 && (<><div className="hr" /><p className="row-title small">자동으로 고치지 못한 이유</p><ul className="list small"><Lines items={d.why_not} /></ul></>)}
       </div>
       {d.timeline && <TimelineCard t={d.timeline} title="고지 노출 구간" />}
-      {d.keyframes && d.keyframes.length > 0 && (
-        <div className="card">
-          <p className="row-title" style={{ marginBottom: 'var(--space-3)' }}>장면 비교</p>
-          {d.keyframes.map((k, i) => (
-            <div key={i} style={{ marginTop: i ? 'var(--space-4)' : 0 }}>
-              <div className="compare">
-                <Figure tag="수정 전"><AssetImage img={k.before} alt={`${k.label} 수정 전`} placeholder="장면 이미지 준비 중" /></Figure>
-                <Figure tag="수정 후" after><AssetImage img={k.after} alt={`${k.label} 수정 후`} placeholder="장면 이미지 준비 중" /></Figure>
-              </div>
-              <div className="cap">{k.label}</div>
-            </div>
-          ))}
-        </div>
-      )}
     </>
   )
 }
@@ -383,7 +504,8 @@ function TimelineCard({ t, title }: { t: NonNullable<DisplayFix['timeline']>; ti
 }
 
 // ⑤ 문구 수정 제안
-function TextSection({ t }: { t: TextFix }) {
+function TextSection({ t: t0 }: { t: TextFix | null }) {
+  const t = t0 ?? { add: [], rewrite: [], skipped: [] }
   const empty = !t.add.length && !t.rewrite.length
   return (
     <section className="section" id={SECTION_ID.text_fix}>

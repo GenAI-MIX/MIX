@@ -300,13 +300,7 @@ details.inline > summary { cursor: pointer; color: var(--text-muted); font-size:
 .tl-need { position: absolute; top: 0; bottom: 0; border-right: 2px dashed var(--text); }
 .tl-axis { display: flex; justify-content: space-between; font-size: var(--fs-tiny); color: var(--text-muted); margin: 4px 0 0 52px; }
 
-/* ---------- 하단 고정 버튼 ---------- */
-.bottom-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, rgba(255,255,255,0));
-}
-.bottom-bar .inner { max-width: var(--max-width); margin: 0 auto; display: flex; gap: var(--space-2); }
+/* ---------- 버튼 ---------- */
 .btn {
   flex: 1; height: 44px; border-radius: var(--radius-btn); border: 0; cursor: pointer;
   background: var(--primary); color: var(--primary-text); font-weight: var(--fw-bold); font-size: var(--fs-body);
@@ -325,3 +319,48 @@ details.inline > summary { cursor: pointer; color: var(--text-muted); font-size:
 .kv dt { color: var(--text-muted); }
 .kv dd { margin: 0; }
 .hr { height: 1px; background: var(--line); margin: var(--space-4) 0; }
+
+/* ---------- 광고 상세: 2열 (왼쪽 이미지 고정 45% + 오른쪽 리포트 55%) ---------- */
+.crumb { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-5) 0 var(--space-4); font-size: var(--fs-small); color: var(--text-muted); }
+.crumb a { color: var(--text-muted); text-decoration: none; }
+.crumb a:hover { color: var(--text); text-decoration: underline; }
+.crumb b { color: var(--text); }
+.detail { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--space-8); align-items: start; }
+.detail-media {
+  position: sticky; top: calc(var(--header-h) + var(--space-4));
+  max-height: calc(100vh - var(--header-h) - var(--space-8)); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4);
+}
+.detail-report { min-width: 0; }
+.detail-title { font-size: var(--fs-title); line-height: var(--lh-tight); font-weight: var(--fw-bold); letter-spacing: -0.02em; }
+.section.first { margin-top: var(--space-5); }
+.section-nav {
+  position: sticky; top: var(--header-h); z-index: 20;
+  display: flex; gap: var(--space-1); background: var(--bg);
+  padding: var(--space-3) 0; border-bottom: 1px solid var(--line); overflow-x: auto;
+}
+.section-nav button {
+  flex: none; height: 34px; padding: 0 var(--space-3); border-radius: var(--radius-btn);
+  border: 0; background: transparent; color: var(--text-muted); font-weight: var(--fw-semi); font-size: var(--fs-small); cursor: pointer;
+}
+.section-nav button:hover { color: var(--text); background: var(--surface); }
+.section-nav button[aria-current='true'] { background: var(--primary); color: var(--primary-text); }
+.media-panel .tabs { margin-bottom: var(--space-3); }
+.media-label { font-size: var(--fs-small); font-weight: var(--fw-semi); margin-bottom: var(--space-2); }
+.single { display: grid; grid-template-columns: minmax(0, 1fr); }
+.view-switch { display: flex; gap: 4px; margin-top: var(--space-3); background: var(--surface-strong); border-radius: var(--radius-btn); padding: 4px; }
+.view-switch button { flex: 1; height: 32px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted-strong); font-weight: var(--fw-semi); font-size: var(--fs-small); cursor: pointer; }
+.view-switch button[aria-pressed='true'] { background: var(--primary); color: var(--primary-text); }
+.notice-host { position: relative; }
+.notice-boxes { position: absolute; inset: 0; pointer-events: none; }
+.notice-boxes span {
+  position: absolute; border: 2px solid var(--accent); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--accent-edge), inset 0 0 0 1px var(--accent-edge);
+  background: rgba(212, 242, 90, .18);
+}
+.check-toggle { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--fs-small); cursor: pointer; }
+.legend-swatch { width: 18px; height: 12px; border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--accent-edge); border-radius: 2px; background: rgba(212, 242, 90, .18); }
+@media (max-width: 1023px) {
+  .detail { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .detail-media { position: static; max-height: none; overflow: visible; }
+}

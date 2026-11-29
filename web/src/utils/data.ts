@@ -50,6 +50,12 @@ export function useThumbs(): ThumbMap {
   return useJSON<ThumbMap>('data/thumbs.json').data ?? {}
 }
 
+// 고지 줄 위치 (sync_data.py → public/data/notices.json, 06 원본 좌표계): {id: {size: [w, h], boxes}}
+export type NoticeMap = Record<string, { size: [number, number]; boxes: [number, number, number, number][] }>
+export function useNotices(): NoticeMap {
+  return useJSON<NoticeMap>('data/notices.json').data ?? {}
+}
+
 export const KIND_LABEL: Record<Kind, string> = { image: '이미지', video: '영상', video_capture: '기존 영상 캡처' }
 export const STATUS_LABEL: Record<Status, string> = { fix: '수정 필요', review: '확인 필요', pass: '통과', unknown: '결과 없음' }
 export const STATUS_ORDER: Status[] = ['fix', 'review', 'pass', 'unknown']
