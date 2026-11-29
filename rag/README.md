@@ -67,6 +67,7 @@ rag/
 ├── judge.py                 05 판정 모듈 (상품유형 · 코드 판정 · 검색 · 프롬프트 · LLM · 검증 · judge_ad)
 ├── post_rules.py            판정 뒤 보정 규칙 (judge.py와 eval/evaluate.py가 함께 사용)
 ├── run_judge.py             여러 광고 일괄 판정 명령줄 실행기
+├── suggest.py               판정 결과로 추가할 문구·대안 문구 제안 (광고별 파일)
 ├── data/
 │   ├── cards.csv            규정 카드 190장 (Google 시트 '규정카드' 탭)
 │   ├── checks.csv           검사기준표 30개 항목 (Google 시트 '검사기준표' 탭 + 05용 열)
@@ -165,6 +166,34 @@ python run_judge.py --ad-dir eval/variants --ids AD01__m_B3 --out-dir eval/runs/
 - 광고마다 상품유형, 매체, 판정 개수, 토큰, 누적 비용, 남은 시간을 출력하고, 끝나면 전체 판정 분포를 출력합니다.
 - 한 건이 실패해도 계속 진행합니다. 실패 목록이 나오면 같은 명령에 `--skip-existing`을 붙여 다시 실행합니다.
 - **비용(참고):** gpt-6-luna는 광고 1건에 입력 약 2.3만, 출력 약 7천 토큰(약 $0.006, 정가)을 씁니다. 지금 시스템은 묶음 3회에 위반 재확인을 더해 평균 3.5회 호출합니다.
+
+### 추천 멘트 (`suggest.py`)
+
+저장된 05 판정(`outputs/{ad_id}__gpt-6-luna.json`)으로 광고별 '무엇이 부족한지'와 '추천 멘트'를 만듭니다. 05를 다시 판정하지 않고, 광고에 자동으로 적용하지 않습니다(제안만).
+
+```bash
+cd rag
+python suggest.py --all --workers 8          # 205건 전체 (결과가 있으면 --skip-existing로 건너뜀)
+python suggest.py --ids AD01,V136            # 지정한 광고
+python suggest.py --report-only              # 저장된 결과로 재검사·요약만 다시 (LLM 호출 없음)
+```
+
+- **missing (필수 문구 누락):** B1~B12·D1이 위반/확인필요이면 `remediation/rules/phrases.yaml`의 표준 문구를 상품유형에 맞게 고릅니다. LLM을 쓰지 않고, 【 】는 그대로 둡니다. 영상도 포함합니다.
+- **rewrite (문제 표현):** C1~C4·E1이 위반/확인필요이고 `ad_quote`가 실제 광고 문구이면 gpt-6-luna를 1회 호출해 대안 2개를 만듭니다.
+  - 모델에 주는 것: 원문, 판정 이유, 근거 카드 원문, phrases.yaml의 `suggest` 방향
+  - 확인이 필요한 사실(수익률·순위·출처·기준일)은 【 】로 비웁니다.
+- **재검사 (정규식, LLM 재판정 없음):** 대안에 최상급·단정 표현(최고·최초·유일·1위·No.1·Only·보장·확정)이나 예상·목표수익률이 남으면 `불통과`, 【 】가 있으면 `근거 필요`, 아니면 `통과`입니다.
+- **출력:** `outputs/suggest/{ad_id}.json`
+
+  | 필드 | 내용 |
+  |---|---|
+  | `ad_id`, `product`, `brand`, `media` | 광고 정보 |
+  | `missing[]` | `check_id`, `item`, `verdict`, `reason`, `추가할 문구` |
+  | `rewrite[]` | `check_id`, `item`, `verdict`, `원문`, `reason`, `card_ids`, `대안[]`(`text`, `바꾼 점`, `채워야 할 값`, `재검사`{`결과`, `이유`}) |
+  | `skipped[]` | 위반/확인필요인데 제안하지 않은 항목과 이유 |
+
+- 요약은 `outputs/suggest_report.md`에 있습니다.
+- 205건 기준 결과: 추가할 문구 204개(111건), 대안 216개(표현 108개, 68건), 재검사 통과 117 · 근거 필요 84 · 불통과 15, 비용 약 $0.05
 
 ### 평가 (`eval/`)
 
@@ -568,6 +597,7 @@ LLM 판정과 위반 재확인 다음 단계에서 코드로 적용합니다.
 |---|---|
 | `outputs/{ad_id}__gpt-6-luna.json` · `.csv` | 실제 광고 205건 판정 결과 (이미지 AD·P, 영상 V). 06 입력 |
 | `outputs/video_report.md` | 영상 79건 결과 요약 (보정 전후, 측정 누락, A5·A6·A7, 과하게 잡혔을 수 있는 위반) |
+| `outputs/suggest/{ad_id}.json` · `outputs/suggest_report.md` | 광고별 추가할 문구·대안 문구 제안과 요약 (`suggest.py`) |
 | `outputs/notes_for_06.md` | 05 결과와 06 수정안이 맞지 않는 점 (이미지·영상) |
 | `outputs/etf10_*.md` · `.csv` | 초기 노트북 시절 ETF 광고 10건 판정 보고서 (v1~v3, 기록용) |
 | `eval/labels.csv` · `eval/variants/` | 위반 예시 정답표 80건과 변형 JSON |
