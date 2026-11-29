@@ -17,14 +17,21 @@ JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 �
       (프레임 PNG는 긴 변 640px JPEG로 줄여 web/public/data/thumbs/{id}.jpg로 저장) → 없으면 자리표시
   - 06 고지 줄 위치(data/processed/remediation/web/ads/{id}.json의 notices[].box, size) → web/public/data/notices.json
       리포트 JSON에는 좌표가 없어서, 상세 화면이 원본 이미지 위에 고지 줄 위치를 표시할 때만 씁니다 (읽기만 함).
+  - 원본 파일 지문(SHA-256) → web/public/data/hashes.json ({sha256: ad_id})
+      점검 시작 화면이 올린 파일을 브라우저에서 같은 방식으로 계산해, 미리 분석한 광고인지 찾는 데 씁니다.
+      이미지 광고 원본(data/raw/images), 데모 영상 원본(remediation/demo/{ID}_원본.mp4),
+      영상 광고 원본(data/raw/videos, data/meta/video_ads.csv의 source_file), 기존 영상 캡처(data/raw/video_caps/{ID}.*)
 그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
 목록에 없는 예전 복사본(예: 이제 필요 없는 data/raw 원본)은 web/public/data/ 아래에서 지웁니다.
 화면은 이 목록에 없는 이미지를 불러오지 않고 바로 대체 화면을 보여 줍니다.
 표준 라이브러리만으로 동작합니다. 프레임 축소는 Pillow가 있으면 Pillow, 없으면 macOS sips를 쓰고,
 둘 다 없으면 PNG를 그대로 복사합니다.
 """
+import csv
+import hashlib
 import json
 import re
+import unicodedata
 import shutil
 import subprocess
 import sys
@@ -35,6 +42,10 @@ PUBLIC = REPO / 'web' / 'public'
 REPORT = Path('data/processed/report')
 DEMO = Path('data/processed/remediation/demo')
 BRAND = Path('brand')
+RAW_VIDEOS = Path('data/raw/videos')
+RAW_CAPS = Path('data/raw/video_caps')
+VIDEO_META = Path('data/meta/video_ads.csv')
+HASH_CACHE = REPO / 'web' / 'node_modules' / '.cache' / 'clearline-hashes.json'   # 다시 계산하지 않게 (경로·크기·수정 시각)
 EXPORT_ADS = Path('data/processed/remediation/web/ads')   # 06 export_web 결과 (고지 줄 좌표)
 FRAMES = Path('data/processed/video/frames')
 THUMBS = Path('data/thumbs')          # web/public/ 아래 (레포에는 없는 경로)
@@ -133,6 +144,71 @@ def make_notices():
     return out
 
 
+def sha256_file(path, cache):
+    st = path.stat()
+    key = f'{path}|{st.st_size}|{int(st.st_mtime)}'
+    if key not in cache:
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                h.update(chunk)
+        cache[key] = h.hexdigest()
+    return cache[key]
+
+
+def nfc(s):
+    return unicodedata.normalize('NFC', s)
+
+
+def make_hashes():
+    """원본 파일 지문 {sha256: ad_id}와 종류별 개수·못 찾은 수."""
+    try:
+        cache = json.loads(HASH_CACHE.read_text(encoding='utf-8'))
+    except (FileNotFoundError, json.JSONDecodeError):
+        cache = {}
+    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
+    ids = {a['id']: a['kind'] for a in index.get('ads', [])}
+    out, stats = {}, {}
+    def add(kind, ad_id, path):
+        s = stats.setdefault(kind, {'found': 0, 'missing': 0, 'missing_ids': []})
+        if path is not None and path.is_file():
+            out[sha256_file(path, cache)] = ad_id
+            s['found'] += 1
+        else:
+            s['missing'] += 1
+            s['missing_ids'].append(ad_id)
+    # 이미지 광고: 리포트의 원본 경로
+    for ad_id, kind in ids.items():
+        if kind != 'image':
+            continue
+        d = json.loads((REPO / REPORT / 'ads' / f'{ad_id}.json').read_text(encoding='utf-8'))
+        o = (d.get('ad') or {}).get('original_image')
+        add('image', ad_id, REPO / o if o else None)
+    # 데모 영상 원본
+    for f in sorted((REPO / DEMO).glob('*_원본.mp4')) if (REPO / DEMO).is_dir() else []:
+        add('demo', f.name.split('_')[0], f)
+    # 영상 광고: video_ads.csv의 source_file (macOS 한글 파일 이름은 NFD라 NFC로 맞춰 찾음)
+    raw = {nfc(p.name): p for p in (REPO / RAW_VIDEOS).rglob('*.mp4')}
+    mismatch = []
+    if (REPO / VIDEO_META).is_file():
+        for r in csv.DictReader(open(REPO / VIDEO_META, encoding='utf-8-sig')):
+            if r['ad_id'] not in ids:
+                continue
+            p = raw.get(nfc(r['source_file']))
+            add('video', r['ad_id'], p)
+            if p is not None and r.get('sha256') and sha256_file(p, cache) != r['sha256']:
+                mismatch.append(r['ad_id'])
+    stats.setdefault('video', {'found': 0, 'missing': 0, 'missing_ids': []})['csv_sha256_mismatch'] = mismatch
+    # 기존 영상 캡처
+    for ad_id, kind in ids.items():
+        if kind == 'video_capture':
+            hits = sorted((REPO / RAW_CAPS).glob(f'{ad_id}.*'))
+            add('video_capture', ad_id, hits[0] if hits else None)
+    HASH_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    HASH_CACHE.write_text(json.dumps(cache), encoding='utf-8')
+    return out, stats
+
+
 def main():
     if not (REPO / REPORT / 'index.json').exists():
         sys.exit(f'{REPORT}/index.json이 없습니다. 먼저 python report/build_report.py --all 을 실행하세요.')
@@ -186,6 +262,8 @@ def main():
     thumb_files = [v['src'] for v in thumbs.values() if v['by'] == 'frame']
     (PUBLIC / 'data').mkdir(parents=True, exist_ok=True)
     (PUBLIC / 'data' / 'thumbs.json').write_text(json.dumps(thumbs, ensure_ascii=False, indent=0), encoding='utf-8')
+    hashes, hash_stats = make_hashes()
+    (PUBLIC / 'data' / 'hashes.json').write_text(json.dumps(hashes, separators=(',', ':')), encoding='utf-8')
     notices = make_notices()
     (PUBLIC / 'data' / 'notices.json').write_text(json.dumps(notices, separators=(',', ':')), encoding='utf-8')
 
@@ -197,7 +275,7 @@ def main():
     for f in sorted((PUBLIC / 'data').rglob('*')):
         rel = f.relative_to(PUBLIC).as_posix()
         if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
-                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json'):
+                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json', 'data/hashes.json'):
             f.unlink()
             removed += 1
     for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
@@ -217,6 +295,10 @@ def main():
         by[v['by']] = by.get(v['by'], 0) + 1
     print(f'대체 썸네일 {len(thumbs)}건 ' + ' · '.join(f'{k} {n}' for k, n in sorted(by.items()))
           + ' (keyframe: 06 장면 · frame: 첫 프레임 640px · none: 자리표시) → web/public/data/thumbs.json')
+    print(f'원본 파일 지문 {len(hashes)}개 → web/public/data/hashes.json')
+    for k, v in hash_stats.items():
+        extra = f" · CSV sha256과 다름 {len(v['csv_sha256_mismatch'])}" if 'csv_sha256_mismatch' in v else ''
+        print(f"  {k}: 찾음 {v['found']} · 원본 없음 {v['missing']}" + (f" ({', '.join(v['missing_ids'][:8])})" if v['missing'] else '') + extra)
     print(f'고지 줄 위치 {len(notices)}건 (줄 {sum(len(v["boxes"]) for v in notices.values())}개) → web/public/data/notices.json')
 
 
