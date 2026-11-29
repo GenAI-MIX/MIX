@@ -1,6 +1,6 @@
 """합의 출력 구조 (product_type / claims / disclosures / visual_relation).
 
-역할 값 목록(CLAIM_ROLES, DISC_ROLES)은 팀과 확정 후 이 파일만 고치면 된다.
+역할 값 목록(CLAIM_ROLES, DISC_ROLES)은 추후에 이 파일만 고치면 된다.
 `block_ids`, `suspicions`, `visual_relation.disclosure_legibility/evidence`는 합의 구조에 없는 **선택 확장**이다
 (없어도 기존 소비자가 깨지지 않도록 모두 기본값이 있다).
 
