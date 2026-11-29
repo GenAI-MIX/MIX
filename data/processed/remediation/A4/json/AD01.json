@@ -129,12 +129,15 @@
       ]
     }
   ],
-  "recommended": "A",
+  "vlm": {
+    "used": false,
+    "protected": 0
+  },
+  "recommended": "B",
   "brief": null,
-  "grade": "B",
-  "grade_reasons": [
-    "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요"
-  ],
+  "grade": "A",
+  "grade_reasons": [],
+  "needs_input": true,
   "candidates": [
     {
       "name": "A",
@@ -142,7 +145,27 @@
       "steps": [
         {
           "paragraph": 28,
-          "text_source": "OCR",
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            25,
+            605,
+            25,
+            595
+          ],
+          "span": [
+            24,
+            606
+          ],
+          "cuts": [
+            [
+              613,
+              906,
+              640,
+              923
+            ]
+          ],
+          "y1": 897,
           "font": "Pretendard SemiBold (모던 고딕)",
           "align": "left",
           "lines": 1,
@@ -151,30 +174,31 @@
           "level": "L2",
           "pitch_ratio": [
             1.88,
-            1.58
+            1.33
           ],
-          "contrast_treatment": null,
+          "short_px": 55,
+          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
           "fg_before": [
-            102,
-            102,
-            102
+            92,
+            92,
+            92
           ],
           "fg_after": [
-            102,
-            102,
-            102
+            151,
+            151,
+            151
           ],
-          "ink_delta_e": 0.0,
+          "ink_delta_e": 23.4,
           "scrim_lines": 0,
           "added_lines": 1
         }
       ],
-      "passed": true,
+      "passed": false,
       "checks_after": [
         {
           "id": "A2",
           "name": "명암비",
-          "value": 4.67,
+          "value": 7.9,
           "threshold": 3.0,
           "ok": true
         },
@@ -196,39 +220,293 @@
       "measured": [
         {
           "bbox": [
-            170,
-            897,
-            469,
-            915
+            23,
+            936,
+            322,
+            954
           ],
           "kind": "added",
-          "ink_h_px": 9,
+          "ink_h_px": 5,
           "fg_rgb": [
-            116,
-            116,
-            116
+            72,
+            68,
+            42
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 4.67,
+          "contrast_ratio": 9.83,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "고지 영역에 55px 부족"
+      ],
+      "changed_pct": 0.2,
+      "ink_delta_e": 23.4,
+      "size_factor": 1.0,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "steps": [
+        {
+          "paragraph": 28,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            25,
+            605,
+            25,
+            595
+          ],
+          "span": [
+            24,
+            606
+          ],
+          "cuts": [
+            [
+              613,
+              906,
+              640,
+              923
+            ]
+          ],
+          "y1": 897,
+          "font": "Pretendard SemiBold (모던 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 2,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.88,
+            1.33
+          ],
+          "seam_blockers": [
+            [
+              544,
+              904,
+              648,
+              936
+            ]
+          ],
+          "seam_score": 0.0,
+          "seam_y": 934,
+          "grow_px": 58,
+          "contrast_treatment": null,
+          "fg_before": [
+            92,
+            92,
+            92
+          ],
+          "fg_after": [
+            92,
+            92,
+            92
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.33,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.16,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.476,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            23,
+            891,
+            322,
+            909
+          ],
+          "kind": "added",
+          "ink_h_px": 9,
+          "fg_rgb": [
+            107,
+            107,
+            107
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.33,
           "contrast_conf": "high"
         }
       ],
       "why": [],
-      "changed_pct": 0.2,
+      "changed_pct": 27.4,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
+      "rows_removed": 58,
+      "gap_keep": 0.62,
+      "grade": "A",
+      "grade_reasons": [],
       "recommended": true
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "steps": [
+        {
+          "paragraph": 28,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            25,
+            605,
+            25,
+            595
+          ],
+          "span": [
+            24,
+            606
+          ],
+          "cuts": [
+            [
+              613,
+              906,
+              640,
+              923
+            ]
+          ],
+          "y1": 897,
+          "font": "Pretendard SemiBold (모던 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 2,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.88,
+            1.33
+          ],
+          "seam_blockers": [
+            [
+              544,
+              904,
+              648,
+              936
+            ]
+          ],
+          "seam_score": 0.0,
+          "seam_y": 934,
+          "grow_px": 58,
+          "contrast_treatment": null,
+          "fg_before": [
+            92,
+            92,
+            92
+          ],
+          "fg_after": [
+            92,
+            92,
+            92
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": true,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.33,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.16,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.476,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            23,
+            878,
+            322,
+            896
+          ],
+          "kind": "added",
+          "ink_h_px": 9,
+          "fg_rgb": [
+            107,
+            107,
+            107
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.33,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [],
+      "changed_pct": 26.7,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "visual_scale": 0.933,
+      "grade": "A",
+      "grade_reasons": [],
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 2px < 필요 58px"
+      ],
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 4.67,
+      "value": 5.33,
       "threshold": 3.0,
       "ok": true
     },

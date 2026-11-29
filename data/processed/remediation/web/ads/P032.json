@@ -29,12 +29,11 @@
  "profiles": {
   "A4": {
    "label": "A4 인쇄",
-   "decision": "수정안",
-   "summary": "위험고지만 고친 완성본을 만들었습니다.",
-   "grade": "B",
-   "grade_reasons": [
-    "위쪽 비주얼을 90%로 줄임 — 구도 확인 필요"
-   ],
+   "decision": "디자이너 검토",
+   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
+   "grade": null,
+   "grade_reasons": [],
+   "needs_input": false,
    "situation": "세로 · 박스·카드 안 · 단색 배경",
    "font": "나눔고딕 Bold (클래식 고딕)",
    "checks": [
@@ -45,7 +44,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 9.45,
-     "after": 9.58,
+     "after": 3.38,
      "pass_before": true,
      "pass_after": true
     },
@@ -56,7 +55,7 @@
      "threshold": 2.13,
      "op": ">=",
      "before": 1.35,
-     "after": 2.22,
+     "after": 2.17,
      "pass_before": false,
      "pass_after": true
     },
@@ -67,7 +66,7 @@
      "threshold": 0.075,
      "op": ">=",
      "before": 0.074,
-     "after": 0.122,
+     "after": 0.12,
      "pass_before": false,
      "pass_after": true
     }
@@ -100,91 +99,8 @@
      ]
     }
    ],
-   "result": {
-    "src": "data/processed/remediation/web/img/P032/A4_result.jpg",
-    "w": 1167,
-    "h": 1600,
-    "scale": 0.53565,
-    "changed_boxes": [
-     [
-      798,
-      2520,
-      1720,
-      2552
-     ],
-     [
-      798,
-      2550,
-      1715,
-      2582
-     ],
-     [
-      798,
-      2580,
-      1651,
-      2612
-     ],
-     [
-      798,
-      2610,
-      1675,
-      2643
-     ],
-     [
-      798,
-      2641,
-      1590,
-      2673
-     ],
-     [
-      798,
-      2671,
-      1652,
-      2703
-     ],
-     [
-      798,
-      2701,
-      1715,
-      2733
-     ],
-     [
-      798,
-      2731,
-      1623,
-      2764
-     ],
-     [
-      798,
-      2762,
-      1658,
-      2794
-     ],
-     [
-      798,
-      2792,
-      1716,
-      2824
-     ],
-     [
-      798,
-      2822,
-      1461,
-      2854
-     ],
-     [
-      798,
-      2852,
-      1450,
-      2885
-     ]
-    ]
-   },
-   "method": {
-    "name": "C",
-    "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-    "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
-   },
+   "result": null,
+   "method": null,
    "alternatives": [
     {
      "name": "A",
@@ -193,8 +109,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 영역에 274px 부족",
-      "A2 미달",
+      "고지 영역에 334px 부족",
       "새 글자 1줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
      ],
      "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
@@ -206,22 +121,19 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "평평한 배경 줄이 55px 모자람"
+      "평평한 배경 줄이 9px 모자람"
      ],
      "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
     },
     {
      "name": "C",
      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-     "passed": true,
-     "recommended": true,
-     "image": {
-      "src": "data/processed/remediation/web/img/P032/A4_C.jpg",
-      "w": 1167,
-      "h": 1600,
-      "scale": 0.53565
-     },
-     "why_not": [],
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "비주얼을 88%까지 줄여야 함 (한도 90%)"
+     ],
      "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
     },
     {
@@ -231,13 +143,24 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 바로 위 글자 없는 구간 95px < 필요 278px"
+      "고지 바로 위 글자 없는 구간 95px < 필요 338px"
      ],
      "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+     ],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
    ],
    "added_text": [],
-   "designer_brief": null
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 338px(원본 높이의 11%) 추가 공간 필요. A: 고지 영역에 334px 부족, 새 글자 1줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 9px 모자람 / C: 비주얼을 88%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 95px < 필요 338px / D: 비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
   },
   "mobile": {
    "label": "모바일 피드",
@@ -245,6 +168,7 @@
    "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
    "grade": null,
    "grade_reasons": [],
+   "needs_input": false,
    "situation": "세로 · 박스·카드 안 · 단색 배경",
    "font": "나눔고딕 Bold (클래식 고딕)",
    "checks": [
@@ -364,13 +288,13 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "여백 193px·다듬기 0px 후에도 비주얼을 76%까지 줄여야 함"
+      "여백 184px·다듬기 0px 후에도 비주얼을 76%까지 줄여야 함"
      ],
      "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
    ],
    "added_text": [],
-   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 821px(원본 높이의 27%) 추가 공간 필요. A: 고지 영역에 817px 부족 / B: 평평한 배경 줄이 536px 모자람 / C: 비주얼을 70%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 83px < 필요 821px / D: 여백 193px·다듬기 0px 후에도 비주얼을 76%까지 줄여야 함"
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 821px(원본 높이의 27%) 추가 공간 필요. A: 고지 영역에 817px 부족 / B: 평평한 배경 줄이 536px 모자람 / C: 비주얼을 70%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 83px < 필요 821px / D: 여백 184px·다듬기 0px 후에도 비주얼을 76%까지 줄여야 함"
   }
  }
 }

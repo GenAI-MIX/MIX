@@ -126,6 +126,7 @@ def image_view(ad, prof_recs, root, out, profiles):
             "summary": DECISION_TEXT.get(rec["decision"], ""),
             "grade": rec.get("grade"),
             "grade_reasons": rec.get("grade_reasons", []),
+            "needs_input": rec.get("needs_input", False),
             "situation": rec.get("situation"),
             "font": rec.get("font"),
             "checks": check_rows(rec.get("checks_before", []), rec.get("checks_after")),
@@ -178,7 +179,7 @@ def video_view(meta, rec, root, out):
         "id": ad_id, "kind": "video", "brand": meta.get("brand"), "media": meta.get("media"),
         "duration": D, "size": meta.get("size"),
         "decision": rec["decision"], "summary": DECISION_TEXT.get(rec["decision"], ""),
-        "grade": rec.get("grade"), "grade_reasons": rec.get("grade_reasons", []),
+        "grade": rec.get("grade"), "grade_reasons": rec.get("grade_reasons", []), "needs_input": rec.get("needs_input", False),
         "checks": check_rows(rec.get("checks_before", []), rec.get("checks_after")),
         "timeline": {"duration": D, "required_seconds": round(D / 3, 2), "before": before, "after": after,
                      "after_applied": rec["decision"] == "수정안"},   # False면 '이렇게 하면 된다'는 제안 타임라인

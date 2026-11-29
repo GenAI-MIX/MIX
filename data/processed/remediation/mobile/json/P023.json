@@ -48,9 +48,10 @@
     "protected": 0
   },
   "recommended": null,
-  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 4106px(원본 높이의 120%) 추가 공간 필요. A: 고지 영역에 4101px 부족, A3 미달, 새 글자 6줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 4083px 모자람 / C: 비주얼을 -44%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 21px < 필요 4106px / D: 여백 15px·다듬기 0px 후에도 비주얼을 -44%까지 줄여야 함",
+  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 4582px(원본 높이의 134%) 추가 공간 필요. A: 고지 영역에 4577px 부족, 새 글자 1줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 4559px 모자람 / C: 비주얼을 -61%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 21px < 필요 4582px / D: 여백 15px·다듬기 0px 후에도 비주얼을 -61%까지 줄여야 함",
   "grade": null,
   "grade_reasons": [],
+  "needs_input": false,
   "candidates": [
     {
       "name": "A",
@@ -58,30 +59,56 @@
       "steps": [
         {
           "paragraph": 12,
-          "text_source": "원본 글자 그대로",
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            152,
+            981,
+            152,
+            981
+          ],
+          "span": [
+            151,
+            982
+          ],
+          "cuts": [
+            [
+              996,
+              3237,
+              1390,
+              3342
+            ],
+            [
+              2256,
+              2745,
+              2364,
+              3181
+            ]
+          ],
+          "y1": 3143,
           "font": "Pretendard Bold (모던 고딕)",
           "align": "left",
-          "lines": 87,
+          "lines": 102,
           "orig_lines": 14,
           "size_factor": 2.24,
           "level": "L2",
           "pitch_ratio": [
-            1.32,
-            1.32
+            1.3,
+            1.25
           ],
-          "short_px": 4101,
-          "contrast_treatment": null,
+          "short_px": 4577,
+          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
           "fg_before": [
-            36,
-            38,
-            37
+            49,
+            51,
+            51
           ],
           "fg_after": [
-            36,
             38,
-            37
+            40,
+            40
           ],
-          "ink_delta_e": 0.0,
+          "ink_delta_e": 5.1,
           "scrim_lines": 0,
           "added_lines": 3
         }
@@ -91,21 +118,21 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 3.24,
+          "value": 3.15,
           "threshold": 3.0,
           "ok": true
         },
         {
           "id": "A3",
           "name": "글자 크기(pt)",
-          "value": 4.77,
+          "value": 6.41,
           "threshold": 5.9,
-          "ok": false
+          "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.197,
+          "value": 0.265,
           "threshold": 0.075,
           "ok": true
         }
@@ -115,328 +142,272 @@
           "bbox": [
             150,
             2864,
-            954,
-            2911
+            870,
+            2916
           ],
           "kind": "retypeset",
-          "ink_h_px": 29,
+          "ink_h_px": 38,
           "fg_rgb": [
-            33,
-            35,
-            35
-          ],
-          "bg_rgb": [
-            252,
-            251,
-            251
-          ],
-          "contrast_ratio": 15.29,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            150,
-            2914,
-            953,
-            2961
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 29,
-          "fg_rgb": [
-            33,
-            35,
-            35
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 15.8,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            150,
-            2964,
-            944,
-            3011
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 29,
-          "fg_rgb": [
-            33,
-            34,
-            34
-          ],
-          "bg_rgb": [
-            254,
-            254,
-            254
-          ],
-          "contrast_ratio": 15.82,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            150,
-            3015,
-            981,
-            3062
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 29,
-          "fg_rgb": [
-            36,
-            38,
-            37
-          ],
-          "bg_rgb": [
-            255,
-            254,
-            254
-          ],
-          "contrast_ratio": 15.13,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3065,
-            794,
-            3112
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 29,
-          "fg_rgb": [
-            36,
-            39,
-            38
-          ],
-          "bg_rgb": [
-            254,
-            254,
-            254
-          ],
-          "contrast_ratio": 14.95,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3116,
-            973,
-            3163
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 30,
-          "fg_rgb": [
-            34,
-            37,
-            37
+            49,
+            51,
+            51
           ],
           "bg_rgb": [
             254,
             253,
             253
           ],
-          "contrast_ratio": 15.22,
-          "contrast_conf": "low"
+          "contrast_ratio": 12.52,
+          "contrast_conf": "high"
         },
         {
           "bbox": [
             150,
-            3166,
-            969,
-            3213
+            2911,
+            876,
+            2959
           ],
           "kind": "retypeset",
-          "ink_h_px": null,
+          "ink_h_px": 40,
+          "fg_rgb": [
+            49,
+            51,
+            51
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 12.71,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            2960,
+            964,
+            3012
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            49,
+            51,
+            51
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 12.71,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3006,
+            883,
+            3058
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            49,
+            51,
+            51
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 12.71,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3055,
+            836,
+            3102
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            49,
+            51,
+            51
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 12.71,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3103,
+            931,
+            3150
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            49,
+            51,
+            51
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 12.71,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3150,
+            603,
+            3197
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 23,
           "fg_rgb": [
             255,
             255,
             255
           ],
           "bg_rgb": [
-            8,
-            114,
-            91
+            11,
+            110,
+            85
           ],
-          "contrast_ratio": 5.89,
+          "contrast_ratio": 6.22,
           "contrast_conf": "low"
         },
         {
           "bbox": [
             150,
-            3216,
-            976,
-            3263
+            3198,
+            604,
+            3245
           ],
           "kind": "retypeset",
-          "ink_h_px": 32,
+          "ink_h_px": 38,
           "fg_rgb": [
-            26,
-            35,
-            34
+            38,
+            40,
+            40
           ],
           "bg_rgb": [
-            1,
-            131,
-            108
-          ],
-          "contrast_ratio": 3.41,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            150,
-            3267,
-            914,
-            3314
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 32,
-          "fg_rgb": [
-            24,
-            34,
-            32
-          ],
-          "bg_rgb": [
-            1,
-            132,
-            108
-          ],
-          "contrast_ratio": 3.51,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            150,
-            3317,
-            927,
-            3364
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 33,
-          "fg_rgb": [
-            31,
-            39,
-            38
-          ],
-          "bg_rgb": [
-            1,
+            0,
             131,
             107
           ],
-          "contrast_ratio": 3.24,
+          "contrast_ratio": 3.15,
           "contrast_conf": "high"
         },
         {
           "bbox": [
             150,
-            3368,
-            967,
-            3415
+            3246,
+            802,
+            3298
           ],
           "kind": "retypeset",
-          "ink_h_px": null,
+          "ink_h_px": 39,
           "fg_rgb": [
-            254,
-            254,
-            255
+            38,
+            40,
+            40
           ],
           "bg_rgb": [
-            7,
-            116,
-            93
+            0,
+            132,
+            108
           ],
-          "contrast_ratio": 5.68,
-          "contrast_conf": "low"
+          "contrast_ratio": 3.19,
+          "contrast_conf": "high"
         },
         {
           "bbox": [
             150,
-            3418,
-            863,
-            3465
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 2,
-          "fg_rgb": [
-            71,
-            75,
-            74
-          ],
-          "bg_rgb": [
-            255,
-            254,
-            255
-          ],
-          "contrast_ratio": 8.8,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3468,
-            900,
-            3515
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3519,
-            882,
-            3566
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3569,
-            906,
-            3616
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3620,
-            953,
-            3667
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            3670,
+            3293,
             938,
-            3717
+            3340
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            38,
+            40,
+            40
+          ],
+          "bg_rgb": [
+            0,
+            132,
+            108
+          ],
+          "contrast_ratio": 3.19,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3340,
+            947,
+            3393
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 39,
+          "fg_rgb": [
+            38,
+            40,
+            40
+          ],
+          "bg_rgb": [
+            1,
+            131,
+            106
+          ],
+          "contrast_ratio": 3.15,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            150,
+            3388,
+            870,
+            3440
+          ],
+          "kind": "retypeset",
+          "ink_h_px": 13,
+          "fg_rgb": [
+            254,
+            255,
+            255
+          ],
+          "bg_rgb": [
+            9,
+            113,
+            86
+          ],
+          "contrast_ratio": 5.98,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3436,
+            541,
+            3483
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -448,9 +419,9 @@
         {
           "bbox": [
             150,
-            3720,
-            978,
-            3767
+            3484,
+            914,
+            3531
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -462,9 +433,261 @@
         {
           "bbox": [
             150,
-            3771,
+            3531,
+            564,
+            3578
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3579,
+            808,
+            3626
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3627,
+            794,
+            3674
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3674,
+            916,
+            3726
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3722,
+            642,
+            3769
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3769,
+            924,
+            3816
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3817,
+            427,
+            3864
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3864,
+            836,
+            3912
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3911,
+            748,
+            3963
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            3959,
+            633,
+            4012
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4008,
+            977,
+            4059
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4055,
+            977,
+            4102
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4103,
+            906,
+            4150
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4150,
+            726,
+            4201
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4198,
+            937,
+            4249
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4246,
+            962,
+            4297
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4292,
+            811,
+            4340
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4340,
+            1723,
+            4388
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            4389,
             886,
-            3818
+            4436
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -476,9 +699,9 @@
         {
           "bbox": [
             150,
-            3821,
-            893,
-            3868
+            4435,
+            936,
+            4483
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -490,9 +713,9 @@
         {
           "bbox": [
             150,
-            3872,
-            840,
-            3919
+            4483,
+            871,
+            4531
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -504,9 +727,9 @@
         {
           "bbox": [
             150,
-            3922,
-            701,
-            3969
+            4531,
+            515,
+            4578
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -518,9 +741,9 @@
         {
           "bbox": [
             150,
-            3972,
-            819,
-            4019
+            4578,
+            964,
+            4626
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -532,9 +755,9 @@
         {
           "bbox": [
             150,
-            4023,
-            894,
-            4070
+            4626,
+            847,
+            4674
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -546,9 +769,9 @@
         {
           "bbox": [
             150,
-            4073,
-            907,
-            4120
+            4673,
+            857,
+            4721
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -560,9 +783,9 @@
         {
           "bbox": [
             150,
-            4124,
-            914,
-            4171
+            4721,
+            971,
+            4773
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -574,9 +797,9 @@
         {
           "bbox": [
             150,
-            4174,
-            912,
-            4221
+            4769,
+            856,
+            4821
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -588,9 +811,9 @@
         {
           "bbox": [
             150,
-            4224,
-            877,
-            4271
+            4816,
+            857,
+            4864
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -602,9 +825,9 @@
         {
           "bbox": [
             150,
-            4275,
-            907,
-            4322
+            4864,
+            795,
+            4916
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -616,9 +839,9 @@
         {
           "bbox": [
             150,
-            4325,
-            919,
-            4372
+            4911,
+            827,
+            4959
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -630,9 +853,9 @@
         {
           "bbox": [
             150,
-            4376,
-            970,
-            4423
+            4960,
+            476,
+            5007
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -644,9 +867,9 @@
         {
           "bbox": [
             150,
-            4426,
-            952,
-            4473
+            5008,
+            971,
+            5059
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -658,9 +881,9 @@
         {
           "bbox": [
             150,
-            4476,
-            865,
-            4523
+            5055,
+            787,
+            5106
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -672,9 +895,9 @@
         {
           "bbox": [
             150,
-            4527,
-            914,
-            4574
+            5103,
+            782,
+            5155
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -686,9 +909,9 @@
         {
           "bbox": [
             150,
-            4577,
-            875,
-            4624
+            5150,
+            596,
+            5203
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -700,9 +923,9 @@
         {
           "bbox": [
             150,
-            4628,
-            882,
-            4675
+            5197,
+            896,
+            5250
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -714,9 +937,37 @@
         {
           "bbox": [
             150,
-            4678,
+            5245,
+            798,
+            5293
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            5292,
+            860,
+            5340
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            5340,
             908,
-            4725
+            5393
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -728,9 +979,9 @@
         {
           "bbox": [
             150,
-            4728,
-            821,
-            4775
+            5389,
+            713,
+            5441
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -742,191 +993,9 @@
         {
           "bbox": [
             150,
-            4779,
-            934,
-            4826
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            4829,
-            914,
-            4876
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            4880,
-            874,
-            4927
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            4930,
-            925,
-            4977
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            4980,
-            897,
-            5027
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5031,
-            841,
-            5078
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5081,
-            921,
-            5128
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5132,
-            982,
-            5179
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5182,
-            910,
-            5229
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5232,
-            763,
-            5279
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5283,
-            956,
-            5330
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5333,
-            898,
-            5380
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5384,
-            912,
-            5431
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5434,
-            980,
-            5481
+            5435,
+            801,
+            5488
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -939,7 +1008,7 @@
           "bbox": [
             150,
             5484,
-            929,
+            739,
             5531
           ],
           "kind": "retypeset",
@@ -952,9 +1021,9 @@
         {
           "bbox": [
             150,
-            5535,
-            878,
-            5582
+            5532,
+            847,
+            5579
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -966,9 +1035,9 @@
         {
           "bbox": [
             150,
-            5585,
-            878,
-            5632
+            5578,
+            798,
+            5626
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -980,9 +1049,9 @@
         {
           "bbox": [
             150,
-            5636,
-            978,
-            5683
+            5627,
+            388,
+            5674
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -994,9 +1063,9 @@
         {
           "bbox": [
             150,
-            5686,
-            820,
-            5733
+            5673,
+            798,
+            5721
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1008,9 +1077,9 @@
         {
           "bbox": [
             150,
-            5736,
-            903,
-            5783
+            5722,
+            899,
+            5774
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1022,9 +1091,9 @@
         {
           "bbox": [
             150,
-            5787,
-            935,
-            5834
+            5770,
+            787,
+            5821
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1036,9 +1105,9 @@
         {
           "bbox": [
             150,
-            5837,
-            918,
-            5884
+            5816,
+            865,
+            5868
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1050,65 +1119,9 @@
         {
           "bbox": [
             150,
-            5888,
-            946,
-            5935
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5938,
-            886,
-            5985
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            5988,
-            920,
-            6035
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6039,
-            908,
-            6086
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6089,
+            5864,
             890,
-            6136
+            5912
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1120,9 +1133,9 @@
         {
           "bbox": [
             150,
-            6140,
-            968,
-            6187
+            5913,
+            967,
+            5960
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1134,9 +1147,9 @@
         {
           "bbox": [
             150,
-            6190,
-            916,
-            6237
+            5959,
+            769,
+            6007
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1148,9 +1161,9 @@
         {
           "bbox": [
             150,
-            6240,
-            835,
-            6287
+            6007,
+            924,
+            6055
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1162,9 +1175,79 @@
         {
           "bbox": [
             150,
-            6291,
-            973,
-            6338
+            6054,
+            945,
+            6102
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6103,
+            606,
+            6150
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6150,
+            954,
+            6198
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6198,
+            928,
+            6245
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6246,
+            759,
+            6293
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6293,
+            886,
+            6341
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1177,8 +1260,8 @@
           "bbox": [
             150,
             6341,
-            847,
-            6388
+            860,
+            6393
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1190,9 +1273,9 @@
         {
           "bbox": [
             150,
-            6392,
-            919,
-            6439
+            6388,
+            974,
+            6436
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1204,9 +1287,9 @@
         {
           "bbox": [
             150,
-            6442,
-            925,
-            6489
+            6435,
+            857,
+            6483
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1218,9 +1301,9 @@
         {
           "bbox": [
             150,
-            6492,
-            936,
-            6539
+            6484,
+            885,
+            6536
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1232,9 +1315,9 @@
         {
           "bbox": [
             150,
-            6543,
-            978,
-            6590
+            6531,
+            758,
+            6583
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1246,9 +1329,9 @@
         {
           "bbox": [
             150,
-            6593,
-            978,
-            6640
+            6579,
+            934,
+            6626
           ],
           "kind": "retypeset",
           "ink_h_px": null,
@@ -1260,149 +1343,289 @@
         {
           "bbox": [
             150,
-            6644,
-            912,
-            6691
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6694,
-            858,
-            6741
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6744,
-            925,
-            6791
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6795,
-            741,
-            6842
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6845,
-            818,
-            6892
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6896,
-            826,
-            6943
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6946,
-            832,
-            6993
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            6996,
-            692,
-            7043
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            7047,
-            647,
-            7094
-          ],
-          "kind": "retypeset",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            7098,
-            775,
-            7145
-          ],
-          "kind": "added",
-          "ink_h_px": null,
-          "fg_rgb": null,
-          "bg_rgb": null,
-          "contrast_ratio": null,
-          "contrast_conf": "low"
-        },
-        {
-          "bbox": [
-            150,
-            7149,
+            6627,
             896,
-            7196
+            6674
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6675,
+            748,
+            6722
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6722,
+            798,
+            6769
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6769,
+            794,
+            6817
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6816,
+            847,
+            6864
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6865,
+            885,
+            6912
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6913,
+            857,
+            6960
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            6960,
+            599,
+            7007
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7008,
+            544,
+            7055
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7055,
+            818,
+            7103
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7102,
+            843,
+            7150
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7150,
+            1203,
+            7202
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7198,
+            981,
+            7249
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7245,
+            892,
+            7293
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7293,
+            948,
+            7341
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7341,
+            843,
+            7392
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7388,
+            896,
+            7436
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7436,
+            910,
+            7489
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7483,
+            894,
+            7531
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7532,
+            1380,
+            7583
+          ],
+          "kind": "retypeset",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7579,
+            775,
+            7626
           ],
           "kind": "added",
           "ink_h_px": null,
@@ -1414,9 +1637,23 @@
         {
           "bbox": [
             150,
-            7199,
+            7627,
+            896,
+            7674
+          ],
+          "kind": "added",
+          "ink_h_px": null,
+          "fg_rgb": null,
+          "bg_rgb": null,
+          "contrast_ratio": null,
+          "contrast_conf": "low"
+        },
+        {
+          "bbox": [
+            150,
+            7675,
             323,
-            7246
+            7722
           ],
           "kind": "added",
           "ink_h_px": null,
@@ -1427,12 +1664,11 @@
         }
       ],
       "why": [
-        "고지 영역에 4101px 부족",
-        "A3 미달",
-        "새 글자 6줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
+        "고지 영역에 4577px 부족",
+        "새 글자 1줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
       ],
-      "changed_pct": 5.6,
-      "ink_delta_e": 0.0,
+      "changed_pct": 5.2,
+      "ink_delta_e": 5.1,
       "size_factor": 2.24,
       "recommended": false
     },
@@ -1441,7 +1677,7 @@
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
       "passed": false,
       "why": [
-        "평평한 배경 줄이 4083px 모자람"
+        "평평한 배경 줄이 4559px 모자람"
       ],
       "recommended": false
     },
@@ -1450,7 +1686,7 @@
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
       "passed": false,
       "why": [
-        "비주얼을 -44%까지 줄여야 함 (한도 90%)"
+        "비주얼을 -61%까지 줄여야 함 (한도 90%)"
       ],
       "recommended": false
     },
@@ -1459,7 +1695,7 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 21px < 필요 4106px"
+        "고지 바로 위 글자 없는 구간 21px < 필요 4582px"
       ],
       "recommended": false
     },
@@ -1468,7 +1704,7 @@
       "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
       "passed": false,
       "why": [
-        "여백 15px·다듬기 0px 후에도 비주얼을 -44%까지 줄여야 함"
+        "여백 15px·다듬기 0px 후에도 비주얼을 -61%까지 줄여야 함"
       ],
       "recommended": false
     }
@@ -1477,21 +1713,21 @@
     {
       "id": "A2",
       "name": "명암비",
-      "value": 3.24,
+      "value": 3.15,
       "threshold": 3.0,
       "ok": true
     },
     {
       "id": "A3",
       "name": "글자 크기(pt)",
-      "value": 4.77,
+      "value": 6.41,
       "threshold": 5.9,
-      "ok": false
+      "ok": true
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.197,
+      "value": 0.265,
       "threshold": 0.075,
       "ok": true
     }

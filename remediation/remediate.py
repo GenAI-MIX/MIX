@@ -74,6 +74,7 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     flag_boxes = [b for f in cp["flag"] for b in f["boxes"]]
     content_notes = content_lines(cp)
     texts = [a["text"] for a in cp["add"]]
+    ad["_placeholder"] = any("【" in t for t in texts)
     host = host_target(ad, dg) if texts else None
     for t in dg.get("targets", []):
         t.setdefault("situation", situation)
@@ -229,6 +230,7 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
         if name in "BTCD" and overlap:
             extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + [f"새 글자가 다른 요소 {overlap}곳과 겹침"])
         vg = visual_gate(img, drawn)
+        vg += [f"늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남" for st in steps if st.get("level") == "L4"][:1]
         if vg:
             extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + vg)
         ok_shape = img.shape == np.asarray(orig).shape or (extra_info.get("_free_height") and img.shape[1] == orig.width)
@@ -253,118 +255,136 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                 "changed_pct": round(float(diff) * 100, 1), "ink_delta_e": max(dEs) if dEs else 0.0,
                 "size_factor": max(sf) if sf else 1.0, **extra_info}
 
-    cands = []
-    overlap = 0
-    img, drawn, steps, changed, seams = build("keep")
-    overlap = gfx_hits(drawn, seams)
-    grow_total = sum(g for _, g in seams)
-    if not grow_total:
-        cands.append(finish("A", "제자리 수정 (규격·배치 그대로)", img, drawn, steps, changed,
-                            {"fail": [f"새 글자가 다른 요소 {overlap}곳과 겹침"]} if overlap else {}))
-    else:
-        # A안: 고지 영역 안에서만 (줄 간격 정리)
-        iA, dA, sA, cA, seA = build("tight")
-        hA = gfx_hits(dA, seA)
-        cands.append(finish("A", "A안 · 고지 영역 안에서 줄 간격 정리", iA, dA, sA, cA,
-                            {"fail": [f"새 글자가 다른 요소 {hA}곳과 겹침"]} if hA else {}))
-        # B·C는 A안처럼 줄 간격을 먼저 정리하고, 그래도 모자란 만큼만 다른 곳에서 확보
-        img, drawn, steps, changed, seams = build("tight+")
+    # 1차: 원본 글자 픽셀 재배치. 통과안이 하나도 없으면 2차: 같은 글꼴로 다시 씀 (재배치가 공간을 더 쓰는 경우)
+    for no_px in (False, True):
+        for t in dg["targets"]:
+            t["_no_px"] = no_px
+        cands = []
+        overlap = 0
+        img, drawn, steps, changed, seams = build("keep")
+        overlap = gfx_hits(drawn, seams)
         grow_total = sum(g for _, g in seams)
-        overlap = gfx_hits(drawn, seams)    # 겹치면 B·T·C·D 모두 같은 배치라 전부 불가
-    if grow_total and situation.get("canvas") == "detail":
-        # 상세페이지는 높이가 자유로운 매체 → 늘린 그대로가 수정안
-        cands.append(finish("H", "H안 · 상세페이지 높이를 늘림 (폭 그대로)", img, drawn, steps, changed,
-                            {"height_added": grow_total, "_free_height": True}))
-    if grow_total:
-        # 보호할 줄: 모든 글자(원본 블록은 삽입 후 좌표로) + 새로 쓴 줄
-        H2 = img.shape[0]
-        prot_boxes = [[0, map_y(b["bbox"][1], seams), 0, map_y(b["bbox"][3], seams)] for b in ad["ocr_blocks"]]
-        prot_boxes += [b for b, _ in drawn]
-        protect = protected_rows(H2, prot_boxes, int(0.5 * (dg.get("need_h_px") or 10)))
-        # B안: 평평한 배경 줄에서 같은 높이만큼 회수
-        imgB, rows = redistribute(img, grow_total, protect, ladder["redistribute_max_diff"])
-        if imgB is not None:
-            rows_a = np.array(rows)
-            sh = lambda y: y - int((rows_a < y).sum())
-            dB = [([b[0], sh(b[1]), b[2], sh(b[3])], k) for b, k in drawn]
-            cands.append(finish("B", "B안 · 배경 여백을 나눠 고지 공간 확보", imgB, dB, steps, changed,
-                                {"rows_removed": len(rows)}))
+        if not grow_total:
+            cands.append(finish("A", "제자리 수정 (규격·배치 그대로)", img, drawn, steps, changed,
+                                {"fail": [f"새 글자가 다른 요소 {overlap}곳과 겹침"]} if overlap else {}))
         else:
-            cands.append({"name": "B", "label": "B안 · 배경 여백을 나눠 고지 공간 확보", "img": None, "passed": False,
-                          "why": [f"평평한 배경 줄이 {rows}px 모자람"]})
-        # C안: 고지 위 비주얼 전체를 같은 비율로 살짝 축소
-        y_top = min(b[1] for b, _ in drawn) - int(0.6 * (dg.get("need_h_px") or 10))
-        xs = [b["bbox"][0] for b in ad["ocr_blocks"]] + [b[0] for b, _ in drawn]
-        xe = [b["bbox"][2] for b in ad["ocr_blocks"]] + [b[2] for b, _ in drawn]
-        pad = int(0.01 * orig.width)
-        imgC, sc = scale_visual(img, grow_total, y_top, ladder["min_visual_scale"],
-                                max(0, min(xs) - pad), min(orig.width, max(xe) + pad))
-        if imgC is not None:
-            dC = [([b[0], b[1] - grow_total, b[2], b[3] - grow_total], k) for b, k in drawn]
-            cands.append(finish("C", "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보", imgC, dC, steps, changed,
-                                {"visual_scale": sc}))
-        else:
-            cands.append({"name": "C", "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보", "img": None, "passed": False,
-                          "why": [f"비주얼을 {sc:.0%}까지 줄여야 함 (한도 {ladder['min_visual_scale']:.0%})"]})
+            # A안: 고지 영역 안에서만 (줄 간격 정리)
+            iA, dA, sA, cA, seA = build("tight")
+            hA = gfx_hits(dA, seA)
+            cands.append(finish("A", "A안 · 고지 영역 안에서 줄 간격 정리", iA, dA, sA, cA,
+                                {"fail": [f"새 글자가 다른 요소 {hA}곳과 겹침"]} if hA else {}))
+            # B·C는 A안처럼 줄 간격을 먼저 정리하고, 그래도 모자란 만큼만 다른 곳에서 확보
+            img, drawn, steps, changed, seams = build("tight+")
+            grow_total = sum(g for _, g in seams)
+            overlap = gfx_hits(drawn, seams)    # 겹치면 B·T·C·D 모두 같은 배치라 전부 불가
+        if grow_total and situation.get("canvas") == "detail":
+            # 상세페이지는 높이가 자유로운 매체 → 늘린 그대로가 수정안
+            cands.append(finish("H", "H안 · 상세페이지 높이를 늘림 (폭 그대로)", img, drawn, steps, changed,
+                                {"height_added": grow_total, "_free_height": True}))
+        if grow_total:
+            # 보호할 줄: 모든 글자(원본 블록은 삽입 후 좌표로) + 새로 쓴 줄
+            H2 = img.shape[0]
+            prot_boxes = [[0, map_y(b["bbox"][1], seams), 0, map_y(b["bbox"][3], seams)] for b in ad["ocr_blocks"]]
+            prot_boxes += [b for b, _ in drawn]
+            # 원본 고지 줄(덧붙이기만 한 경우 그대로 남아 있음)의 맨 위 — 공간은 반드시 이 위에서 만듦
+            keep_top = min([map_y(blocks[i]["bbox"][1], seams) for i in fix_ids if i in blocks]
+                           + [b[1] for b, _ in drawn])
+            protect = protected_rows(H2, prot_boxes, int(0.5 * (dg.get("need_h_px") or 10)))
+            # B안: 평평한 배경 줄에서 같은 높이만큼 회수
+            imgB, rows = redistribute(img, grow_total, protect, ladder["redistribute_max_diff"])
+            if imgB is not None:
+                rows_a = np.array(rows)
+                sh = lambda y: y - int((rows_a < y).sum())
+                dB = [([b[0], sh(b[1]), b[2], sh(b[3])], k) for b, k in drawn]
+                cands.append(finish("B", "B안 · 배경 여백을 나눠 고지 공간 확보", imgB, dB, steps, changed,
+                                    {"rows_removed": len(rows), "gap_keep": round(redistribute.keep, 2)}))
+            else:
+                cands.append({"name": "B", "label": "B안 · 배경 여백을 나눠 고지 공간 확보", "img": None, "passed": False,
+                              "why": [f"평평한 배경 줄이 {rows}px 모자람"]})
+            # C안: 고지 위 비주얼 전체를 같은 비율로 살짝 축소
+            y_top = keep_top - int(0.6 * (dg.get("need_h_px") or 10))
+            xs = [b["bbox"][0] for b in ad["ocr_blocks"]] + [b[0] for b, _ in drawn]
+            xe = [b["bbox"][2] for b in ad["ocr_blocks"]] + [b[2] for b, _ in drawn]
+            pad = int(0.01 * orig.width)
+            imgC, sc = scale_visual(img, grow_total, y_top, ladder["min_visual_scale"],
+                                    max(0, min(xs) - pad), min(orig.width, max(xe) + pad))
+            if imgC is not None:
+                dC = [([b[0], b[1] - grow_total, b[2], b[3] - grow_total], k) for b, k in drawn]
+                cands.append(finish("C", "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보", imgC, dC, steps, changed,
+                                    {"visual_scale": sc}))
+            else:
+                cands.append({"name": "C", "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보", "img": None, "passed": False,
+                              "why": [scale_visual.why or f"비주얼을 {sc:.0%}까지 줄여야 함 (한도 {ladder['min_visual_scale']:.0%})"]})
 
-        # T안: 고지 바로 위 사진의 아래쪽을 조금 다듬음 (글자 없는 줄만, 원본 높이의 6%까지)
-        y_cut = min(b[1] for b, _ in drawn) - int(0.6 * (dg.get("need_h_px") or 10))
-        free = [y for y in range(y_cut - 1, -1, -1) if not protect[y]]
-        run = []
-        for y in free:
-            if run and y != run[-1] - 1:
-                break
-            run.append(y)
-        if len(run) >= grow_total and grow_total <= ladder["max_trim"] * orig.height:
-            rows_t = sorted(run[:grow_total])
-            imgT = np.delete(img, rows_t, axis=0)
-            dT = [([b[0], b[1] - grow_total * (b[1] > rows_t[0]), b[2], b[3] - grow_total * (b[1] > rows_t[0])], k) for b, k in drawn]
-            cands.append(finish("T", "T안 · 사진 아래쪽을 조금 다듬어 공간 확보", imgT, dT, steps, changed,
-                                {"rows_trimmed": grow_total}))
-        else:
-            cands.append({"name": "T", "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보", "img": None, "passed": False,
-                          "why": [f"고지 바로 위 글자 없는 구간 {len(run)}px < 필요 {grow_total}px"
-                                  if len(run) < grow_total else f"다듬을 양 {grow_total}px가 한도({ladder['max_trim']:.0%}) 초과"]})
-
-        # 조합안: 평평한 배경 줄 → 사진 아래쪽 다듬기 → 남은 만큼만 비주얼 축소 (각 방법을 조금씩)
-        if not any(c["passed"] for c in cands):
-            lab = "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소"
-            imgP, rowsP = redistribute(img, grow_total, protect, ladder["redistribute_max_diff"], partial=True)
-            ra = np.array(rowsP or [10 ** 9])
-            shP = lambda y: y - int((ra < y).sum())
-            dP = [([b[0], shP(b[1]), b[2], shP(b[3])], k) for b, k in drawn]
-            protP = np.delete(protect, rowsP) if rowsP else protect
-            rest = grow_total - len(rowsP)
-            y_cut2 = min(b[1] for b, _ in dP) - int(0.6 * (dg.get("need_h_px") or 10))
-            run2 = []
-            for y in range(y_cut2 - 1, -1, -1):
-                if protP[y]:
+            # T안: 고지 바로 위 사진의 아래쪽을 조금 다듬음 (글자 없는 줄만, 원본 높이의 6%까지)
+            y_cut = keep_top - int(0.6 * (dg.get("need_h_px") or 10))
+            free = [y for y in range(y_cut - 1, -1, -1) if not protect[y]]
+            run = []
+            for y in free:
+                if run and y != run[-1] - 1:
                     break
-                run2.append(y)
-            n_trim = min(rest, len(run2), int(ladder["max_trim"] * orig.height))
-            if n_trim:
-                rows_t2 = sorted(run2[:n_trim])
-                imgP = np.delete(imgP, rows_t2, axis=0)
-                dP = [([b[0], b[1] - n_trim * (b[1] > rows_t2[0]), b[2], b[3] - n_trim * (b[1] > rows_t2[0])], k) for b, k in dP]
-            rest -= n_trim
-            y_top2 = min(b[1] for b, _ in dP) - int(0.6 * (dg.get("need_h_px") or 10))
-            if rest > 0:
-                imgD, sc2 = scale_visual(imgP, rest, y_top2, ladder["min_visual_scale_combo"],
-                                         max(0, min(xs) - pad), min(orig.width, max(xe) + pad))
+                run.append(y)
+            if len(run) >= grow_total and grow_total <= ladder["max_trim"] * orig.height:
+                rows_t = sorted(run[:grow_total])
+                imgT = np.delete(img, rows_t, axis=0)
+                dT = [([b[0], b[1] - grow_total * (b[1] > rows_t[0]), b[2], b[3] - grow_total * (b[1] > rows_t[0])], k) for b, k in drawn]
+                cands.append(finish("T", "T안 · 사진 아래쪽을 조금 다듬어 공간 확보", imgT, dT, steps, changed,
+                                    {"rows_trimmed": grow_total}))
             else:
-                imgD, sc2 = imgP, 1.0
-            if imgD is not None:
-                dD = [([b[0], b[1] - rest, b[2], b[3] - rest], k) for b, k in dP]
-                cands.append(finish("D", lab, imgD, dD, steps, changed,
-                                    {"rows_removed": len(rowsP), "rows_trimmed": n_trim,
-                                     "visual_scale": sc2 if sc2 < 1 else None}))
-            else:
-                cands.append({"name": "D", "label": lab, "img": None, "passed": False,
-                              "why": [f"여백 {len(rowsP)}px·다듬기 {n_trim}px 후에도 비주얼을 {sc2:.0%}까지 줄여야 함"]})
+                cands.append({"name": "T", "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보", "img": None, "passed": False,
+                              "why": [f"고지 바로 위 글자 없는 구간 {len(run)}px < 필요 {grow_total}px"
+                                      if len(run) < grow_total else f"다듬을 양 {grow_total}px가 한도({ladder['max_trim']:.0%}) 초과"]})
 
+            # 조합안: 평평한 배경 줄 → 사진 아래쪽 다듬기 → 남은 만큼만 비주얼 축소 (각 방법을 조금씩)
+            if not any(c["passed"] for c in cands):
+                lab = "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소"
+                imgP, rowsP = redistribute(img, grow_total, protect, ladder["redistribute_max_diff"], partial=True)
+                keepP = redistribute.keep if rowsP else 1.0
+                ra = np.array(rowsP or [10 ** 9])
+                shP = lambda y: y - int((ra < y).sum())
+                dP = [([b[0], shP(b[1]), b[2], shP(b[3])], k) for b, k in drawn]
+                protP = np.delete(protect, rowsP) if rowsP else protect
+                rest = grow_total - len(rowsP)
+                keep_top2 = min(shP(keep_top), min(b[1] for b, _ in dP))
+                y_cut2 = keep_top2 - int(0.6 * (dg.get("need_h_px") or 10))
+                run2 = []
+                for y in range(y_cut2 - 1, -1, -1):
+                    if protP[y]:
+                        break
+                    run2.append(y)
+                n_trim = min(rest, len(run2), int(ladder["max_trim"] * orig.height))
+                if n_trim:
+                    rows_t2 = sorted(run2[:n_trim])
+                    imgP = np.delete(imgP, rows_t2, axis=0)
+                    dP = [([b[0], b[1] - n_trim * (b[1] > rows_t2[0]), b[2], b[3] - n_trim * (b[1] > rows_t2[0])], k) for b, k in dP]
+                rest -= n_trim
+                if n_trim and keep_top2 > rows_t2[0]:
+                    keep_top2 -= n_trim
+                y_top2 = min(keep_top2, min(b[1] for b, _ in dP)) - int(0.6 * (dg.get("need_h_px") or 10))
+                if rest > 0:
+                    imgD, sc2 = scale_visual(imgP, rest, y_top2, ladder["min_visual_scale_combo"],
+                                             max(0, min(xs) - pad), min(orig.width, max(xe) + pad))
+                else:
+                    imgD, sc2 = imgP, 1.0
+                if imgD is not None:
+                    dD = [([b[0], b[1] - rest, b[2], b[3] - rest], k) for b, k in dP]
+                    cands.append(finish("D", lab, imgD, dD, steps, changed,
+                                        {"rows_removed": len(rowsP), "gap_keep": round(keepP, 2), "rows_trimmed": n_trim,
+                                         "visual_scale": sc2 if sc2 < 1 else None}))
+                else:
+                    cands.append({"name": "D", "label": lab, "img": None, "passed": False,
+                                  "why": [scale_visual.why or f"여백 {len(rowsP)}px·다듬기 {n_trim}px 후에도 비주얼을 {sc2:.0%}까지 줄여야 함"]})
+
+        used_px = any(st.get("text_source") == "원본 글자 그대로" for c in cands for st in c.get("steps", []))
+        if any(c["passed"] for c in cands) or not used_px:
+            break
     ok = [c for c in cands if c["passed"]]
     # 추천: 덜 건드리는 순서 A(고지 영역 안) → B(배경 여백만) → C(비주얼 축소)
-    best = min(ok, key=lambda c: ("HABTCD".index(c["name"]), c["changed_pct"])) if ok else None
+    # 통과안 중 등급이 가장 좋은 것(A 우선, B면 사유가 적은 것) → 같으면 덜 건드리는 순서
+    for c in ok:
+        c["grade"], c["grade_reasons"] = grade_of(c, ad, orig, blocks, fix_ids)
+    best = min(ok, key=lambda c: (c["grade"] != "A", len(c["grade_reasons"]),
+                                  "HABTCD".index(c["name"]), c["changed_pct"])) if ok else None
     for c in cands:
         c["recommended"] = c is best
         if c.get("img") is not None:
@@ -386,6 +406,9 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     pub = lambda c: {k: v for k, v in c.items() if k not in ("img", "drawn")}
     rec.update(decision=decision, recommended=best["name"] if best else None, brief=brief,
                grade=grade, grade_reasons=grade_reasons,
+               # 디자인 등급과 별개: 05가 요구한 추가 고지에 광고주만 아는 값(보수율·손실 추정액 등)이 빈칸으로 남음
+               needs_input=bool(best is not None and ad.get("_placeholder")
+                                and any(st.get("added_lines") for st in best.get("steps", []))),
                candidates=[pub(c) for c in cands],
                checks_after=best["checks_after"] if best else (cands[0].get("checks_after") or []))
     return rec
@@ -407,14 +430,19 @@ def grade_of(best, ad, orig, blocks, fix_ids):
         if any(s.get("text_source") == "OCR" for s in rewrote) and \
                 emphasis_colors(np.asarray(orig), [blocks[i] for i in fix_ids if i in blocks]):   # 원본 글자 그대로면 강조색 유지됨
             reasons.append("원본 고지의 강조색(다른 색 글자)이 한 가지 색으로 바뀜")
-    # 눈에 띄지 않는 수준(비주얼 96% 이상, 여백 회수·사진 다듬기 각 높이의 2% 이하)은 사유로 보지 않음
+    # 구도 보존 기준 (지각 기준: 비율·리듬이 유지되면 A)
+    #  · 비주얼 축소: 테두리·바깥 여백은 그대로 두고 안쪽을 같은 비율로 → 90% 이상이면 구도 유지
+    #  · 여백 회수: 모든 빈 구간을 같은 비율로 줄여 각 구간이 원래의 50% 이상 남으면 여백 리듬 유지
+    #  · 사진 다듬기: 글자 없는 사진 아래쪽만, 원본 높이의 4% 이하
     Hh = orig.height
-    if best.get("visual_scale") and best["visual_scale"] < 0.96:
-        reasons.append(f"위쪽 비주얼을 {best['visual_scale']:.0%}로 줄임 — 구도 확인 필요")
-    if best.get("rows_trimmed") and best["rows_trimmed"] > 0.02 * Hh:
-        reasons.append(f"사진 아래쪽을 {best['rows_trimmed']}px 잘라냄 — 구도 확인 필요")
-    if best.get("rows_removed") and best["rows_removed"] > 0.02 * Hh:
-        reasons.append(f"배경 여백 {best['rows_removed']}px를 여러 곳에서 줄임 — 여백 비율 확인 필요")
+    vs = best.get("visual_scale")
+    if vs and vs < 0.90:
+        reasons.append(f"위쪽 비주얼을 {vs:.0%}로 줄임 (90% 미만) — 구도 확인 필요")
+    if best.get("rows_removed") and best["rows_removed"] > 0.02 * Hh and (best.get("gap_keep") or 0) < 0.5:
+        reasons.append(f"배경 여백 {best['rows_removed']}px를 줄여 가장 많이 준 빈 구간이 원래의 "
+                       f"{(best.get('gap_keep') or 0):.0%}만 남음 — 여백 비율 확인 필요")
+    if best.get("rows_trimmed") and best["rows_trimmed"] > 0.04 * Hh:
+        reasons.append(f"사진 아래쪽을 {best['rows_trimmed']}px(높이의 {best['rows_trimmed'] / Hh:.0%}) 잘라냄 — 구도 확인 필요")
     if any(s.get("contrast_treatment") and "페이드" in s["contrast_treatment"] for s in steps):
         reasons.append("사진 아래쪽에 톤 페이드를 더함")
     return ("A" if not reasons else "B"), reasons

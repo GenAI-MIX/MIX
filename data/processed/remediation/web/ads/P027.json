@@ -31,8 +31,11 @@
    "label": "A4 인쇄",
    "decision": "수정안",
    "summary": "위험고지만 고친 완성본을 만들었습니다.",
-   "grade": "A",
-   "grade_reasons": [],
+   "grade": "B",
+   "grade_reasons": [
+    "배경 여백 105px를 줄여 가장 많이 준 빈 구간이 원래의 31%만 남음 — 여백 비율 확인 필요"
+   ],
+   "needs_input": false,
    "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
    "font": "Pretendard SemiBold (모던 고딕)",
    "checks": [
@@ -43,7 +46,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 3.9,
-     "after": 4.06,
+     "after": 4.11,
      "pass_before": true,
      "pass_after": true
     },
@@ -78,17 +81,17 @@
     "scale": 0.54109,
     "changed_boxes": [
      [
-      676,
-      2858,
-      1595,
-      2889
+      667,
+      2901,
+      1586,
+      2932
      ]
     ]
    },
    "method": {
-    "name": "C",
-    "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-    "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
+    "name": "D",
+    "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+    "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
    },
    "alternatives": [
     {
@@ -116,15 +119,12 @@
     {
      "name": "C",
      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-     "passed": true,
-     "recommended": true,
-     "image": {
-      "src": "data/processed/remediation/web/img/P027/A4_C.jpg",
-      "w": 1171,
-      "h": 1600,
-      "scale": 0.54109
-     },
-     "why_not": [],
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+     ],
      "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
     },
     {
@@ -134,9 +134,23 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 바로 위 글자 없는 구간 60px < 필요 119px"
+      "고지 바로 위 글자 없는 구간 66px < 필요 119px"
      ],
      "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
+    },
+    {
+     "name": "D",
+     "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+     "passed": true,
+     "recommended": true,
+     "image": {
+      "src": "data/processed/remediation/web/img/P027/A4_D.jpg",
+      "w": 1171,
+      "h": 1600,
+      "scale": 0.54109
+     },
+     "why_not": [],
+     "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
    ],
    "added_text": [
@@ -155,6 +169,7 @@
    "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
    "grade": null,
    "grade_reasons": [],
+   "needs_input": false,
    "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
    "font": "Pretendard SemiBold (모던 고딕)",
    "checks": [
@@ -165,7 +180,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 3.9,
-     "after": 4.0,
+     "after": 3.88,
      "pass_before": true,
      "pass_after": true
     },
@@ -176,9 +191,9 @@
      "threshold": 5.9,
      "op": ">=",
      "before": 4.14,
-     "after": 5.4,
+     "after": 6.21,
      "pass_before": false,
-     "pass_after": false
+     "pass_after": true
     },
     {
      "id": "A4",
@@ -187,7 +202,7 @@
      "threshold": 0.075,
      "op": ">=",
      "before": 0.146,
-     "after": 0.191,
+     "after": 0.22,
      "pass_before": true,
      "pass_after": true
     }
@@ -217,9 +232,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 영역에 581px 부족",
-      "A3 미달",
-      "새 글자 3줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
+      "고지 영역에 812px 부족"
      ],
      "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
     },
@@ -230,7 +243,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "평평한 배경 줄이 540px 모자람"
+      "평평한 배경 줄이 770px 모자람"
      ],
      "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
     },
@@ -241,7 +254,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "비주얼을 76%까지 줄여야 함 (한도 90%)"
+      "비주얼을 67%까지 줄여야 함 (한도 90%)"
      ],
      "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
     },
@@ -252,7 +265,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 바로 위 글자 없는 구간 36px < 필요 588px"
+      "고지 바로 위 글자 없는 구간 37px < 필요 819px"
      ],
      "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
     },
@@ -263,7 +276,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "여백 31px·다듬기 30px 후에도 비주얼을 78%까지 줄여야 함"
+      "여백 32px·다듬기 30px 후에도 비주얼을 69%까지 줄여야 함"
      ],
      "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
@@ -276,7 +289,7 @@
      "evidence_check": false
     }
    ],
-   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 588px(원본 높이의 20%) 추가 공간 필요. A: 고지 영역에 581px 부족, A3 미달, 새 글자 3줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 540px 모자람 / C: 비주얼을 76%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 36px < 필요 588px / D: 여백 31px·다듬기 30px 후에도 비주얼을 78%까지 줄여야 함"
+   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 819px(원본 높이의 28%) 추가 공간 필요. A: 고지 영역에 812px 부족 / B: 평평한 배경 줄이 770px 모자람 / C: 비주얼을 67%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 37px < 필요 819px / D: 여백 32px·다듬기 30px 후에도 비주얼을 69%까지 줄여야 함"
   }
  }
 }

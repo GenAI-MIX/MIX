@@ -31,10 +31,9 @@
    "label": "A4 인쇄",
    "decision": "수정안 + 표현 검토",
    "summary": "위험고지를 고친 완성본을 만들었고, 카피 표현 몇 곳은 확인이 필요합니다.",
-   "grade": "B",
-   "grade_reasons": [
-    "배경 여백 66px를 여러 곳에서 줄임 — 여백 비율 확인 필요"
-   ],
+   "grade": "A",
+   "grade_reasons": [],
+   "needs_input": true,
    "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
    "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
    "checks": [
@@ -45,7 +44,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 5.72,
-     "after": 6.66,
+     "after": 6.71,
      "pass_before": true,
      "pass_after": true
     },
@@ -222,16 +221,16 @@
     "scale": 1.0,
     "changed_boxes": [
      [
-      351,
-      1535,
-      936,
-      1557
+      296,
+      1528,
+      881,
+      1550
      ],
      [
-      338,
-      1561,
-      949,
-      1583
+      283,
+      1554,
+      894,
+      1576
      ]
     ]
    },
@@ -271,15 +270,12 @@
     {
      "name": "C",
      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-     "passed": true,
+     "passed": false,
      "recommended": false,
-     "image": {
-      "src": "data/processed/remediation/web/img/P064/A4_C.jpg",
-      "w": 1176,
-      "h": 1596,
-      "scale": 1.0
-     },
-     "why_not": [],
+     "image": null,
+     "why_not": [
+      "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+     ],
      "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
     },
     {
@@ -315,10 +311,14 @@
   },
   "mobile": {
    "label": "모바일 피드",
-   "decision": "디자이너 검토",
-   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
-   "grade": null,
-   "grade_reasons": [],
+   "decision": "수정안 + 표현 검토",
+   "summary": "위험고지를 고친 완성본을 만들었고, 카피 표현 몇 곳은 확인이 필요합니다.",
+   "grade": "B",
+   "grade_reasons": [
+    "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요",
+    "배경 여백 175px를 줄여 가장 많이 준 빈 구간이 원래의 30%만 남음 — 여백 비율 확인 필요"
+   ],
+   "needs_input": true,
    "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
    "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
    "checks": [
@@ -329,7 +329,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 5.72,
-     "after": 6.99,
+     "after": 5.65,
      "pass_before": true,
      "pass_after": true
     },
@@ -340,9 +340,9 @@
      "threshold": 5.9,
      "op": ">=",
      "before": 4.97,
-     "after": 4.31,
+     "after": 6.3,
      "pass_before": false,
-     "pass_after": false
+     "pass_after": true
     },
     {
      "id": "A4",
@@ -351,7 +351,7 @@
      "threshold": 0.075,
      "op": ">=",
      "before": 0.125,
-     "after": 0.108,
+     "after": 0.158,
      "pass_before": true,
      "pass_after": true
     }
@@ -512,8 +512,115 @@
      "alternatives": []
     }
    ],
-   "result": null,
-   "method": null,
+   "result": {
+    "src": "data/processed/remediation/web/img/P064/mobile_result.jpg",
+    "w": 1176,
+    "h": 1596,
+    "scale": 1.0,
+    "changed_boxes": [
+     [
+      154,
+      1191,
+      1133,
+      1216
+     ],
+     [
+      526,
+      1214,
+      761,
+      1239
+     ],
+     [
+      149,
+      1238,
+      1138,
+      1263
+     ],
+     [
+      568,
+      1261,
+      718,
+      1286
+     ],
+     [
+      150,
+      1285,
+      1137,
+      1311
+     ],
+     [
+      198,
+      1309,
+      1089,
+      1334
+     ],
+     [
+      155,
+      1332,
+      1131,
+      1357
+     ],
+     [
+      603,
+      1356,
+      683,
+      1381
+     ],
+     [
+      204,
+      1380,
+      1082,
+      1405
+     ],
+     [
+      161,
+      1403,
+      1125,
+      1428
+     ],
+     [
+      173,
+      1427,
+      1113,
+      1452
+     ],
+     [
+      200,
+      1450,
+      1087,
+      1475
+     ],
+     [
+      355,
+      1474,
+      931,
+      1499
+     ],
+     [
+      167,
+      1498,
+      1120,
+      1523
+     ],
+     [
+      273,
+      1521,
+      1013,
+      1546
+     ],
+     [
+      258,
+      1545,
+      1028,
+      1570
+     ]
+    ]
+   },
+   "method": {
+    "name": "D",
+    "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+    "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+   },
    "alternatives": [
     {
      "name": "A",
@@ -522,9 +629,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 영역에 226px 부족",
-      "A3 미달",
-      "새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
+      "고지 영역에 191px 부족"
      ],
      "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
     },
@@ -535,7 +640,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "평평한 배경 줄이 46px 모자람"
+      "평평한 배경 줄이 21px 모자람"
      ],
      "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
     },
@@ -546,7 +651,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "비주얼을 83%까지 줄여야 함 (한도 90%)"
+      "비주얼을 86%까지 줄여야 함 (한도 90%)"
      ],
      "explain": "위쪽 비주얼을 같은 비율로 살짝 줄여 공간을 만들었습니다."
     },
@@ -557,20 +662,22 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "다듬을 양 231px가 한도(6%) 초과"
+      "다듬을 양 196px가 한도(6%) 초과"
      ],
      "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
     },
     {
      "name": "D",
      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-     "passed": false,
-     "recommended": false,
-     "image": null,
-     "why_not": [
-      "A3 미달",
-      "새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
-     ],
+     "passed": true,
+     "recommended": true,
+     "image": {
+      "src": "data/processed/remediation/web/img/P064/mobile_D.jpg",
+      "w": 1176,
+      "h": 1596,
+      "scale": 1.0
+     },
+     "why_not": [],
      "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
    ],
@@ -588,7 +695,7 @@
      "evidence_check": false
     }
    ],
-   "designer_brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 231px(원본 높이의 14%) 추가 공간 필요. A: 고지 영역에 226px 부족, A3 미달, 새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침) / B: 평평한 배경 줄이 46px 모자람 / C: 비주얼을 83%까지 줄여야 함 (한도 90%) / T: 다듬을 양 231px가 한도(6%) 초과 / D: A3 미달, 새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
+   "designer_brief": null
   }
  }
 }

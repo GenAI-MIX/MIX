@@ -5,7 +5,9 @@ L2 retypeset : 블록을 주변 배경으로 지우고, 같은 자리·같은 �
 L3 extend    : L2로 자리가 모자라면 고지 아래 가장 평평한 배경 줄을 늘려(seam) 공간을 만듦
 """
 from pathlib import Path
+import warnings
 import numpy as np
+warnings.filterwarnings("ignore", "All-NaN slice")
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .color import contrast, fit_ink, delta_e, luminance
@@ -211,7 +213,8 @@ def alignment(lines, W):
     if len(lines) >= 2:
         lefts = np.std([l["bbox"][0] for l in lines])
         cents = np.std([(l["bbox"][0] + l["bbox"][2]) / 2 for l in lines])
-        if cents + 2 < lefts:
+        rights = np.std([l["bbox"][2] for l in lines])
+        if cents + 2 < lefts and rights > 3:      # 양끝 맞춤(오른끝 일정) 문단은 들여쓰기만 다른 왼쪽 정렬
             return "center"
         return "left"
     b = lines[0]["bbox"]
@@ -236,11 +239,40 @@ def seam_score(img, y, k=4):
     return float(np.abs(a - img[y].astype(float)).mean())
 
 
-def flattest_row(img, y_from, y_to):
+def flattest_row(img, y_from, y_to, blocked=(), span=None):
+    """y_from~y_to 중 가장 평평한 줄. blocked: 지나가면 안 되는 요소(로고·사진·다른 글자) 상자 —
+    그 높이의 줄을 늘리면 요소가 세로로 늘어나므로 후보에서 뺌."""
     y_from, y_to = int(max(4, y_from)), int(min(y_to, img.shape[0] - 5))
     if y_from >= y_to:
         return min(max(4, y_from), img.shape[0] - 5)
-    return min(range(y_from, y_to), key=lambda y: seam_score(img, y))
+    ys = [y for y in range(y_from, y_to) if not seam_hits(img, y, blocked, span=span)]
+    return min(ys or range(y_from, y_to), key=lambda y: seam_score(img, y) + (0 if ys else 1e3))
+
+
+def seam_hits(img, y, blocked, thr=6.0, span=None):
+    """y줄을 늘렸을 때 실제로 일그러지는 요소가 있는지: 요소 상자 안에서 그 줄이 위아래 줄과 다르면(글자·사진 결) 일그러짐.
+    세로선·단색 면처럼 위아래가 같은 부분은 늘려도 티가 안 남."""
+    H, W = img.shape[:2]
+    for b in blocked:
+        if not (b[1] - 1 <= y <= b[3] + 1):
+            continue
+        # 길이가 정해진 요소(로고·아이콘·글자)는 위아래가 같아 보여도 늘리면 길어짐 → 무조건 막음.
+        # 고지 문단 위아래로 한참 이어지는 테두리·옆 단만, 그 줄이 위아래와 같을 때 허용
+        x0, x1 = max(0, int(b[0])), min(W, int(b[2]))
+        if x1 - x0 < 2:
+            continue
+        continuing = span is not None and b[1] < min(span[0], y - 3 * span[2]) and b[3] > y + span[2]
+        if not continuing:
+            # 요소 상자는 대략적임 → 그 줄의 그 구간에 실제 요소 픽셀(배경과 다른 색)이 있을 때만 막음
+            seg = img[y, x0:x1].astype(float)
+            bgc = np.median(seg, axis=0)
+            if int((np.abs(seg - bgc).sum(axis=1) > 45).sum()) >= 2:
+                return True
+            continue
+        a = img[max(0, y - 4):y + 5, x0:x1].astype(float)
+        if float(np.abs(a - img[y, x0:x1].astype(float)).mean()) > thr:
+            return True
+    return False
 
 
 def insert_rows(img, y, n):
@@ -265,8 +297,15 @@ def extract_words(img, line_bbox, h0):
     bgp = reg[~near]
     if len(bgp) < 20:
         return None
-    bg = np.median(bgp, axis=0)
-    if np.abs(bgp - bg).sum(axis=1).mean() > 40:          # 배경이 평평하지 않음 → 픽셀 재배치 불가
+    # 배경 모델: 줄(행)마다 중앙값 + 열 보정 → 세로·가로 그라데이션 배경도 글자만 깨끗이 분리
+    g_med = np.median(bgp, axis=0)
+    rowbg = np.array([np.median(reg[r][~near[r]], axis=0) if (~near[r]).sum() >= 5 else g_med
+                      for r in range(reg.shape[0])])
+    res = reg - rowbg[:, None, :]
+    resm = np.where(near[..., None], np.nan, res)
+    colc = np.nan_to_num(np.nanmedian(resm, axis=0)) if (~near).any(axis=0).any() else np.zeros(reg.shape[1:])
+    bg = rowbg[:, None, :] + colc[None, :, :]
+    if np.abs(reg - bg)[~near].sum(axis=1).mean() > 40:   # 모델로도 설명 안 되는 얼룩(사진 질감) → 픽셀 재배치 불가
         return None
     dist = np.abs(reg - bg).sum(axis=2)
     full = np.percentile(dist[ink], 90) if ink.sum() > 10 else dist.max()
@@ -373,7 +412,18 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     band0 = sit0.get("band") if sit0.get("container") in ("footer", "box", "plain") and sit0.get("background") != "photo" else None
     # 글자가 커지면 아래로 길어지므로, 원래 문단 줄만이 아니라 늘어날 범위 전체에서 옆 요소(로고·QR)를 피함
     y_reach = max(y1 + 3 * target["target_h_px"], band0[3] if band0 else y1)
-    same_row = [o for o in obstacles if o[1] < y_reach and o[3] > y0]
+    # 덧붙이기만 하면(크기 그대로) 새 글자는 원래 줄 아래에만 생김 → 그 아래 행들만 봄
+    append_only = bool(extra) and target["target_h_px"] <= target["h_px"] * 1.02
+    if append_only:
+        # 원래 줄과 같은 높이의 요소(같은 줄의 다른 글자 조각)는 새 줄과 안 만남.
+        # 단(column) = 원래 줄 + 같은 높이로 이어지는 조각들의 가로 범위.
+        # 그 단 바로 아래 요소(로고 등)는 공간을 늘리면 함께 밑으로 밀리므로 옆 벽이 아님 → 세로 한도로만 다룸
+        frag = [o for o in obstacles if y0 - 2 <= (o[1] + o[3]) / 2 <= y1 + 2]
+        cx0 = min([x0] + [o[0] for o in frag]); cx1 = max([x1] + [o[2] for o in frag])
+        same_row = [o for o in obstacles if o[1] < y_reach and (o[1] + o[3]) / 2 > y1
+                    and not (o[1] > y1 and o[0] < cx1 and o[2] > cx0)]
+    else:
+        same_row = [o for o in obstacles if o[1] < y_reach and o[3] > y0]
     gap = 0.8 * target["h_px"]
     # 같은 줄 범위의 요소(QR·로고·박스)를 전체 폭에서 빼고, 원래 글자 범위와 가장 많이 겹치는 빈 구간을 씀
     # (요소가 문단 사각형 안쪽에 있어도 피함)
@@ -403,14 +453,23 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     words_by_line = None
     glyph_h = None
     s_ = target["target_h_px"] / max(h0, 1)
-    if (not target.get("text_override") and (target.get("situation") or {}).get("background") != "photo"
-            and h0 >= 9 and s_ <= 2.4):
+    px_skip = None
+    if target.get("text_override"):
+        px_skip = "원문 입력"
+    elif target.get("_no_px"):
+        px_skip = "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀"
+    elif h0 < 8:
+        px_skip = f"원본 글자 높이 {h0}px < 8"
+    elif s_ > 2.4:
+        px_skip = f"확대 배율 {s_:.2f} > 2.4"
+    else:
         wl = [extract_words(img, l["bbox"], h0) for l in lines]
         if all(w is not None for w in wl):
             words_by_line = [[scale_word(w, s_) for w in ws] for ws in wl]
+        else:
+            px_skip = f"글자 뒤 배경이 고르지 않은 줄 {sum(w is None for w in wl)}/{len(wl)}"
     # 문단 전체를 한 번에 지움 (블록마다 지우면 이웃 글자가 보간에 섞여 줄무늬가 남음)
     # 문구 추가만 하고 크기는 그대로면 원본은 건드리지 않고 아래에 이어 씀 (글머리표·표 등 원본 그래픽 보존)
-    append_only = bool(extra) and target["target_h_px"] <= target["h_px"] * 1.02
     if not append_only:
         # 고지 줄만 지움 (문단 사각형 전체를 지우면 그 안의 도장·로고·굵은 머리말 같은 다른 요소까지 사라짐)
         er = erase if (target.get("situation") or {}).get("background") == "photo" else erase_flat
@@ -456,7 +515,7 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     # 덧붙이는 문구는 같은 단의 가장 아래 고지 줄 밑에 (다른 고지 문단이 아래에 이어지면 그 밑으로)
     col_below = [o for o in obstacles if o[0] < x1 and o[2] > x0 and o[1] >= y1 - 2 and o[1] - y1 < 2.5 * h0]
     last_bottom = max([y1] + [o[3] for o in col_below]) if append_only else y1
-    top = (last_bottom + (pitch - h0)) if append_only else y0
+    top = (last_bottom + max(pitch - h0, 0.5 * h0)) if append_only else y0
     block_h = pitch * (len(text_lines) - 1) + new_h * 1.6
     # 자리 확인: 아래쪽 첫 장애물(다른 텍스트 블록) 또는 원본 하단 여백
     below = [o[1] for o in obstacles if o[1] >= y1 - 2 and o[0] < avail_r and o[2] > avail_l]
@@ -475,7 +534,7 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     need = top + block_h - limit
     grow = 0
     info = {"text_source": "원문 입력" if target.get("text_override") else ("원본 글자 그대로" if words_by_line is not None
-                                                                     else ("VLM 문구" if target.get("text_fallback") else "OCR")), "font": fonts.name(weight), "align": align, "lines": len(text_lines), "orig_lines": len(lines),
+                                                                     else ("VLM 문구" if target.get("text_fallback") else "OCR")), "px_skip": px_skip, "avail": [int(avail_l), int(avail_r), int(x0), int(x1)], "span": [int(v) for v in span_], "cuts": [[int(v) for v in o] for o in same_row], "y1": int(y1), "font": fonts.name(weight), "align": align, "lines": len(text_lines), "orig_lines": len(lines),
             "size_factor": round(new_h / h0, 2), "level": "L2"}
     if new_h / h0 > ladder["max_size_factor"]:
         info["level"] = "L4"   # 원래 디자인이 감당할 수 없는 확대 — 자동안은 참고용, 디자이너 검토
@@ -484,7 +543,7 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         pr_min = max(1.249, 1.12 * glyph_h / new_h) if words_by_line is not None else 1.249
         for pr in np.arange(pitch_ratio - 0.05, pr_min, -0.05):
             pitch = new_h * pr
-            top = (last_bottom + (pitch - h0)) if append_only else y0
+            top = (last_bottom + max(pitch - h0, 0.5 * h0)) if append_only else y0
             block_h = pitch * (len(text_lines) - 1) + new_h * 1.6
             need = top + block_h - limit
             if need <= 0:
@@ -496,16 +555,22 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         info.pop("short_px", None)
         grow = int(np.ceil(need + 0.3 * h0))
         # 고지 자신의 배경(지운 자리) 안에서 가장 평평한 줄을 늘림 → 고지 띠의 색·질감이 그대로 연장됨
+        span_y = (y0 - 3 * h0, None, h0)
+        blk = list(obstacles) + ([[l["bbox"][0], l["bbox"][1], l["bbox"][2], l["bbox"][3]] for l in lines] if append_only else [])
         if append_only:   # 원래 글자는 그대로 → 글자 아래 띠 안의 줄을 늘림 (띠 밖 흰 여백을 늘리면 덧붙인 줄이 띠 밖에 놓임)
-            lo_, hi_ = int(y1) + 1, int(band_bottom) if band_bottom else int(y1 + pitch)
-            seam = flattest_row(img, lo_, max(lo_ + 1, hi_))
+            lo_, hi_ = int(y1) + 2, max(int(band_bottom or 0), int(y1 + 0.6 * pitch))
+            seam = flattest_row(img, lo_, max(lo_ + 1, hi_), blk, span_y)
         else:
-            seam = flattest_row(img, y0, y1 + 1)
+            seam = flattest_row(img, y0, y1 + 1, blk, span_y)
+            if seam_hits(img, seam, blk, span=span_y) and band_bottom:
+                seam = flattest_row(img, y0, band_bottom, blk, span_y)     # 고지 줄 높이에 로고 등이 있으면 띠 안 다른 줄
+        crosses = seam_hits(img, seam, blk, span=span_y)
+        info["seam_blockers"] = [[int(v) for v in b] for b in blk if b[1] - 1 <= seam <= b[3] + 1][:6]
         info["seam_score"] = round(seam_score(img, seam), 2)
-        if info["seam_score"] > ladder["seam_max_diff"]:
+        if info["seam_score"] > ladder["seam_max_diff"] or crosses:
             # 줄 전체가 평평하지 않음(옆에 다른 단·사진) → 늘리면 옆 내용이 늘어남. 자동안은 참고용
             info["level"] = "L4"
-            info["note"] = "옆 단/사진 때문에 깔끔하게 늘릴 줄이 없음"
+            info["note"] = "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음"
         img = insert_rows(img, seam, grow)
         info.update(level="L4" if info["level"] == "L4" else "L3", seam_y=seam, grow_px=grow)
 
@@ -675,18 +740,22 @@ def redistribute(img, n, protect, max_score, partial=False):
     ok = np.where(score <= max_score)[0]
     if len(ok) < n and not partial:
         return None, n - len(ok)
-    # 같은 곳만 크게 줄지 않도록: 평평한 구간마다 최대 절반까지만, 점수 낮은 순
+    # 여백 리듬 유지: 모든 평평한 구간을 같은 비율로 줄임 (한 곳만 크게 줄지 않게, 구간당 최대 70%)
     rows = []
     runs = np.split(ok, np.where(np.diff(ok) > 1)[0] + 1)
-    quota = {int(r[0]): max(1, int(len(r) * 0.7)) for r in runs}
+    ratio = min(0.7, n / max(len(ok), 1))
+    quota = {int(r[0]): min(int(len(r) * 0.7), int(np.ceil(len(r) * ratio))) for r in runs}
     start = {int(y): int(r[0]) for r in runs for y in r}
-    used = {}
-    for y in sorted(ok, key=lambda y: score[y]):
-        k = start[int(y)]
-        if used.get(k, 0) < quota[k]:
-            rows.append(int(y)); used[k] = used.get(k, 0) + 1
+    cap = {int(r[0]): int(len(r) * 0.7) for r in runs}
+    used, taken = {}, set()
+    for lim in (quota, cap):            # 1차: 같은 비율, 2차: 모자라면 구간 한도(70%)까지
+        for y in sorted(ok, key=lambda y: score[y]):
             if len(rows) == n:
                 break
+            k = start[int(y)]
+            if int(y) not in taken and used.get(k, 0) < lim[k]:
+                rows.append(int(y)); taken.add(int(y)); used[k] = used.get(k, 0) + 1
+    redistribute.keep = 1 - max([used.get(int(r[0]), 0) / len(r) for r in runs] or [0])
     if len(rows) < n and not partial:
         return None, n - len(rows)
     return np.delete(img, rows, axis=0), sorted(rows)
@@ -696,6 +765,7 @@ def scale_visual(img, n, y_top, min_scale, xl=0, xr=None):
     """C안: 고지 위쪽 전체(비주얼·카피)를 같은 비율로 조금 줄여 n줄을 확보. 좌우 빈 곳은 가장자리 색으로 채움.
     반환: (이미지, 배율) 또는 (None, 필요한 배율)."""
     H, W = img.shape[:2]
+    scale_visual.why = None
     y_top = int(y_top)
     s = (y_top - n) / max(y_top, 1)
     if s < min_scale or y_top <= n:
@@ -703,6 +773,18 @@ def scale_visual(img, n, y_top, min_scale, xl=0, xr=None):
     xr = W if xr is None else int(xr)
     xl = int(xl)
     nh = y_top - n
+    # 가장자리 검사: 바깥 띠(세로로만 눌림)와 안쪽 경계 띠에 사진·격자 같은 내용이 있으면
+    # 안쪽만 줄였을 때 경계에서 어긋나고 찢어짐 → 이 방법은 쓰지 않음
+    sw = max(4, int(0.012 * W))
+    def _busy(x_a, x_b):
+        if x_b - x_a < 1:
+            return False
+        strip = img[:y_top, max(0, x_a):min(W, x_b)].astype(float).mean(axis=2)
+        return float(np.median(strip.std(axis=0))) > 10      # 세로 방향으로 내용이 바뀜 = 눌리면 일그러짐
+    if any(_busy(a, b) for a, b in ((0, xl), (xr, W), (xl, xl + sw), (xr - sw, xr))):
+        scale_visual.why = "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+        return None, round(s, 3)
+    scale_visual.why = None
     out = np.empty((nh, W, 3), np.uint8)
     # 바깥 여백·테두리(xl 왼쪽, xr 오른쪽)는 세로로만 눌러 선이 끊기지 않게
     if xl > 0:
