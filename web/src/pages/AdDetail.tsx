@@ -242,11 +242,12 @@ function ImageFix({ d, fallback }: { d: DisplayFix; fallback: string | null }) {
             <Figure tag="원본">
               <AssetImage img={d.original_image} fallback={fallback} alt="원본" placeholder="원본 이미지 없음" />
             </Figure>
-            <Figure tag="수정 후" after caption={p.method?.label}>
+            {/* 완성본이 원래 없는 판형(디자이너 검토 등)은 원본을 흐리게 대신 보여 주고, 라임 '수정 후' 테두리는 쓰지 않음 */}
+            <Figure tag={p.has_result ? '수정 후' : '수정 후 없음'} after={p.has_result} caption={p.method?.label}>
               {p.has_result ? (
                 <AssetImage img={p.result_image} fallback={[orig, fallback]} alt="수정 후" note="완성본 준비 중" placeholder="완성본 준비 중" />
               ) : (
-                <AssetImage img={d.original_image} fallback={fallback} alt="수정 후 없음" note={`완성본 없음 · ${p.decision ?? ''}`} placeholder={`완성본 없음 · ${p.decision ?? ''}`} />
+                <AssetImage img={null} fallback={[orig, fallback]} alt="완성본 없음" note={`완성본 없음 · ${p.decision ?? ''}`} placeholder={`완성본 없음 · ${p.decision ?? ''}`} />
               )}
             </Figure>
           </div>
