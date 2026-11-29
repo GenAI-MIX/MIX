@@ -24,6 +24,46 @@ npm run preview                           # 빌드 결과 미리보기 (http://l
 - `web/dist/`를 그대로 정적 호스팅에 올리면 됩니다. 경로는 상대 경로(`base: './'`)입니다.
 - 06 이미지 폴더(`data/processed/remediation/web/img/`)를 받으면 1) → 2)를 다시 실행하세요. 화면에 바로 반영됩니다. `npm run build`로 배포했다면 다시 빌드해야 합니다.
 
+## 배포 (Cloudflare Pages · Direct Upload)
+
+빌드한 `web/dist/`를 Wrangler로 Cloudflare Pages에 바로 올립니다. 서버나 API 키가 필요 없는 정적 사이트이고, HashRouter라 새로 고침해도 화면이 깨지지 않습니다.
+Wrangler는 `web/package.json`의 devDependency(4.162.0 고정)라 `npm install`로 함께 설치됩니다.
+
+**처음 한 번**
+
+```bash
+cd web
+npm install
+npx wrangler login          # 브라우저가 열리면 Cloudflare 계정으로 로그인
+```
+
+**배포할 때마다** (레포 루트에서)
+
+```bash
+python report/build_report.py --all       # 1) 리포트 JSON
+python web/scripts/sync_data.py           # 2) JSON·이미지·영상을 web/public/로 복사
+cd web && npm run deploy                  # 3) 빌드 후 wrangler pages deploy dist --project-name clearline
+```
+
+- **주소:** 배포가 끝나면 `https://clearline.pages.dev` 형식의 주소가 나옵니다. 배포할 때마다 `https://{배포 ID}.clearline.pages.dev` 주소도 따로 생깁니다.
+- **프로젝트 이름:** Pages 프로젝트 이름(`clearline`)은 `*.pages.dev` 주소가 되므로 전체에서 하나만 쓸 수 있습니다.
+  - 이미 다른 계정이 쓰고 있으면 다른 이름을 써야 합니다.
+  - 이름을 바꾸려면 `package.json`의 `deploy` 스크립트에서 `--project-name`을 바꿉니다.
+- **처음 배포할 때 묻는 것:** 프로젝트가 없으면 만들지 묻고, 프로덕션 브랜치 이름도 묻습니다.
+  - 지금 배포하는 git 브랜치가 프로덕션 브랜치와 다르면, 그 배포는 미리보기(`https://{브랜치}.clearline.pages.dev`)로 올라갑니다.
+  - `clearline.pages.dev`에 바로 올리려면 프로덕션 브랜치를 배포하는 브랜치 이름으로 정하거나, `npx wrangler pages deploy dist --project-name clearline --branch {프로덕션 브랜치}`로 올립니다.
+- **git 경고:** 커밋 안 된 파일이 있으면 Wrangler가 경고합니다(예: `data/processed/report/`). 배포에는 지장이 없습니다.
+- **제한:** Direct Upload는 파일 하나 25MiB, 파일 수 20,000개까지입니다.
+  - 지금 `dist`는 673개, 251MiB이고, 가장 큰 파일은 데모 영상 14.9MiB입니다.
+  - 데모 영상을 더 넣을 때는 파일 크기를 확인하세요.
+
+**배포 전에 로컬에서 미리 보기**
+
+```bash
+cd web
+npm run build && npx vite preview         # http://localhost:4173
+```
+
 ## 데이터 복사 (`scripts/sync_data.py`)
 
 JSON의 `src`는 레포 루트 기준 상대 경로입니다. 스크립트는 파일을 `web/public/` 아래 **같은 상대 경로**로 복사하므로, JSON을 고치지 않고 그대로 씁니다.
