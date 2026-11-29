@@ -55,6 +55,7 @@ python run_judge.py --all-images --skip-existing          # 이미지 광고 전
 python run_judge.py --all-videos --product 투자성          # 영상 중 투자성 상품만
 python run_judge.py --all-images --provider claude --model claude-sonnet-5-5
 python run_judge.py --all-images --skip-existing --workers 6   # 광고 6건을 동시에 판정
+python run_judge.py --all-images --all-videos --rules-only    # 저장된 결과에 판정 뒤 보정 규칙만 다시 적용 (LLM 호출 없음)
 ```
 
 | 옵션 | 내용 |
@@ -67,6 +68,7 @@ python run_judge.py --all-images --skip-existing --workers 6   # 광고 6건을 
 | `--skip-existing` | `{out-dir}/{ad_id}__{model}.json`이 있으면 건너뜀. 중간에 멈췄거나 실패한 광고만 다시 돌릴 때 사용 |
 | `--out-dir` | 결과 폴더 (기본 `rag/outputs`) |
 | `--workers` | 동시에 판정할 광고 수 (기본 1). 근거 검색은 한 번에 한 건씩, LLM 호출만 동시에 실행 |
+| `--rules-only` | LLM을 부르지 않고 저장된 `{ad_id}__{model}.json`에 판정 뒤 보정 규칙만 다시 적용해 `.json`·`.csv`를 갱신. 이미 보정된 항목은 다시 바꾸지 않음 |
 | `--price-in` / `--price-out` | 1M 토큰당 달러. `run_judge.py`의 `PRICES` 표에 없는 모델의 비용을 계산할 때 사용 |
 
 광고마다 상품유형, 매체, 판정 개수(위반·확인필요·적합·해당없음), 토큰, 누적 토큰과 예상 비용, 남은 시간을 출력합니다. 끝나면 전체 판정 분포를 출력합니다. 예상 비용은 정가 기준이며 캐시 할인은 반영하지 않습니다. 한 건이 실패해도 나머지는 계속 진행합니다. 실패한 광고 목록은 마지막에 출력되며, 같은 명령에 `--skip-existing`을 붙여 다시 실행하면 됩니다.
@@ -79,6 +81,12 @@ python run_judge.py --all-images --skip-existing --workers 6   # 광고 6건을 
 3. 그 밖(여러 유형이 섞임, '연금' 있음, 아무 유형도 없음)에는 gpt-6-luna가 광고 문구 앞부분 1500자와 브랜드를 보고 정합니다. 결과는 `rag/cache/product_cache.json`에 저장해 재사용합니다.
 
 키워드를 찾기 전에 예금자보호 고지문(예금자보호법, 예금보험공사)과 세금 안내(건강·연금보험료) 문구는 지웁니다. 판정 JSON의 `product_by`(json/keyword/llm/override), `product_reason`, `product_keywords`에 근거가 남습니다. 분류가 틀리면 `judge.py`의 `PRODUCT_OVERRIDE`에 적습니다. 분류에는 OpenAI 키가 필요합니다.
+
+**판정 뒤 보정 규칙.** LLM 판정과 위반 재확인 다음에 코드로 아래 규칙을 적용합니다(`judge.apply_post_rules`).
+1. 범위밖 광고(카드·브랜드 홍보 등)는 특정 금융상품 광고가 아니므로 B1~B12를 `해당없음`으로 바꿉니다. reason 앞에 `[범위밖: 특정 금융상품 광고 아님]`과 보정 전 판정을 남깁니다.
+2. 영상에서 B 항목이 `위반`이고 `ad_quote`가 비어 있으면(문구가 없어서 위반) `확인필요`로 바꿉니다. 위험고지가 0건으로 측정됐으면(A1 확인필요) reason 앞에 `[측정 누락 가능]`, 영상에 음성이 있으면(`has_audio`) `[음성 고지 미확인: STT 없음]`을 붙입니다(둘 다면 둘 다).
+
+바뀐 항목은 `post_rule` 열(예: `no_stt: 위반→확인필요`)에, 광고별 내역은 판정 JSON의 `post_rules`에 남습니다. 규칙을 고친 뒤 이미 저장된 결과에 적용하려면 `--rules-only`로 실행합니다.
 
 **검색 캐시.** 근거 카드 검색 질문은 `checks.csv`의 `query` 열이라 광고와 관계없이 같습니다. 그래서 `search_ids` 결과를 `rag/cache/search_cache.json`에 저장해 두고 다음 실행(노트북, 모델 비교 등)에서도 재사용합니다(`rag_search.search_ids_cached`). 캐시 키에는 질문, 상품유형, `k`, `mode`, `rrf_k`, `n_candidates`, 모델 이름과 함께 `cards.csv` 내용의 해시가 들어갑니다. 카드를 고치면 예전 결과는 자동으로 쓰이지 않습니다. 검색 결과는 캐시가 없을 때와 같습니다. 검색 로직이나 모델을 바꿨다면 `search_cache.json`을 지웁니다. 판정 JSON의 `retrieved_cards`에는 묶음(AD/B/CE)별로 LLM에 넘긴 카드 목록이 남습니다.
 
