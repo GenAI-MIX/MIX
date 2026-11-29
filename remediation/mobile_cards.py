@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw
 
 from remedy.color import contrast, contrast_plan, palette
 from remedy.measure import analyze_block
+from remedy.situation import graphic_boxes
 from remedy.render import Fonts, extract_words, lines_of, paste_word, scale_word, split_word, wrap
 from remediate import find_metric_cfg
 
@@ -30,10 +31,23 @@ CODE_DIR = Path(__file__).resolve().parent
 
 def make_cards(ad, orig, fonts, cfg, mcfg, adds):
     W, H = orig.size
-    img = np.asarray(orig)
+    img = np.asarray(orig).copy()
     blocks = [b for b in ad["ocr_blocks"] if b.get("type") == "risk_notice"]
     if not blocks:
         return None, "위험고지 블록 없음"
+    # 고지 사이에 끼어 있는 로고·도장·다른 글자는 먼저 배경색으로 지움 (카드에 조각이 따라 들어가지 않게)
+    rid = {b["id"] for b in blocks}
+    ry0 = min(b["bbox"][1] for b in blocks) - 4
+    ry1 = max(b["bbox"][3] for b in blocks) + 4
+    others = [b["bbox"] for b in ad["ocr_blocks"] if b["id"] not in rid and b["bbox"][3] > ry0 and b["bbox"][1] < ry1]
+    others += graphic_boxes(img, ad, [0, ry0, W, ry1], rid)
+    for x0, y0, x1, y1 in others:
+        x0, y0, x1, y1 = max(0, int(x0) - 2), max(0, int(y0) - 2), min(W, int(x1) + 2), min(H, int(y1) + 2)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        ring = np.concatenate([img[max(0, y0 - 3):y0, x0:x1].reshape(-1, 3), img[y1:y1 + 3, x0:x1].reshape(-1, 3)])
+        if len(ring):
+            img[y0:y1, x0:x1] = np.median(ring, axis=0).astype(np.uint8)
     # 블록마다 따로 꺼냄 (같은 줄로 묶으면 그 사이의 도장·로고까지 잘려 들어감). 읽는 순서: 줄(위→아래) · 왼→오
     h0 = float(np.median([b["h_px"] for b in blocks if b.get("h_px")] or [12]))
     order = sorted(blocks, key=lambda b: (round(((b["bbox"][1] + b["bbox"][3]) / 2) / max(h0, 1)), b["bbox"][0]))
