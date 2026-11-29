@@ -42,7 +42,7 @@ export default function AdDetail() {
     <>
       <AppHeader />
       <main className="page">
-        <nav className="crumb" aria-label="위치"><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></nav>
+        <nav className="crumb" aria-label="위치"><Link to="/results">전체 결과</Link><span aria-hidden>›</span><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></nav>
         {!r ? <Loading error={error} /> : <Report key={r.id} r={r} />}
       </main>
     </>

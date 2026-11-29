@@ -21,6 +21,8 @@ JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 �
       점검 시작 화면이 올린 파일을 브라우저에서 같은 방식으로 계산해, 미리 분석한 광고인지 찾는 데 씁니다.
       이미지 광고 원본(data/raw/images), 데모 영상 원본(remediation/demo/{ID}_원본.mp4),
       영상 광고 원본(data/raw/videos, data/meta/video_ads.csv의 source_file), 기존 영상 캡처(data/raw/video_caps/{ID}.*)
+  - 점검 시작 화면의 샘플 광고(SAMPLES) 원본 파일 → web/public/data/samples/, 목록 → web/public/data/samples.json
+      원본을 그대로 복사하므로 내려받아 다시 올리면 지문이 같아 결과로 이동합니다.
 그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
 목록에 없는 예전 복사본(예: 이제 필요 없는 data/raw 원본)은 web/public/data/ 아래에서 지웁니다.
 화면은 이 목록에 없는 이미지를 불러오지 않고 바로 대체 화면을 보여 줍니다.
@@ -45,6 +47,17 @@ BRAND = Path('brand')
 RAW_VIDEOS = Path('data/raw/videos')
 RAW_CAPS = Path('data/raw/video_caps')
 VIDEO_META = Path('data/meta/video_ads.csv')
+SAMPLES_DIR = Path('data/samples')    # web/public/ 아래
+# 점검 시작 화면의 샘플 광고: (ID, 보여 줄 이름, 고른 이유). 조건은 아래 check_sample에서 데이터로 다시 확인
+SAMPLES = [
+    ('AD01', '수정 완성본', 'A4 인쇄 기준 위험고지를 고친 완성본이 있는 이미지'),
+    ('AD45', '위반 있음', "필수 문구(원금손실 가능) 위반이 있는 이미지"),
+    ('P001', '디자이너 검토', '자동으로 고칠 자리가 없어 디자이너 검토가 필요한 이미지'),
+    ('AD04', '판형별 결과 다름', 'A4 인쇄는 수정안, 모바일 피드는 디자이너 검토로 판형마다 결과가 다른 이미지'),
+    ('V102', '데모 영상', '위험고지 글자를 키운 수정 영상이 있는 영상 광고'),
+    ('V110', '데모 영상', '위험고지 명암비·크기를 고친 수정 영상이 있는 영상 광고'),
+    ('VC042', '기존 영상 캡처', '고지 화면과 노출 시간을 함께 고치는 기존 영상 캡처'),
+]
 HASH_CACHE = REPO / 'web' / 'node_modules' / '.cache' / 'clearline-hashes.json'   # 다시 계산하지 않게 (경로·크기·수정 시각)
 EXPORT_ADS = Path('data/processed/remediation/web/ads')   # 06 export_web 결과 (고지 줄 좌표)
 FRAMES = Path('data/processed/video/frames')
@@ -209,6 +222,56 @@ def make_hashes():
     return out, stats
 
 
+def check_sample(ad_id, d):
+    """샘플이 고른 이유에 맞는지 데이터로 확인 (맞지 않으면 경고만)."""
+    df = d.get('display_fix') or {}
+    prof = df.get('profiles') or {}
+    decisions = [m.get('decision') for m in df.get('matrix') or []]
+    rules = {
+        'AD01': lambda: (prof.get(df.get('profile')) or {}).get('has_result'),
+        'AD45': lambda: (d.get('checks') or {}).get('counts', {}).get('위반', 0) > 0,
+        'P001': lambda: prof and all(p.get('decision') == '디자이너 검토' for p in prof.values()),
+        'AD04': lambda: len(set(decisions)) > 1,
+        'V102': lambda: d.get('kind') == 'video', 'V110': lambda: d.get('kind') == 'video',
+        'VC042': lambda: d.get('kind') == 'video_capture',
+    }
+    return bool(rules.get(ad_id, lambda: True)())
+
+
+def make_samples(demos):
+    """샘플 원본 파일을 복사하고 [{id, label, reason, file, filename, ok}] 목록을 만듦."""
+    out, files = [], []
+    raw = {nfc(p.name): p for p in (REPO / RAW_VIDEOS).rglob('*.mp4')}
+    meta = {r['ad_id']: r for r in csv.DictReader(open(REPO / VIDEO_META, encoding='utf-8-sig'))} if (REPO / VIDEO_META).is_file() else {}
+    for ad_id, label, reason in SAMPLES:
+        p = REPO / REPORT / 'ads' / f'{ad_id}.json'
+        if not p.is_file():
+            print(f'  ※ 샘플 {ad_id}: 리포트 없음 — 건너뜀')
+            continue
+        d = json.loads(p.read_text(encoding='utf-8'))
+        kind = d.get('kind')
+        if kind == 'image':
+            src = REPO / d['ad']['original_image']
+        elif kind == 'video':
+            src = REPO / DEMO / f'{ad_id}_원본.mp4' if ad_id in demos else raw.get(nfc(meta.get(ad_id, {}).get('source_file', '')))
+        else:
+            hits = sorted((REPO / RAW_CAPS).glob(f'{ad_id}.*'))
+            src = hits[0] if hits else None
+        item = {'id': ad_id, 'label': label, 'reason': reason, 'file': None, 'filename': None, 'ok': check_sample(ad_id, d)}
+        if src is not None and src.is_file():
+            dst = PUBLIC / SAMPLES_DIR / f'{ad_id}{src.suffix.lower()}'
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+                shutil.copy2(src, dst)
+            item['file'] = dst.relative_to(PUBLIC).as_posix()
+            item['filename'] = f'clearline_sample_{ad_id}{src.suffix.lower()}'
+            files.append(item['file'])
+        if not item['ok']:
+            print(f'  ※ 샘플 {ad_id}: 고른 이유({label})와 데이터가 맞지 않습니다')
+        out.append(item)
+    return out, files
+
+
 def main():
     if not (REPO / REPORT / 'index.json').exists():
         sys.exit(f'{REPORT}/index.json이 없습니다. 먼저 python report/build_report.py --all 을 실행하세요.')
@@ -262,6 +325,8 @@ def main():
     thumb_files = [v['src'] for v in thumbs.values() if v['by'] == 'frame']
     (PUBLIC / 'data').mkdir(parents=True, exist_ok=True)
     (PUBLIC / 'data' / 'thumbs.json').write_text(json.dumps(thumbs, ensure_ascii=False, indent=0), encoding='utf-8')
+    samples, sample_files = make_samples(demos)
+    (PUBLIC / 'data' / 'samples.json').write_text(json.dumps(samples, ensure_ascii=False, indent=1), encoding='utf-8')
     hashes, hash_stats = make_hashes()
     (PUBLIC / 'data' / 'hashes.json').write_text(json.dumps(hashes, separators=(',', ':')), encoding='utf-8')
     notices = make_notices()
@@ -270,12 +335,12 @@ def main():
     manifest = {'files': sorted(set(copied) | set(orig_copied) | set(thumb_files)), 'demos': demos}
 
     # 6) 예전 복사본 정리: web/public/data/ 아래에서 목록·데모·리포트·목록 파일이 아닌 것은 지움
-    keep = set(manifest['files']) | set(demo_copied)
+    keep = set(manifest['files']) | set(demo_copied) | set(sample_files)
     removed = 0
     for f in sorted((PUBLIC / 'data').rglob('*')):
         rel = f.relative_to(PUBLIC).as_posix()
         if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
-                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json', 'data/hashes.json'):
+                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json', 'data/hashes.json', 'data/samples.json'):
             f.unlink()
             removed += 1
     for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
@@ -295,6 +360,7 @@ def main():
         by[v['by']] = by.get(v['by'], 0) + 1
     print(f'대체 썸네일 {len(thumbs)}건 ' + ' · '.join(f'{k} {n}' for k, n in sorted(by.items()))
           + ' (keyframe: 06 장면 · frame: 첫 프레임 640px · none: 자리표시) → web/public/data/thumbs.json')
+    print(f"샘플 광고 {len(samples)}개 (원본 파일 {len(sample_files)}개): " + ', '.join(f"{x['id']}({x['label']}{'' if x['ok'] else ' · 조건 불일치'})" for x in samples))
     print(f'원본 파일 지문 {len(hashes)}개 → web/public/data/hashes.json')
     for k, v in hash_stats.items():
         extra = f" · CSV sha256과 다름 {len(v['csv_sha256_mismatch'])}" if 'csv_sha256_mismatch' in v else ''

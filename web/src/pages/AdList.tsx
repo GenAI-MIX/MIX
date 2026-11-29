@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AppHeader, AssetImage, Loading, StatusBadge } from '../components/ui'
+import { AppHeader, ResultsNav, AssetImage, Loading, StatusBadge } from '../components/ui'
 import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, useIndex, useThumbs } from '../utils/data'
 import type { IndexAd, Kind, Status } from '../utils/types'
 
@@ -47,6 +47,7 @@ export default function AdList() {
     <>
       <AppHeader />
       <main className="page">
+        <ResultsNav />
         <section className="hero hero-row" style={{ paddingBottom: 'var(--space-4)' }}>
           <div>
             <h1>광고 목록</h1>
