@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { STATUS_LABEL, url, useAssets } from '../utils/data'
+import { Link, NavLink } from 'react-router-dom'
+import { STATUS_LABEL, fmtDate, url, useAssets, useSummary } from '../utils/data'
 import type { Img, Segment, Status, Verdict } from '../utils/types'
 
 // ---------- 배지: 색만으로 구분하지 않도록 아이콘 + 글자 ----------
@@ -110,15 +110,24 @@ function mergeLen(segs: Segment[]) {
   return len
 }
 
-// ---------- 상단 바·하단 고정 버튼 ----------
-export function TopBar({ title, back }: { title?: string; back?: boolean }) {
-  const nav = useNavigate()
+// ---------- 상단 고정 헤더 (데스크톱): 로고 · 메뉴 · 슬로건과 리포트 기준일 ----------
+export function AppHeader() {
+  const { data: s } = useSummary()
   return (
-    <header className="topbar">
-      {back ? (
-        <button className="back" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/ads'))} aria-label="뒤로">‹</button>
-      ) : null}
-      {title ? <span className="title">{title}</span> : <img className="logo" src="brand/clearline_logo_white.png" alt="clearline" />}
+    <header className="app-header">
+      <div className="app-header-inner">
+        <Link to="/" className="brand" aria-label="clearline 홈">
+          <img src="brand/clearline_logo.png" alt="clearline" />
+        </Link>
+        <nav className="nav" aria-label="주 메뉴">
+          <NavLink to="/" end>홈</NavLink>
+          <NavLink to="/ads">광고 목록</NavLink>
+        </nav>
+        <div className="header-meta">
+          <span className="slogan">읽히는 고지가 신뢰를 만듭니다.</span>
+          {s && <span className="date">리포트 기준일 {fmtDate(s.generated_at)}</span>}
+        </div>
+      </div>
     </header>
   )
 }

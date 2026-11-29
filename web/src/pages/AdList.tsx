@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AssetImage, Loading, StatusBadge, TopBar } from '../components/ui'
+import { AppHeader, AssetImage, Loading, StatusBadge } from '../components/ui'
 import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, useIndex, useThumbs } from '../utils/data'
 import type { Kind, Status } from '../utils/types'
 
@@ -43,7 +43,7 @@ export default function AdList() {
 
   return (
     <>
-      <TopBar back title="광고 목록" />
+      <AppHeader />
       <main className="page">
         <section className="hero" style={{ paddingBottom: 'var(--space-4)' }}>
           <h1>광고 {data ? `${list.length}건` : ''}</h1>

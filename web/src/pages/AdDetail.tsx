@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  AssetImage, Blanks, BottomBar, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, TopBar, VerdictBadge,
+  AppHeader, AssetImage, Blanks, BottomBar, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
 } from '../components/ui'
 import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useThumbs } from '../utils/data'
 import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
@@ -15,7 +15,7 @@ export default function AdDetail() {
   const { data: r, error } = useAd(id)
   return (
     <>
-      <TopBar back title={id} />
+      <AppHeader />
       <main className="page">
         {!r ? <Loading error={error} /> : <Report r={r} />}
       </main>
