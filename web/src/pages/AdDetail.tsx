@@ -38,8 +38,8 @@ function Report({ r }: { r: AdReport }) {
       <section className="hero on-ink" style={{ paddingBottom: 'var(--space-5)' }}>
         <div className="chips" style={{ marginBottom: 'var(--space-3)' }}>
           <StatusBadge status={r.overall.status} label={r.overall.status_label} />
-          <span className="chip outline" style={{ color: 'var(--muted-on-ink)', borderColor: 'var(--ink-3)' }}>{KIND_LABEL[r.kind]}</span>
-          {r.ad.product && <span className="chip outline" style={{ color: 'var(--muted-on-ink)', borderColor: 'var(--ink-3)' }}>{r.ad.product}</span>}
+          <span className="chip outline" style={{ color: 'var(--text-muted)', borderColor: 'var(--line)' }}>{KIND_LABEL[r.kind]}</span>
+          {r.ad.product && <span className="chip outline" style={{ color: 'var(--text-muted)', borderColor: 'var(--line)' }}>{r.ad.product}</span>}
         </div>
         <h1 style={{ fontSize: 'var(--fs-title)' }}>{r.overall.headline}</h1>
         <p>{r.ad.brand ?? '브랜드 정보 없음'}{r.ad.title ? ` · ${r.ad.title}` : ''}{r.ad.media ? ` · ${r.ad.media}` : ''}{r.ad.duration ? ` · ${r.ad.duration.toFixed(1)}초` : ''}</p>
@@ -50,7 +50,7 @@ function Report({ r }: { r: AdReport }) {
         </div>
         <div className="stats">
           {(['필수', '디자이너', '확인'] as const).map(p => (
-            <div key={p} className="stat" style={{ background: 'var(--paper-3)' }}>
+            <div key={p} className="stat" style={{ background: 'var(--surface-2)' }}>
               <span className="label"><span className={`prio ${p}`} style={{ height: 12, alignSelf: 'center' }} aria-hidden />{p}</span>
               <span className="value" style={{ display: 'block' }}>{r.overall.action_counts[p] ?? 0}</span>
             </div>
@@ -95,7 +95,7 @@ function Actions({ actions }: { actions: Action[] }) {
                   <span className={`chip ${a.priority === '필수' ? 'dark' : ''}`}>{a.priority}</span>
                   {a.needs_input && <span className="chip outline">값 입력 필요</span>}
                   {a.evidence_issue && <span className="chip outline" title={a.evidence_issue}>근거 확인 필요</span>}
-                  <span className="tiny" style={{ color: 'var(--muted-on-paper)', alignSelf: 'center' }}>{a.area}{a.check_ids.length ? ` · ${a.check_ids.join(', ')}` : ''}</span>
+                  <span className="tiny" style={{ color: 'var(--text-muted)', alignSelf: 'center' }}>{a.area}{a.check_ids.length ? ` · ${a.check_ids.join(', ')}` : ''}</span>
                 </div>
                 <div className="row-title">{a.title}</div>
                 {a.detail && <div className="row-sub"><Blanks text={a.detail} /></div>}
@@ -126,7 +126,7 @@ function ChecksSection({ r }: { r: AdReport }) {
         <details key={a.area} className="fold" open={(a.counts.위반 ?? 0) + (a.counts.확인필요 ?? 0) > 0}>
           <summary>
             {a.area}
-            <span className="tiny" style={{ color: 'var(--muted-on-paper)', fontWeight: 400 }}>
+            <span className="tiny" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
               {(['위반', '확인필요', '적합'] as const).filter(v => a.counts[v]).map(v => `${v} ${a.counts[v]}`).join(' · ')}
             </span>
           </summary>
@@ -143,7 +143,7 @@ function ChecksSection({ r }: { r: AdReport }) {
       )}
       {c && c.not_applicable.length > 0 && (
         <details className="fold">
-          <summary>검사 대상 아님 <span className="tiny" style={{ color: 'var(--muted-on-paper)', fontWeight: 400 }}>{c.not_applicable.length}개 · 상품 유형·매체상</span></summary>
+          <summary>검사 대상 아님 <span className="tiny" style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{c.not_applicable.length}개 · 상품 유형·매체상</span></summary>
           <div className="fold-body small">
             {c.not_applicable.map(n => <div key={n.check_id} style={{ padding: '4px 0' }}><b>{n.check_id}</b> {n.item} <span className="muted">· {n.area}</span></div>)}
           </div>
@@ -425,7 +425,7 @@ function TextSection({ t }: { t: TextFix }) {
         </div>
       ))}
       {t.skipped.length > 0 && (
-        <details className="inline"><summary style={{ color: 'var(--muted-on-ink)' }}>제안하지 않은 항목 {t.skipped.length}개</summary>
+        <details className="inline"><summary style={{ color: 'var(--text-muted)' }}>제안하지 않은 항목 {t.skipped.length}개</summary>
           <ul className="list tiny muted">{t.skipped.map((s, i) => <li key={i}>{s.check_id}: {s.reason}</li>)}</ul>
         </details>
       )}

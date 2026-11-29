@@ -1,22 +1,45 @@
-/* clearline 디자인 토큰 — 색·간격·글자 크기·모양을 여기에서만 정합니다. */
+/* clearline 디자인 토큰 — 색·간격·글자 크기·모양을 여기에서만 정합니다.
+   테마: 데스크톱 웹 우선 · 흰 배경. 화면 코드는 아래 '역할' 토큰만 씁니다. */
 :root {
-  /* 색 (브랜드 4색) */
-  --ink: #141518;        /* 배경·본문 */
-  --graphite: #6b6e74;   /* 보조 글씨 */
-  --paper: #e6e3dc;      /* 카드·밝은 면 */
-  --lime: #d4f25a;       /* 포인트: 고쳐야 할 고지 줄, 수정 후, 【 】 빈칸에만 */
+  /* ---------- 브랜드 4색 ---------- */
+  --brand-ink: #141518;        /* 본문 글자 · 주요 버튼 · 선택된 탭 · 활성 메뉴 */
+  --brand-graphite: #6b6e74;   /* 보조 글자 */
+  --brand-paper: #e6e3dc;      /* 구역·카드 바탕 (넓은 면에는 아래 밝은 단계로) */
+  --brand-lime: #d4f25a;       /* 포인트: 고쳐야 할 고지 줄, 수정 후 값·이미지·타임라인, '필수', 【 】
+                                  흰 배경에서는 글자색으로 쓰지 않고 형광펜 배경(잉크 글자)이나 굵은 테두리로만 */
 
-  /* 파생 색 (4색에서 만든 톤) */
-  --ink-2: #1d1e22;      /* 어두운 면 위의 한 단계 밝은 면 */
-  --ink-3: #2a2c31;      /* 구분선(어두운 면) */
-  --paper-2: #d6d2c9;    /* 카드 안 구분선·옅은 칩 */
-  --paper-3: #f1efea;    /* 카드 안 강조 면 */
-  --text-on-ink: var(--paper);
-  --text-on-paper: var(--ink);
-  --muted-on-paper: #5d6066;  /* 종이 위 보조 글씨 (흑연보다 조금 진하게: 명암비 확보) */
-  --muted-on-ink: #9a9ca1;    /* 잉크 위 보조 글씨 */
+  /* ---------- 역할 (배경·면) ---------- */
+  --bg: #ffffff;               /* 페이지 배경 */
+  --surface: #f8f7f4;          /* 카드·구역 바탕: 종이 30% + 흰색 70% (흑연 글자 대비 4.77:1) */
+  --surface-2: #f1f0ec;        /* 카드 안 강조 면·마우스 올림: 종이 55% */
+  --surface-strong: #e6e3dc;   /* 종이 그대로: 배지·칩·탭 바탕처럼 잉크 글자만 올라가는 작은 면 */
+  --line: #dadbdc;             /* 구분선: 흑연 25% */
+  --line-strong: #b5b7ba;      /* 입력창·표 머리 구분선: 흑연 50% */
 
-  /* 간격 (4px 단위) */
+  /* ---------- 역할 (글자) ---------- */
+  --text: var(--brand-ink);              /* 흰 배경 대비 18.26:1 */
+  --text-muted: var(--brand-graphite);   /* 흰 5.11:1 · surface 4.77:1 (종이 그대로 위에는 쓰지 않음) */
+  --text-muted-strong: #55585e;          /* 종이 그대로(surface-strong) 위 보조 글자: 5.38:1 */
+  --text-inverse: #ffffff;               /* 잉크 바탕 위 글자 */
+
+  /* ---------- 역할 (강조) ---------- */
+  --accent: var(--brand-lime);            /* 형광펜 배경 · 굵은 테두리 */
+  --accent-ink: var(--brand-ink);         /* 라임 위 글자 (14.47:1) */
+  --accent-edge: rgba(20, 21, 24, .55);   /* 흰 배경에서 라임 테두리·막대를 보이게 하는 잉크 외곽선 */
+  --primary: var(--brand-ink);            /* 주요 버튼·선택 탭·활성 메뉴 바탕 */
+  --primary-text: #ffffff;
+
+  /* 상태 배지 3종 (흰 배경에서 모양이 다름: 꽉 찬 잉크 / 잉크 테두리 / 종이 바탕) */
+  --status-fix-bg: var(--brand-ink);      --status-fix-text: #ffffff;
+  --status-review-bg: #ffffff;            --status-review-text: var(--brand-ink);  --status-review-border: var(--brand-ink);
+  --status-pass-bg: var(--brand-paper);   --status-pass-text: var(--brand-ink);
+  --status-none-text: var(--brand-graphite);
+
+  /* 자리표시 줄무늬 */
+  --ph-a: #ecebe6;
+  --ph-b: #f3f2ee;
+
+  /* ---------- 간격 (4px 단위) ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -26,16 +49,17 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
-  --gutter: 20px;          /* 화면 좌우 여백 */
-  --max-width: 640px;      /* 넓은 화면에서 가운데 정렬 폭 */
-  --bottom-bar: 88px;      /* 하단 고정 버튼 영역 높이 */
+  --gutter: 32px;          /* 화면 좌우 여백 */
+  --max-width: 1280px;     /* 데스크톱 최대 폭 (기준 폭 1280~1440px) */
+  --header-h: 64px;        /* 상단 고정 헤더 */
+  --bottom-bar: 0px;       /* 데스크톱에는 하단 고정 버튼 없음 */
 
-  /* 글자 */
+  /* ---------- 글자 ---------- */
   --font: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-  --fs-hero: 30px;
-  --fs-title: 24px;
+  --fs-hero: 32px;
+  --fs-title: 26px;
   --fs-h2: 20px;
-  --fs-h3: 17px;
+  --fs-h3: 16px;
   --fs-body: 15px;
   --fs-small: 13px;
   --fs-tiny: 12px;
@@ -44,10 +68,11 @@
   --fw-bold: 700;
   --fw-semi: 600;
 
-  /* 모양 */
-  --radius-card: 20px;
-  --radius-row: 14px;
+  /* ---------- 모양 ---------- */
+  --radius-card: 16px;
+  --radius-row: 10px;
   --radius-chip: 999px;
-  --radius-btn: 16px;
-  --tap: 52px;             /* 버튼 최소 높이 */
+  --radius-btn: 10px;
+  --tap: 40px;             /* 버튼·입력창 높이 (데스크톱) */
+  --shadow-card: 0 1px 2px rgba(20, 21, 24, .04);
 }

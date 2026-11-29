@@ -24,7 +24,7 @@ export default function Home() {
               <StatusBar counts={s.by_status} total={s.total} />
               <div className="stats" style={{ marginTop: 'var(--space-4)' }}>
                 {STATUSES.map(st => (
-                  <Link key={st} to={`/ads?status=${st}`} className="stat" style={{ textDecoration: 'none', background: 'var(--paper-3)' }}>
+                  <Link key={st} to={`/ads?status=${st}`} className="stat" style={{ textDecoration: 'none', background: 'var(--surface-2)' }}>
                     <span className="label"><StatusBadge status={st} /></span>
                     <span className="value" style={{ display: 'block' }}>{s.by_status[STATUS_LABEL[st]] ?? 0}</span>
                   </Link>

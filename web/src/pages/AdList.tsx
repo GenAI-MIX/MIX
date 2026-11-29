@@ -68,7 +68,7 @@ export default function AdList() {
                 <div className="body">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <StatusBadge status={a.status} label={a.status_label} />
-                    <span className="tiny muted" style={{ color: 'var(--muted-on-paper)' }}>{a.id} · {KIND_LABEL[a.kind]}</span>
+                    <span className="tiny muted" style={{ color: 'var(--text-muted)' }}>{a.id} · {KIND_LABEL[a.kind]}</span>
                   </div>
                   <div className="row-title">{a.brand ?? '브랜드 정보 없음'}</div>
                   <div className="meta">{a.product ?? '상품유형 미분류'}{a.display_decision ? ` · ${a.display_decision}` : ''}</div>
