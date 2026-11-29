@@ -19,6 +19,7 @@ from remedy.measure import analyze_block
 from remedy.render import Fonts, new_band, protected_rows, recolor, redistribute, retypeset, scale_visual
 from remedy.situation import classify, emphasis_colors, graphic_boxes, label as sit_label
 from remedy.verify import remeasure
+from remedy import vlm
 from remedy.viz import panel, panel_candidates
 
 CODE_DIR = Path(__file__).resolve().parent
@@ -52,14 +53,17 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
         t["font_key"] = font_key
     # 원문 문구 입력: inputs/notice_text/{ad_id}.txt (빈 줄로 문단 구분, 위에서부터 고지 문단 순서)
     ov = CODE_DIR / "inputs" / "notice_text" / f"{ad['ad_id']}.txt"
-    if ov.exists():
-        paras_ = [p_.strip() for p_ in ov.read_text(encoding="utf-8").split("\n\n") if p_.strip()]
+    vtext = vlm.notice_text(vlm.load(CODE_DIR / cfg["paths"]["vlm_dir"], ad["ad_id"])) if cfg["paths"].get("vlm_dir") else None
+    key_ = "text_override" if ov.exists() else "text_fallback"   # VLM 문구는 원본 글자 재배치가 안 될 때만 씀
+    if ov.exists() or vtext:
+        raw_ = ov.read_text(encoding="utf-8") if ov.exists() else vtext
+        paras_ = [p_.strip() for p_ in raw_.split("\n\n") if p_.strip()]
         tg = sorted([t for t in dg.get("targets", []) if t["action"] == "retypeset"], key=lambda t: t["bbox"][1])
         if len(paras_) == len(tg):
             for t, p_ in zip(tg, paras_):
-                t["text_override"] = p_
+                t[key_] = p_
         elif tg:
-            max(tg, key=lambda t: len(t["blocks"]))["text_override"] = "\n\n".join(paras_)
+            max(tg, key=lambda t: len(t["blocks"]))[key_] = "\n\n".join(paras_)
     blocks = {b["id"]: b for b in ad["ocr_blocks"]}
     judge = load_judge(judge_dir, ad["ad_id"], cfg["paths"].get("judge_model")) if judge_dir else None
     sug = load_suggest(CODE_DIR / cfg["paths"]["suggest_dir"], ad["ad_id"]) if judge and cfg["paths"].get("suggest_dir") else None
@@ -88,6 +92,11 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     ys_ = [blocks[i]["bbox"][1] for i in fix_ids] or [int(0.8 * Hh)]
     ye_ = [blocks[i]["bbox"][3] for i in fix_ids] or [Hh]
     gfx = graphic_boxes(np.asarray(orig), ad, [0, max(0, min(ys_) - int(0.18 * Hh)), Ww, min(Hh, max(ye_) + int(0.06 * Hh))], fix_ids)
+    # VLM 결과가 있으면 얼굴·제품·로고 같은 핵심 요소도 보호 (공간 확보·배치·최종 검사)
+    vres = vlm.load(CODE_DIR / cfg["paths"]["vlm_dir"], ad["ad_id"]) if cfg["paths"].get("vlm_dir") else None
+    vboxes = vlm.protected_boxes(vres, Ww, Hh)
+    gfx += vboxes
+    rec["vlm"] = {"used": vres is not None, "protected": len(vboxes)}
 
     def build(mode):
         """모든 고칠 문단을 아래에서 위로 처리. mode: tight(A) / keep(B·C, 일단 늘린 뒤 규격 복원)."""
@@ -389,7 +398,7 @@ def grade_of(best, ad, orig, blocks, fix_ids):
     steps = best.get("steps", [])
     rewrote = [s for s in steps if s.get("font")]
     if rewrote:
-        if any(s.get("text_source") == "OCR" for s in rewrote):
+        if any(s.get("text_source") in ("OCR", "VLM 문구") for s in rewrote):
             confs = [blocks[i].get("conf") or 0 for i in fix_ids if i in blocks]
             if not confs or min(confs) < 0.97:
                 reasons.append("고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요")

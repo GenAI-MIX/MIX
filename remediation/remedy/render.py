@@ -310,12 +310,13 @@ def extract_words(img, line_bbox, h0):
 
 def split_word(w, max_w):
     """한 조각이 줄 폭보다 넓으면 글자 사이(빈 세로줄)에서 나눔."""
+    max_w = max(8, max_w)
     out, cur = [], w
     while cur["a"].shape[1] > max_w:
         colsum = cur["a"].sum(axis=0)
         thr = 0.04 * colsum.max()
         cand = [x for x in range(int(max_w * 0.5), int(max_w)) if colsum[x] <= thr]
-        cut = cand[-1] if cand else int(max_w)
+        cut = max(2, cand[-1] if cand else int(max_w))     # 폭이 아주 좁아도 최소 2px씩 (무한 반복 방지)
         out.append({"a": cur["a"][:, :cut], "c": cur["c"][:, :cut], "pad": cur["pad"]})
         cur = {"a": cur["a"][:, cut:], "c": cur["c"][:, cut:], "pad": cur["pad"]}
     out.append(cur)
@@ -419,7 +420,8 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     new_h = target["target_h_px"]
     font = fonts.font_for(weight, new_h)
     # 원문 문구가 입력돼 있으면 OCR 대신 그 문구로 (줄바꿈은 원문 그대로)
-    src_lines = target["text_override"].split("\n") if target.get("text_override") else [l["text"] for l in lines]
+    src_text = target.get("text_override") or (target.get("text_fallback") if words_by_line is None else None)
+    src_lines = src_text.split("\n") if src_text else [l["text"] for l in lines]
     text_lines = [t for l in src_lines for t in wrap(l, font, avail_r - avail_l)]
     if words_by_line is not None:
         # 원래 줄이 그대로 들어가면 원래 줄 구조 유지, 아니면 단어 조각을 이어서 다시 흘림
@@ -472,7 +474,8 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         band_bottom = yb
     need = top + block_h - limit
     grow = 0
-    info = {"text_source": "원문 입력" if target.get("text_override") else ("원본 글자 그대로" if words_by_line is not None else "OCR"), "font": fonts.name(weight), "align": align, "lines": len(text_lines), "orig_lines": len(lines),
+    info = {"text_source": "원문 입력" if target.get("text_override") else ("원본 글자 그대로" if words_by_line is not None
+                                                                     else ("VLM 문구" if target.get("text_fallback") else "OCR")), "font": fonts.name(weight), "align": align, "lines": len(text_lines), "orig_lines": len(lines),
             "size_factor": round(new_h / h0, 2), "level": "L2"}
     if new_h / h0 > ladder["max_size_factor"]:
         info["level"] = "L4"   # 원래 디자인이 감당할 수 없는 확대 — 자동안은 참고용, 디자이너 검토
