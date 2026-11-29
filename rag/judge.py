@@ -353,13 +353,23 @@ SYSTEM = '''당신은 한국 금융광고 사전 심의를 돕는 검토자입�
  "summary": "이 묶음의 판단 요약 1~2문장"}'''
 
 
+# 근거 카드 없이 판정할 때(평가용 기준 시스템 'RAG 제외', judge_ad(use_cards=False)) 쓰는 시스템 프롬프트: 규칙 3·4만 다름
+SYSTEM_NO_CARDS = SYSTEM.replace(
+    '광고 정보, 검사 항목, 규정 카드를 받아 항목마다 판정합니다.', '광고 정보와 검사 항목을 받아 항목마다 판정합니다. 규정 카드는 주어지지 않습니다.').replace(
+    '3. 근거는 반드시 아래 "규정 카드" 중에서만 고르고 card_ids에 카드 ID를 적습니다.',
+    '3. 근거는 검사 항목의 "법 기준"과 알고 있는 법령·규정에서 찾고, card_ids에는 근거 조항을 "법령명 제N조" 형식으로 적습니다.').replace(
+    '4. quote에는 근거 카드 본문에 실제로 있는 문장을 한 글자도 바꾸지 말고 그대로 옮깁니다(40~150자). 없는 문장을 만들지 마세요.',
+    '4. quote에는 근거 조항의 문장을 알고 있는 그대로 옮깁니다(40~150자). 모르면 빈 문자열("")로 두고, 없는 문장을 만들지 마세요.')
+assert SYSTEM_NO_CARDS.count('규정 카드') == 1
+
+
 def card_block(cid, maxlen=1500):
     c = card_by_id.loc[cid]
     body = c['본문'] if len(c['본문']) <= maxlen else c['본문'][:maxlen] + '…(이하 생략)'
     return f"### {cid} | {c['문서명']} {c['조']} {c['조 제목']} | 상품유형: {c['상품유형']}\n{body}"
 
 
-def build_prompt(ad_info, rows, codes, card_ids):
+def build_prompt(ad_info, rows, codes, card_ids, use_cards=True):
     items = []
     for _, r in rows.iterrows():
         it = {'check_id': r['check_id'], '검사 항목': r['item'], '법 기준': r['law'], '우리 서비스 기준': r['our_rule'],
@@ -369,7 +379,7 @@ def build_prompt(ad_info, rows, codes, card_ids):
         items.append(it)
     return ('# 광고 정보\n' + json.dumps(ad_info, ensure_ascii=False, indent=1) +
             '\n\n# 검사 항목\n' + json.dumps(items, ensure_ascii=False, indent=1) +
-            '\n\n# 규정 카드\n' + '\n\n'.join(card_block(c) for c in card_ids) +
+            ('\n\n# 규정 카드\n' + '\n\n'.join(card_block(c) for c in card_ids) if use_cards else '') +
             '\n\n위 검사 항목 전부에 대해 JSON으로 답하세요.')
 
 # ---------- 8. LLM 호출 ----------
@@ -479,9 +489,10 @@ def reapply_post_rules(ad_id, model, out_dir=None):
     return log
 
 
-def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, return_record=False):
+def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, return_record=False, use_cards=True):
     """광고 1건 판정. 결과 표(DataFrame)를 돌려주고 out_dir(기본 rag/outputs)에 .json·.csv로 저장.
-    return_record=True면 (표, 저장한 JSON 내용)을 돌려줍니다."""
+    return_record=True면 (표, 저장한 JSON 내용)을 돌려줍니다.
+    use_cards=False: 근거 카드 검색·제공 없이 판정 (평가용 기준 시스템 'RAG 제외'). 나머지 단계는 같음"""
     out_dir = Path(out_dir) if out_dir else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     ad = load_ad(ad_id)
@@ -499,10 +510,11 @@ def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, r
         rows = rows[(rows['mode'] != 'code') | rows['check_id'].isin(codes)]
         if rows.empty:
             continue
-        ids = retrieve(rows, ptype)
+        ids = retrieve(rows, ptype) if use_cards else []
         retrieved[g] = ids
-        prompt = build_prompt(info, rows, codes, ids)
-        out, u = call_llm(provider, SYSTEM, prompt, model)
+        prompt = build_prompt(info, rows, codes, ids, use_cards)
+        system = SYSTEM if use_cards else SYSTEM_NO_CARDS
+        out, u = call_llm(provider, system, prompt, model)
         usage.append(u); summaries[g] = out.get('summary', '')
         got = {it.get('check_id'): it for it in out.get('items', [])}
         # 위반 재확인(자기 일관성): LLM이 판정한 위반이 있으면 같은 프롬프트로 한 번 더 묻고, 2차도 위반일 때만 유지
@@ -510,7 +522,7 @@ def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, r
                    and (got.get(cid) or {}).get('verdict') == '위반']
         second = {}
         if llm_vio:
-            out2, u2 = call_llm(provider, SYSTEM, prompt, model)
+            out2, u2 = call_llm(provider, system, prompt, model)
             usage.append(u2)
             got2 = {it.get('check_id'): it for it in out2.get('items', [])}
             second = {cid: (got2.get(cid) or {}).get('verdict', '응답없음') for cid in llm_vio}
@@ -550,7 +562,7 @@ def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, r
     res = res.reindex(columns=RESULT_COLUMNS).fillna('')
     tok = (sum(u['input_tokens'] for u in usage), sum(u['output_tokens'] for u in usage))
     record = {'ad_id': ad_id, 'product': ptype, 'product_by': by, 'product_reason': pinfo['reason'],
-              'product_keywords': pinfo['keywords'], 'media': media,
+              'product_keywords': pinfo['keywords'], 'media': media, 'use_cards': use_cards,
               'model': usage[0]['model'] if usage else (model or MODELS[provider]), 'tokens': tok, 'llm_calls': len(usage),
               'recheck_calls': len({r['group'] for r in rechecks}),
               'rechecks': rechecks, 'post_rules': post_log, 'summaries': summaries, 'retrieved_cards': retrieved,
