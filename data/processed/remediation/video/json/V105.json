@@ -1,7 +1,7 @@
 {
   "ad_id": "V105",
-  "decision": "디자이너 검토",
-  "note": "처리 오류: 'NoneType' object is not iterable",
+  "product": "예금성",
+  "judge_model": "gpt-6-luna",
   "checks_before": [
     {
       "id": "A2",
@@ -22,10 +22,11 @@
     {
       "id": "A5",
       "name": "노출 비율",
-      "value": 0.24,
+      "value": null,
       "threshold": 0.333,
       "op": ">=",
-      "ok": false
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
     },
     {
       "id": "A6",
@@ -43,5 +44,288 @@
       "op": ">=",
       "ok": true
     }
-  ]
+  ],
+  "content_add": [
+    {
+      "check_id": "B1",
+      "item": "설명서·약관을 읽어볼 것 권유",
+      "verdict": "위반",
+      "text": "※ 계약 체결 전 금융상품설명서 및 약관을 반드시 읽어보시기 바랍니다.",
+      "placeholder": false,
+      "reason": "광고 문구에 금융상품 설명서나 약관을 읽어볼 것을 권유하는 내용이 없습니다. 예금성 상품 광고에 포함되어야 하는 사항이므로 위반입니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "L-22-3"
+      ]
+    },
+    {
+      "check_id": "B5",
+      "item": "충분한 설명을 받을 권리",
+      "verdict": "확인필요",
+      "text": "※ 금융소비자는 해당 상품에 대하여 금융회사로부터 충분한 설명을 받을 권리가 있습니다.",
+      "placeholder": false,
+      "reason": "광고 문구에서 ‘충분한 설명을 받을 권리’ 또는 ‘투자 전 설명 청취’ 내용을 확인할 수 없습니다. 시행령상 광고 매체나 시간 제약에 따라 생략될 수 있어 확인이 필요합니다.",
+      "evidence_issue": null,
+      "card_ids": [
+        "E-18-3",
+        "E-18-4"
+      ]
+    }
+  ],
+  "content_flag": [],
+  "decision": "디자이너 검토",
+  "grade": null,
+  "grade_reasons": [],
+  "checks_after": [
+    {
+      "id": "A2",
+      "name": "명암비",
+      "value": 2.93,
+      "threshold": 3.0,
+      "op": ">=",
+      "ok": false
+    },
+    {
+      "id": "A4",
+      "name": "헤드라인 대비",
+      "value": null,
+      "threshold": 0.1,
+      "op": ">=",
+      "ok": null
+    },
+    {
+      "id": "A5",
+      "name": "노출 비율",
+      "value": null,
+      "threshold": 0.333,
+      "op": ">=",
+      "ok": null,
+      "note": "투자성 상품이 아니라 적용하지 않음 (05와 같음)"
+    },
+    {
+      "id": "A6",
+      "name": "초당 글자 수",
+      "value": 11.9,
+      "threshold": 197,
+      "op": "<=",
+      "ok": true
+    },
+    {
+      "id": "A7",
+      "name": "글자 크기(pt)",
+      "value": 14.51,
+      "threshold": 5.06,
+      "op": ">=",
+      "ok": true
+    }
+  ],
+  "steps": [
+    {
+      "card": 8,
+      "text_source": "원본 글자 그대로",
+      "font": "Noto Sans KR Bold (표준 고딕)",
+      "h_before_px": 12.0,
+      "h_after_px": 12.0,
+      "size_factor": 1.0,
+      "lines": 6,
+      "fg": [
+        169,
+        174,
+        174
+      ],
+      "ink": [
+        169,
+        174,
+        174
+      ],
+      "ink_how": "글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
+      "center": false,
+      "static_bg": false,
+      "ext_ink_how": [],
+      "window_before": [
+        9.0,
+        13.8
+      ],
+      "windows_added": [],
+      "frame_fix": true,
+      "fail": [
+        "어느 자리에 두어도 다른 글자와 겹침"
+      ]
+    }
+  ],
+  "edit_sheet": [
+    "자막 8: 글자 12→12px(×1.0) Noto Sans KR Bold (표준 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+  ],
+  "fails": [
+    "자막 8: 어느 자리에 두어도 다른 글자와 겹침"
+  ],
+  "measured": [
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        40,
+        407,
+        320,
+        428
+      ],
+      "ink_h_px": 11,
+      "fg_rgb": [
+        164,
+        169,
+        170
+      ],
+      "bg_rgb": [
+        82,
+        88,
+        89
+      ],
+      "contrast_ratio": 3.05,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        41,
+        423,
+        290,
+        444
+      ],
+      "ink_h_px": 11,
+      "fg_rgb": [
+        165,
+        171,
+        170
+      ],
+      "bg_rgb": [
+        77,
+        82,
+        82
+      ],
+      "contrast_ratio": 3.41,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        38,
+        331,
+        392,
+        351
+      ],
+      "ink_h_px": 12,
+      "fg_rgb": [
+        169,
+        174,
+        174
+      ],
+      "bg_rgb": [
+        89,
+        94,
+        94
+      ],
+      "contrast_ratio": 2.93,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        38,
+        347,
+        98,
+        366
+      ],
+      "ink_h_px": 12,
+      "fg_rgb": [
+        169,
+        174,
+        174
+      ],
+      "bg_rgb": [
+        84,
+        91,
+        94
+      ],
+      "contrast_ratio": 3.08,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        38,
+        362,
+        386,
+        382
+      ],
+      "ink_h_px": 12,
+      "fg_rgb": [
+        169,
+        174,
+        174
+      ],
+      "bg_rgb": [
+        83,
+        89,
+        92
+      ],
+      "contrast_ratio": 3.17,
+      "contrast_conf": "high"
+    },
+    {
+      "card": 8,
+      "t": 13.1,
+      "where": "원래 구간",
+      "bbox": [
+        38,
+        379,
+        211,
+        398
+      ],
+      "ink_h_px": 12,
+      "fg_rgb": [
+        169,
+        174,
+        174
+      ],
+      "bg_rgb": [
+        81,
+        87,
+        90
+      ],
+      "contrast_ratio": 3.27,
+      "contrast_conf": "high"
+    }
+  ],
+  "windows_before": {
+    "0": [
+      9.0,
+      13.8
+    ]
+  },
+  "windows_after": [
+    [
+      9.0,
+      13.8
+    ]
+  ],
+  "frames": [
+    {
+      "card": 8,
+      "where": "원래 구간",
+      "t": 13.1,
+      "before": "data/processed/remediation/video/frames/V105_c8_orig_13.1s_before.jpg",
+      "after": null
+    }
+  ],
+  "hold": null,
+  "fixed_video": null
 }

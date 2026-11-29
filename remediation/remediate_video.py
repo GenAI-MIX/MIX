@@ -18,7 +18,7 @@ from remedy.diagnose import is_logo
 from remedy.measure import analyze_block
 from remedy.render import Fonts
 from remedy.content import load_judge, load_suggest, plan as content_plan
-from remedy.video import CardFix, checks, free_windows, grab, hold_plan, plan_timeline, render_video, union_len
+from remedy.video import CardFix, checks, free_windows, grab, hold_plan, inpaint_rect, plan_timeline, render_video, residual_ratio, union_len
 
 CODE_DIR = Path(__file__).resolve().parent
 PHRASES = yaml.safe_load(open(CODE_DIR / "rules" / "phrases.yaml", encoding="utf-8"))
@@ -159,12 +159,12 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
             png = tmp / f"{ad['ad_id']}_c{c['id']}_ext_{off[0]}_{off[1]}.png"
             lay.save(png)
             overlays.append((png, segs_))
-        if frame_fix and not static:
+        if frame_fix and not static and not f.keep_orig:
             blurs.append((f.orig_rect, [orig_win]))
         f.info["ext_ink_how"] = sorted(set(ext_notes))
         fixes.append({"card": c, "fix": f, "orig": orig_win, "new": new_win, "frame_fix": frame_fix,
                       "hold": (hold[0], c["t_start"]) if hold and orig_win[0] == hold[0] else None,
-                      "ext": ext_wins, "frame": frame, "hl": hl})
+                      "ext": ext_wins, "frame": frame, "hl": hl, "orig_boxes": [b["bbox"] for b in blocks]})
         steps.append({**f.info, "window_before": orig_win, "windows_added": ext_wins, "frame_fix": frame_fix,
                       "fail": f.fail})
     if not overlays and not hold:
@@ -187,9 +187,7 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
         fr_ = grab(src, st, tmp / "c.png").convert("RGBA")
         for rect, wins in blurs:
             if on(t, wins):
-                x0_, y0_, x1_, y1_ = [int(max(0, v)) for v in rect]
-                reg_ = fr_.crop((x0_, y0_, x1_, y1_)).filter(ImageFilter.GaussianBlur(max(2, (y1_ - y0_) // 6)))
-                fr_.paste(reg_, (x0_, y0_))
+                fr_ = inpaint_rect(fr_, rect, feather=0)      # 렌더(delogo)와 같은 방식
         for ov, wins in ov_imgs:
             if on(t, wins):
                 fr_.alpha_composite(ov)
@@ -217,6 +215,17 @@ def fix_video(ad, root, cfg, fonts, mcfg, out, tmp, render=False):
         for label, t, dx_, dy_ in times:
             fr = compose(t)
             org = grab(src, t, tmp / f"{ad['ad_id']}_o{cid}_{t:.1f}.png")
+            if label == "원래 구간" and fx.get("orig_boxes") and not fx["fix"].keep_orig:
+                # 품질 검사: 새 글자가 덮지 않은 원래 글자 자리에 획이 남았는지 (수정 전 대비 가장자리 세기)
+                # 비교 기준은 수정 화면이 실제로 쓴 원본 프레임 (엔드카드를 당긴 구간은 뒤 프레임을 씀)
+                st_ = t
+                if hold and hold[0] <= t < hold[0] + hold[1]:
+                    st_ = hold[0] + hold[1] + 0.02
+                org_s = org if st_ == t else grab(src, st_, tmp / f"{ad['ad_id']}_r{cid}.png")
+                rr = residual_ratio(org_s, fr, fx["orig_boxes"], fx["fix"].boxes)
+                fx["fix"].info["residual_ratio"] = rr
+                if rr is not None and rr > 0.45:
+                    fails.append(f"자막 {cid}: 원래 작은 글자 흔적이 남음 (획 세기 {rr:.0%}) — 지운 자리 확인 필요")
             tag = f"{ad['ad_id']}_c{cid}_{'orig' if label == '원래 구간' else 'ext'}_{t:.1f}s"
             org.save(out / "frames" / f"{tag}_before.jpg", quality=90)
             fr.save(out / "frames" / f"{tag}_after.jpg", quality=90)

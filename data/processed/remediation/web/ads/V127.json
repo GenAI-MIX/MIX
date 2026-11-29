@@ -21,7 +21,7 @@
    "threshold": 3.0,
    "op": ">=",
    "before": 2.35,
-   "after": null,
+   "after": 2.74,
    "pass_before": false,
    "pass_after": false
   },
@@ -32,7 +32,7 @@
    "threshold": 0.1,
    "op": ">=",
    "before": 0.463,
-   "after": null,
+   "after": 0.463,
    "pass_before": true,
    "pass_after": true
   },
@@ -43,7 +43,7 @@
    "threshold": 0.333,
    "op": ">=",
    "before": 0.481,
-   "after": null,
+   "after": 0.481,
    "pass_before": true,
    "pass_after": true
   },
@@ -54,7 +54,7 @@
    "threshold": 197,
    "op": "<=",
    "before": 17.6,
-   "after": null,
+   "after": 17.6,
    "pass_before": true,
    "pass_after": true
   },
@@ -65,7 +65,7 @@
    "threshold": 5.06,
    "op": ">=",
    "before": 10.99,
-   "after": null,
+   "after": 9.23,
    "pass_before": true,
    "pass_after": true
   }
@@ -73,15 +73,29 @@
  "timeline": {
   "duration": 15.015,
   "required_seconds": 5.0,
-  "before": [],
-  "after": [],
+  "before": [
+   {
+    "start": 7.8,
+    "end": 15.02,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 7.8,
+    "end": 15.02,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
   "after_applied": false
  },
  "keyframes": [
   {
    "t": 11.7,
    "segment_kind": "original",
-   "label": "11.7초 · 원래 고지",
+   "label": "11.7초 · 원래 구간",
    "before": {
     "src": "data/processed/remediation/web/img/V127/f0_before.jpg",
     "w": 1600,
@@ -91,16 +105,48 @@
    "after": null,
    "boxes": [
     [
-     380,
-     872,
-     1542,
-     1023
+     543,
+     766,
+     1379,
+     804
+    ],
+    [
+     439,
+     807,
+     1482,
+     845
+    ],
+    [
+     400,
+     848,
+     1521,
+     886
+    ],
+    [
+     738,
+     889,
+     1184,
+     927
+    ],
+    [
+     803,
+     941,
+     1118,
+     975
+    ],
+    [
+     599,
+     982,
+     1323,
+     1017
     ]
    ]
   }
  ],
- "edit_steps": [],
+ "edit_steps": [
+  "자막 7: 글자 25→25px(×1.0) Gothic A1 Regular (정갈한 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)"
+ ],
  "why_not": [
-  "처리 오류: 'NoneType' object is not iterable"
+  "자막 7: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음"
  ]
 }

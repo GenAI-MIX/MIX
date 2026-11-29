@@ -21,9 +21,9 @@
    "threshold": 3.0,
    "op": ">=",
    "before": 1.8,
-   "after": null,
+   "after": 3.21,
    "pass_before": false,
-   "pass_after": false
+   "pass_after": true
   },
   {
    "id": "A4",
@@ -32,9 +32,9 @@
    "threshold": 0.1,
    "op": ">=",
    "before": 0.065,
-   "after": null,
+   "after": 0.107,
    "pass_before": false,
-   "pass_after": false
+   "pass_after": true
   },
   {
    "id": "A5",
@@ -43,7 +43,7 @@
    "threshold": 0.333,
    "op": ">=",
    "before": 0.679,
-   "after": null,
+   "after": 0.679,
    "pass_before": true,
    "pass_after": true
   },
@@ -54,7 +54,7 @@
    "threshold": 197,
    "op": "<=",
    "before": 96.4,
-   "after": null,
+   "after": 96.4,
    "pass_before": true,
    "pass_after": true
   },
@@ -65,7 +65,7 @@
    "threshold": 5.06,
    "op": ">=",
    "before": 5.28,
-   "after": null,
+   "after": 7.47,
    "pass_before": true,
    "pass_after": true
   }
@@ -73,15 +73,65 @@
  "timeline": {
   "duration": 15.015,
   "required_seconds": 5.0,
-  "before": [],
-  "after": [],
+  "before": [
+   {
+    "start": 0.0,
+    "end": 5.1,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 3.3,
+    "end": 4.5,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 5.1,
+    "end": 10.2,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 6.4,
+    "end": 7.5,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 0.0,
+    "end": 5.1,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 3.3,
+    "end": 4.5,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 5.1,
+    "end": 10.2,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 6.4,
+    "end": 7.5,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
   "after_applied": false
  },
  "keyframes": [
   {
    "t": 1.0,
    "segment_kind": "original",
-   "label": "1.0초 · 원래 고지",
+   "label": "1.0초 · 원래 구간",
    "before": {
     "src": "data/processed/remediation/web/img/V108/f0_before.jpg",
     "w": 1600,
@@ -91,16 +141,105 @@
    "after": null,
    "boxes": [
     [
-     67,
-     995,
-     1852,
-     1040
+     107,
+     925,
+     1811,
+     967
+    ],
+    [
+     107,
+     961,
+     1811,
+     1003
+    ],
+    [
+     701,
+     996,
+     1217,
+     1038
+    ]
+   ]
+  },
+  {
+   "t": 3.0,
+   "segment_kind": "original",
+   "label": "3.0초 · 원래 구간",
+   "before": {
+    "src": "data/processed/remediation/web/img/V108/f1_before.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "after": null,
+   "boxes": [
+    [
+     163,
+     927,
+     1752,
+     961
+    ],
+    [
+     66,
+     1006,
+     1849,
+     1039
+    ]
+   ]
+  },
+  {
+   "t": 7.4,
+   "segment_kind": "original",
+   "label": "7.4초 · 원래 구간",
+   "before": {
+    "src": "data/processed/remediation/web/img/V108/f2_before.jpg",
+    "w": 1600,
+    "h": 900,
+    "scale": 0.83333
+   },
+   "after": null,
+   "boxes": [
+    [
+     62,
+     904,
+     1856,
+     933
+    ],
+    [
+     62,
+     929,
+     1484,
+     958
+    ],
+    [
+     62,
+     963,
+     515,
+     988
+    ],
+    [
+     62,
+     988,
+     787,
+     1013
+    ],
+    [
+     62,
+     1013,
+     744,
+     1041
     ]
    ]
   }
  ],
- "edit_steps": [],
+ "edit_steps": [
+  "자막 0: 글자 17→28px(×1.63) Noto Sans KR Bold (표준 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움",
+  "자막 2: 글자 17→21px(×1.25) Noto Sans KR Bold (표준 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로)",
+  "자막 6: 글자 18→18px(×1.0) Pretendard Bold (모던 고딕), 글자에 얇은 외곽선 (방송 자막 방식, 배경은 그대로), 움직이는 배경이라 원래 작은 글자 자리는 블러로 지움"
+ ],
  "why_not": [
-  "처리 오류: 'NoneType' object is not iterable"
+  "자막 0: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음",
+  "자막 2: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음",
+  "자막 6: 원래 고지 형태(아래·위 띠, 원래 폭)를 지키면서 기준 크기로 넣을 자리가 없음",
+  "자막 2: 원래 작은 글자 흔적이 남음 (획 세기 106%) — 지운 자리 확인 필요"
  ]
 }

@@ -5,6 +5,7 @@
   아래 기준선은 그대로 두고 위로 키움. 글자색은 그대로, 명암비가 모자라면 배경과 같은 색조의 띠를 깔아 해결
 - ffmpeg overlay로 실제 수정 영상(mp4)을 만들고, 그 영상에서 프레임을 뽑아 다시 잰다
 """
+import re
 import subprocess
 from pathlib import Path
 
@@ -124,7 +125,14 @@ class CardFix:
         wl = [extract_words(img, l["bbox"], h0) for l in lines] if h0 >= 8 and h_target / h0 <= 2.4 else [None]
         self.pixel = all(w is not None for w in wl)
         sc = h_target / h0
+        if self.pixel:
+            # 사진 위 글자는 알파에 배경 결이 옅게 묻음 → 그대로 붙이면 글자 주변에 밝은 상자가 보임. 옅은 알파는 버림
+            for ws in wl:
+                for w in ws:
+                    w["a"] = np.clip((w["a"] - 0.2) / 0.8, 0, 1)
         words_by_line = [[scale_word(w, sc) for w in ws] for ws in wl] if self.pixel else None
+        # 크기를 바꿀 필요가 없으면(명암·문구 추가만) 원래 글자는 지우지도 옮기지도 않음 → 원래 자리 그대로, 외곽선·추가 문구만 얹음
+        self.keep_orig = bool(self.pixel and abs(sc - 1) < 0.06)
         if self.pixel:
             fg = ink_color([w for ws in words_by_line for w in ws])
             ext_ = [np.nonzero(w["a"].max(axis=1) > 0.3)[0] for ws in words_by_line for w in ws]
@@ -135,11 +143,12 @@ class CardFix:
             if ext_:
                 pitch = max(pitch, 1.12 * float(max(ext_)))      # 가장 큰 글자(굵은 줄 포함)도 겹치지 않게
         wsp = 0.3 * h_target
-        extra_lines = list(extra)
+        # 덧붙이는 문구: 【 】는 글꼴마다 옆 여백이 커서 벌어져 보임 → [ ], 겹친 공백 정리 (이미지와 같은 규칙)
+        extra_lines = [re.sub(r"\s+", " ", e.replace("【", "[").replace("】", "]")).strip() for e in extra]
 
         def layout(width):
             if self.pixel:
-                wbl = [[p_ for w in ws for p_ in split_word(w, width)] for ws in words_by_line]
+                wbl = [[p_ for w in ws for p_ in (split_word(w, width) or [w])] for ws in words_by_line]
                 widths = [sum(w["a"].shape[1] for w in ws) + wsp * (len(ws) - 1) for ws in wbl]
                 if max(widths) <= width * 1.03:      # 원래 줄이 들어가면 줄바꿈을 바꾸지 않음
                     tl = [("px", ws) for ws in wbl]
@@ -156,8 +165,8 @@ class CardFix:
             else:
                 # 글머리표 목록이면 원래 줄 구조를 지킴 (항목마다 줄바꿈)
                 tl = [t for l in lines for t in wrap(l["text"], font, width)] if bullet else wrap(text, font, width)
-            tl = tl + [t for e in extra_lines for t in wrap(e, font, width)]
-            return tl, pitch * (len(tl) - 1) + h_target * 1.45
+            ex_ = [t for e in extra_lines for t in wrap(e, font, width)]
+            return tl + ex_, pitch * (len(tl) + len(ex_) - 1) + h_target * 1.45 + (0.5 * h_target if ex_ and tl else 0)
 
         def span(t_, b_, cx_):
             rowo = [o for o in obstacles if o[1] < b_ + gap / 2 and o[3] > t_ - gap / 2]
@@ -212,6 +221,32 @@ class CardFix:
             # 형태를 지키는 자리가 없음 → 원래 자리·폭 그대로 (결과로 내보내지 않고 디자이너 검토)
             tl, bh = layout(x1 - x0)
             chosen = last or (x0, x1, tl, y1 - bh, y1)
+        if self.keep_orig:
+            # 원래 줄 그대로(원래 x·y), 추가 문구는 마지막 줄 아래에 같은 간격으로
+            tl0 = [("px", ws, l["bbox"][0], l["bbox"][1]) for ws, l in zip(words_by_line, lines)]
+            ext_tl = [t for e in extra_lines for t in wrap(e, font, max(x1 - x0, 0.6 * W))]
+            # 원래 마지막 줄의 실제 글자 아래끝 (검출 상자보다 아래로 내려가는 받침·괄호 포함)
+            ylast = lines[-1]["bbox"][1] + max([int((w["a"].max(axis=1) > 0.3).nonzero()[0].max()) + 1 - w["pad"]
+                                                for w in words_by_line[-1] if (w["a"].max(axis=1) > 0.3).any()] or [h0])
+            self.y_last = max(y1, ylast)
+            gap_k = 0.5 * h_target + max(pitch - h_target, 0.3 * h_target)     # 원래 마지막 줄과 띄움
+            top_k, bot_k = y0, self.y_last + gap_k + pitch * max(0, len(ext_tl) - 1) + 1.3 * h_target if ext_tl else y1
+            clash = any(o[3] > y1 and o[1] < bot_k and o[0] < x1 and o[2] > x0 for o in obstacles)
+            self.extra_above = False
+            if bot_k <= H * 0.985 and not clash:
+                chosen = (x0, max(x1, x0 + 0.6 * W) if ext_tl else x1, tl0 + ext_tl, top_k, bot_k)
+                self.shape_fail = False
+            else:
+                # 아래에 자리가 없으면 원래 고지 바로 위에 덧붙임 (원래 글자는 그대로 — 지우면 사진 위에 얼룩진 띠가 생김)
+                top_a = y0 - gap_k - pitch * max(0, len(ext_tl) - 1) - 1.3 * h_target
+                clash_a = any(o[1] < y0 and o[3] > top_a and o[0] < x1 and o[2] > x0 for o in obstacles)
+                if ext_tl and top_a >= 0.03 * H and not clash_a:
+                    chosen = (x0, max(x1, x0 + 0.6 * W), tl0 + ext_tl, top_a, y1)
+                    self.shape_fail = False
+                    self.extra_above = True
+                    self.y_above = top_a
+                else:
+                    self.keep_orig = False
         avail_l, avail_r, text_lines, top, bottom = chosen
         self.placement = ("원래 자리" if abs(bottom - y1) < 2 and abs((avail_l + avail_r) / 2 - (x0 + x1) / 2) < 2
                           else "자리 조정 (겹침 피함)")
@@ -241,6 +276,14 @@ class CardFix:
         for i, t in enumerate(text_lines):
             if isinstance(t, tuple):
                 tw = sum(w["a"].shape[1] for w in t[1]) + wsp * (len(t[1]) - 1)
+                if len(t) == 4:                          # 원래 자리 그대로
+                    x, y = t[2], t[3]
+                    xs_ = [w["xa"] for w in t[1] if w.get("xa") is not None]
+                    xe_ = [w["xa"] + w["a"].shape[1] for w in t[1] if w.get("xa") is not None]
+                    bx0, bx1 = (min(xs_), max(xe_)) if xs_ else (x, x + tw)
+                    rows.append((x, y, t))
+                    boxes.append([int(bx0) - 2, int(y) - 3, int(bx1) + 2, int(y + h_target * 1.3) + 3])
+                    continue
                 x = (avail_l + avail_r - tw) / 2 if center else avail_l
                 y = top + i * pitch                      # 글자 윗선
                 rows.append((x, y, t))
@@ -249,11 +292,23 @@ class CardFix:
             tw = font.getlength(t)
             x = (avail_l + avail_r - tw) / 2 if center else avail_l
             y = top + i * pitch - asc
+            if not self.keep_orig and any(isinstance(t_, tuple) for t_ in text_lines[:i]):
+                y += 0.5 * h_target          # 원래 고지 다음 덧붙이는 문구는 반 줄 띄움
+            if self.keep_orig:
+                k_ = i - len(lines) + 1
+                x = x0
+                y = self.y_last + 0.5 * h_target + max(pitch - h_target, 0.3 * h_target) + (k_ - 1) * pitch - asc
+                if getattr(self, "extra_above", False):
+                    y = self.y_above + (k_ - 1) * pitch - asc
             bb = d0.textbbox((x, y), t, font=font)
             rows.append((x, y, t))
             boxes.append([int(bb[0]) - 2, int(bb[1]) - 3, int(bb[2]) + 2, int(bb[3]) + 3])
         self.sp = wsp
         self.rows, self.boxes = rows, boxes
+        if self.pixel and any(l["bbox"][0] <= 4 or l["bbox"][2] >= W - 4 for l in lines):
+            self.fail.append("원래 자막이 화면 끝에서 잘려 있음 (흐르는 자막의 일부만 보임) — 원문 전체 필요")
+        if any(b[0] < 2 or b[2] > W - 2 for b in boxes):
+            self.fail.append("글자가 화면 밖으로 넘침 (흐르는 자막을 고정 자막으로 바꿀 자리가 좁음)")
         tb = [min(b[0] for b in boxes) - pad, min(b[1] for b in boxes) - pad, max(b[2] for b in boxes) + pad,
               max(b[3] for b in boxes) + pad]
         self.text_rect = tb
@@ -283,7 +338,7 @@ class CardFix:
         patch = Image.fromarray(plate).convert("RGBA")
         patch.putalpha(m)
         main = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        if static:
+        if static and not self.keep_orig:
             main.alpha_composite(patch)
         if self.need_local_fade:      # 글자색만으로 안 되면 외곽선 (배경은 덮지 않음)
             main.alpha_composite(self.outline_layer(ink, np.median(reg.reshape(-1, 3), axis=0)))
@@ -297,11 +352,13 @@ class CardFix:
         """박스 없이 글자 테두리만: 방송 자막처럼 얇은 외곽선 + 부드러운 그림자 (배경 색조를 어둡게/밝게 한 색)."""
         txt = self.text_layer(ink, dx, dy)
         a = txt.getchannel("A")
-        r = max(1, int(round(self.size[1] / 540)))          # 1080p 기준 2px
-        grown = a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(r * 0.8))
+        # 외곽선 두께는 글자 크기에 비례 (작은 글자에 2px 외곽선을 두르면 글자 사이가 메워져 어두운 띠가 됨)
+        r = max(1, min(int(round(self.size[1] / 540)), int(round(self.info.get("h_after_px", 24) / 9))))
+        big_txt = self.info.get("h_after_px", 24) >= 15      # 15px 이상은 원래 세기, 작은 글자는 얇게 (글자 사이가 메워져 띠가 되지 않게)
+        grown = a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(r * (0.8 if big_txt else 0.5)))
         col = fit_ink([int(v) for v in bg], ink, self.target_c * 1.4)
         lay = Image.new("RGBA", self.size, tuple(int(v) for v in col) + (0,))
-        lay.putalpha(grown.point(lambda v: min(255, int(v * 1.6))))
+        lay.putalpha(grown.point(lambda v: min(255, int(v * (1.6 if big_txt else 1.3)))))
         lay.alpha_composite(txt)
         return lay
 
@@ -314,8 +371,11 @@ class CardFix:
         for x, y, t in self.rows:
             if isinstance(t, tuple):
                 xx = x + dx
+                exact = len(t) == 4                       # 원래 자리 그대로: 조각마다 원래 x
                 for w in t[1]:
                     hh, ww = w["a"].shape
+                    if exact and w.get("xa") is not None:
+                        xx = w["xa"] + dx
                     yy, x_ = int(round(y + dy - w["pad"])), int(round(xx))
                     ya, xa, yb, xb = max(0, yy), max(0, x_), min(H, yy + hh), min(W, x_ + ww)
                     if yb > ya and xb > xa:
@@ -419,6 +479,45 @@ def hold_plan(ad, card_win, need, max_frac=0.6):
     return (round(t0 - need, 2), round(need, 2))
 
 
+def inpaint_rect(img_rgba, rect, feather=4):
+    """원래 작은 글자 자리를 주변 경계 픽셀로 보간해 채움 (블러는 글자의 평균 어둡기가 남아 회색 흔적이 보임).
+    가장자리는 feather px만큼 부드럽게 섞음. ffmpeg delogo와 같은 방식이라 미리보기·렌더 결과가 같음."""
+    from .render import erase
+    W_, H_ = img_rgba.size
+    x0, y0, x1, y1 = [int(v) for v in rect]
+    x0, y0, x1, y1 = max(1, x0), max(1, y0), min(W_ - 1, x1), min(H_ - 1, y1)
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return img_rgba
+    arr = np.asarray(img_rgba.convert("RGB")).copy()
+    filled = arr.copy()
+    erase(filled, [x0, y0, x1, y1], pad=0)
+    m = np.zeros(arr.shape[:2], float)
+    m[y0:y1, x0:x1] = 1.0
+    if feather > 0:
+        m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(feather))).astype(float) / 255
+        m[y0 + feather:y1 - feather, x0 + feather:x1 - feather] = 1.0
+    out = arr * (1 - m[..., None]) + filled * m[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def residual_ratio(before, after, boxes, cover, pad=2):
+    """원래 글자 상자 중 새 글자가 덮지 않은 부분에서, 수정 후 가장자리(글자 획) 세기 ÷ 수정 전 세기.
+    원래 글자가 잘 지워졌으면 작음(배경 결만 남음), 흔적이 남으면 큼. 덮지 않은 부분이 거의 없으면 None."""
+    a = np.asarray(before.convert("L"), float)
+    b = np.asarray(after.convert("L"), float)
+    H_, W_ = a.shape
+    m = np.zeros((H_, W_), bool)
+    for x0, y0, x1, y1 in boxes:
+        m[max(0, int(y0)):min(H_, int(y1)), max(0, int(x0)):min(W_, int(x1))] = True
+    for x0, y0, x1, y1 in cover:
+        m[max(0, int(y0) - pad):min(H_, int(y1) + pad), max(0, int(x0) - pad):min(W_, int(x1) + pad)] = False
+    if m.sum() < 200:
+        return None
+    g = lambda z: np.abs(np.diff(z, axis=1, append=z[:, -1:])) + np.abs(np.diff(z, axis=0, append=z[-1:, :]))
+    ga, gb = g(a)[m].mean(), g(b)[m].mean()
+    return round(float(gb / max(ga, 1e-6)), 3)
+
+
 def render_video(src, dst, overlays, blurs=(), hold=None):
     """overlays: [(png, [(a, b), ...])], blurs: [(rect, [(a, b)])] — 움직이는 배경의 원래 작은 글자 자리를 흐려서 지움.
     영상 길이·해상도·음성 그대로."""
@@ -434,14 +533,20 @@ def render_video(src, dst, overlays, blurs=(), hold=None):
                      f"trim=0:{nd:.3f},setpts=PTS-STARTPTS[hb];[h2]trim=start={t0:.3f},setpts=PTS-STARTPTS[hc];"
                      f"[ha][hb][hc]concat=n=3:v=1:a=0,setpts=PTS-STARTPTS[vh]")
         last = "vh"
+    if blurs:
+        wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                             "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip().split(",")
+        VW, VH = int(wh[0]), int(wh[1])
     for k, (rect, wins) in enumerate(blurs):
+        # 원래 작은 글자 자리: 매 프레임 주변 경계로 보간해 지움 (delogo — 블러처럼 회색 흔적이 남지 않음)
         x0, y0, x1, y1 = [int(v) for v in rect]
-        x0, y0 = max(0, x0), max(0, y0)
-        w, h = (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2
+        x0, y0 = max(1, x0), max(1, y0)
+        x1, y1 = min(VW - 2, x1), min(VH - 2, y1)
+        w, h = x1 - x0, y1 - y0
+        if w < 4 or h < 4:
+            continue
         en = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in wins)
-        r = max(1, min(12, h // 2 - 1, w // 2 - 1))
-        chain.append(f"[{last}]split[bs{k}][bb{k}];[bb{k}]crop={w}:{h}:{x0}:{y0},boxblur=luma_radius={r}:luma_power=3:chroma_radius={max(1, min(r, h // 4 - 1, w // 4 - 1))}:chroma_power=3[bl{k}];"
-                     f"[bs{k}][bl{k}]overlay={x0}:{y0}:enable='{en}'[vb{k}]")
+        chain.append(f"[{last}]delogo=x={x0}:y={y0}:w={w}:h={h}:show=0:enable='{en}'[vb{k}]")
         last = f"vb{k}"
     for k, (_, wins) in enumerate(overlays):
         en = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in wins)

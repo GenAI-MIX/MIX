@@ -21,7 +21,7 @@
    "threshold": 3.0,
    "op": ">=",
    "before": 3.35,
-   "after": null,
+   "after": 3.36,
    "pass_before": true,
    "pass_after": true
   },
@@ -32,7 +32,7 @@
    "threshold": 0.1,
    "op": ">=",
    "before": 0.332,
-   "after": null,
+   "after": 0.332,
    "pass_before": true,
    "pass_after": true
   },
@@ -42,10 +42,10 @@
    "help": "영상 길이의 1/3 이상 고지가 보이는지",
    "threshold": 0.333,
    "op": ">=",
-   "before": 0.192,
+   "before": null,
    "after": null,
-   "pass_before": false,
-   "pass_after": false
+   "pass_before": null,
+   "pass_after": null
   },
   {
    "id": "A6",
@@ -54,7 +54,7 @@
    "threshold": 197,
    "op": "<=",
    "before": 52.9,
-   "after": null,
+   "after": 52.9,
    "pass_before": true,
    "pass_after": true
   },
@@ -65,7 +65,7 @@
    "threshold": 5.06,
    "op": ">=",
    "before": 5.28,
-   "after": null,
+   "after": 12.75,
    "pass_before": true,
    "pass_after": true
   }
@@ -73,15 +73,41 @@
  "timeline": {
   "duration": 52.953,
   "required_seconds": 17.65,
-  "before": [],
-  "after": [],
+  "before": [
+   {
+    "start": 42.8,
+    "end": 46.9,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 46.9,
+    "end": 52.95,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
+  "after": [
+   {
+    "start": 42.8,
+    "end": 46.9,
+    "kind": "original",
+    "label": "원래 고지"
+   },
+   {
+    "start": 46.9,
+    "end": 52.95,
+    "kind": "original",
+    "label": "원래 고지"
+   }
+  ],
   "after_applied": false
  },
  "keyframes": [
   {
-   "t": 45.4,
+   "t": 48.8,
    "segment_kind": "original",
-   "label": "45.4초 · 원래 고지",
+   "label": "48.8초 · 원래 구간",
    "before": {
     "src": "data/processed/remediation/web/img/V169/f0_before.jpg",
     "w": 1600,
@@ -91,16 +117,66 @@
    "after": null,
    "boxes": [
     [
-     301,
-     983,
-     1612,
-     1056
+     206,
+     763,
+     1504,
+     805
+    ],
+    [
+     241,
+     799,
+     1713,
+     841
+    ],
+    [
+     242,
+     836,
+     1328,
+     878
+    ],
+    [
+     206,
+     875,
+     1660,
+     917
+    ],
+    [
+     243,
+     910,
+     793,
+     952
+    ],
+    [
+     206,
+     947,
+     1680,
+     989
+    ],
+    [
+     243,
+     985,
+     1570,
+     1027
+    ],
+    [
+     199,
+     664,
+     1359,
+     701
+    ],
+    [
+     199,
+     701,
+     1221,
+     738
     ]
    ]
   }
  ],
- "edit_steps": [],
+ "edit_steps": [
+  "자막 5: 글자 28→28px(×1.0) Noto Sans KR Bold (표준 고딕), 원래 글자색 그대로"
+ ],
  "why_not": [
-  "처리 오류: 'NoneType' object is not iterable"
+  "자막 5: 어느 자리에 두어도 다른 글자와 겹침"
  ]
 }

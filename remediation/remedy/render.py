@@ -386,7 +386,7 @@ def extract_words(img, line_bbox, h0, text=None):
     for g0, g1 in cuts:
         words.append((start, g0)); start = g1
     words.append((start, int(nz[-1]) + 1))
-    out = [{"a": a[:, s0:s1], "c": c[:, s0:s1], "pad": y0 - ys} for s0, s1 in words if s1 - s0 >= 2]
+    out = [{"a": a[:, s0:s1], "c": c[:, s0:s1], "pad": y0 - ys, "xa": xs + s0} for s0, s1 in words if s1 - s0 >= 2]
     return out or None
 
 
@@ -429,12 +429,16 @@ def ink_color(words):
 
 
 def scale_word(w, s):
+    if abs(s - 1) < 1e-6:          # 크기 그대로면 다시 샘플링하지 않음 (샤프닝이 옅은 알파를 조각 전체에 퍼뜨려 상자가 보임)
+        return {"a": w["a"].copy(), "c": w["c"].copy(), "pad": w["pad"], "join": w.get("join", False), "xa": w.get("xa")}
     hh, ww = w["a"].shape
     nw, nh = max(1, int(round(ww * s))), max(1, int(round(hh * s)))
     a = np.asarray(Image.fromarray((w["a"] * 255).astype(np.uint8)).resize((nw, nh), Image.LANCZOS)
                    .filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))).astype(float) / 255
+    a[a < 0.05] = 0
     c = np.asarray(Image.fromarray(w["c"].astype(np.uint8)).resize((nw, nh), Image.LANCZOS)).astype(float)
-    return {"a": a, "c": c, "pad": w["pad"] * s, "join": w.get("join", False)}
+    return {"a": a, "c": c, "pad": w["pad"] * s, "join": w.get("join", False),
+            "xa": w.get("xa") if abs(s - 1) < 1e-6 else None}
 
 
 def paste_word(arr, w, x, y, shift):
