@@ -39,11 +39,14 @@
  "profiles": {
   "A4": {
    "label": "A4 인쇄",
-   "decision": "디자이너 검토",
-   "summary": "원래 디자인을 지키면서 자동으로 고칠 자리가 없어 디자이너 확인이 필요합니다.",
-   "grade": null,
-   "grade_reasons": [],
-   "needs_input": false,
+   "decision": "수정안 + 표현 검토",
+   "summary": "위험고지를 고친 완성본을 만들었고, 카피 표현 몇 곳은 확인이 필요합니다.",
+   "grade": "B",
+   "grade_reasons": [
+    "배경 여백 56px를 줄여 가장 많이 준 빈 구간이 원래의 31%만 남음 — 여백 비율 확인 필요",
+    "사진 속 고른 영역(하늘·벽)에서 24px를 줄임 — 사진 결 확인 필요"
+   ],
+   "needs_input": true,
    "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
    "font": "나눔고딕 Bold (클래식 고딕)",
    "checks": [
@@ -54,7 +57,7 @@
      "threshold": 3.0,
      "op": ">=",
      "before": 5.34,
-     "after": 5.63,
+     "after": 7.4,
      "pass_before": true,
      "pass_after": true
     },
@@ -190,8 +193,25 @@
      "alternatives": []
     }
    ],
-   "result": null,
-   "method": null,
+   "result": {
+    "src": "data/processed/remediation/web/img/P094/A4_result.jpg",
+    "w": 1108,
+    "h": 1600,
+    "scale": 0.62233,
+    "changed_boxes": [
+     [
+      33,
+      2515,
+      1058,
+      2550
+     ]
+    ]
+   },
+   "method": {
+    "name": "D",
+    "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+    "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
+   },
    "alternatives": [
     {
      "name": "A",
@@ -200,8 +220,7 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 영역에 57px 부족",
-      "원본 글자를 옮길 수 없고 OCR 신뢰도 0.91라 문구가 바뀔 위험 (원문 입력 필요)"
+      "고지 영역에 74px 부족"
      ],
      "explain": "고지 영역 안에서 줄 간격만 정리했습니다."
     },
@@ -212,9 +231,20 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "평평한 배경 줄이 20px 모자람"
+      "평평한 배경 줄이 26px 모자람"
      ],
      "explain": "배경 여백을 조금씩 모아 고지 공간을 만들었습니다."
+    },
+    {
+     "name": "S",
+     "label": "S안 · 사진 속 고른 영역(하늘·벽)을 조금씩 줄여 공간 확보",
+     "passed": false,
+     "recommended": false,
+     "image": null,
+     "why_not": [
+      "고른 영역이 48px 모자람"
+     ],
+     "explain": ""
     },
     {
      "name": "C",
@@ -234,19 +264,22 @@
      "recommended": false,
      "image": null,
      "why_not": [
-      "고지 바로 위 글자 없는 구간 2px < 필요 65px"
+      "고지 바로 위 글자 없는 구간 2px < 필요 82px"
      ],
      "explain": "고지 바로 위 사진의 아래쪽을 조금 다듬어 공간을 만들었습니다."
     },
     {
      "name": "D",
      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-     "passed": false,
-     "recommended": false,
-     "image": null,
-     "why_not": [
-      "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
-     ],
+     "passed": true,
+     "recommended": true,
+     "image": {
+      "src": "data/processed/remediation/web/img/P094/A4_D.jpg",
+      "w": 1108,
+      "h": 1600,
+      "scale": 0.62233
+     },
+     "why_not": [],
      "explain": "여백 회수·사진 다듬기·비주얼 축소를 조금씩 나눠 썼습니다."
     }
    ],
@@ -258,31 +291,7 @@
      "evidence_check": false
     }
    ],
-   "designer_brief": {
-    "summary": "고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 65px(높이의 3%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
-    "todo": [
-     "05 판정에 따라 고지 문구 추가: ※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다."
-    ],
-    "space": [
-     "필요한 추가 공간: 고지 영역에 약 65px (광고 높이의 3%) — 광고 규격 1781×2571px는 유지",
-     "배경 여백에서 회수 가능: 약 45px (빈 구간을 같은 비율로 줄일 때)",
-     "고지 바로 위 글자 없는 구간: 2px"
-    ],
-    "why_not_auto": [
-     "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
-     "비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남"
-    ],
-    "ideas": [
-     "배경 여백 45px 회수 + 남은 18px는 아래 중 하나",
-     "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
-     "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
-     "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
-    ],
-    "keep": [
-     "광고 규격(px), 로고·인물·QR"
-    ],
-    "panel": "viz/P094.jpg"
-   }
+   "designer_brief": null
   },
   "mobile": {
    "label": "모바일 피드",

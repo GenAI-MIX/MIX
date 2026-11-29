@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T15:43:00",
+ "generated_at": "2026-11-29T15:59:51",
  "thresholds": {
   "contrast": 3.0,
   "ratio_image": 0.075,
@@ -42584,7 +42584,7 @@
     },
     "A4": {
      "label": "A4 인쇄",
-     "decision": "디자이너 검토",
+     "decision": "수정안",
      "checks_before": [
       {
        "id": "A2",
@@ -42612,7 +42612,7 @@
       {
        "id": "A2",
        "name": "명암비",
-       "value": 3.31,
+       "value": 3.33,
        "threshold": 3.0,
        "ok": true
       },
@@ -42631,15 +42631,25 @@
        "ok": true
       }
      ],
-     "recommended": null,
+     "recommended": {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "changed_pct": 21.9,
+      "size_factor": 1.0,
+      "ink_delta_e": 3.5,
+      "rows_removed": 10,
+      "rows_trimmed": 12,
+      "visual_scale": null,
+      "height_added": null,
+      "contrast_treatment": "글자색 명도만 조정 (색상·명암 관계 유지)"
+     },
      "candidates": [
       {
        "name": "A",
        "label": "A안 · 고지 영역 안에서 줄 간격 정리",
        "passed": false,
        "why_not": [
-        "고지 영역에 21px 부족",
-        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.92라 문구가 바뀔 위험 (원문 입력 필요)"
+        "고지 영역에 21px 부족"
        ],
        "changed_pct": 0.1
       },
@@ -42649,6 +42659,15 @@
        "passed": false,
        "why_not": [
         "평평한 배경 줄이 12px 모자람"
+       ],
+       "changed_pct": null
+      },
+      {
+       "name": "S",
+       "label": "S안 · 사진 속 고른 영역(하늘·벽)을 조금씩 줄여 공간 확보",
+       "passed": false,
+       "why_not": [
+        "고른 영역이 5px 모자람"
        ],
        "changed_pct": null
       },
@@ -42673,14 +42692,12 @@
       {
        "name": "D",
        "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-       "passed": false,
-       "why_not": [
-        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
-       ],
-       "changed_pct": null
+       "passed": true,
+       "why_not": [],
+       "changed_pct": 21.9
       }
      ],
-     "designer_brief": "디자이너 브리프: A2 명암비 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 28px(높이의 1%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+     "designer_brief": null,
      "panel_image": "data/processed/remediation/A4/viz/P035.jpg",
      "fixed_image": "data/processed/remediation/A4/fixed/P035.png"
     },
@@ -79555,7 +79572,7 @@
     },
     "A4": {
      "label": "A4 인쇄",
-     "decision": "디자이너 검토",
+     "decision": "수정안 + 표현 검토",
      "checks_before": [
       {
        "id": "A2",
@@ -79583,7 +79600,7 @@
       {
        "id": "A2",
        "name": "명암비",
-       "value": 5.63,
+       "value": 7.4,
        "threshold": 3.0,
        "ok": true
       },
@@ -79602,24 +79619,43 @@
        "ok": true
       }
      ],
-     "recommended": null,
+     "recommended": {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "changed_pct": 10.7,
+      "size_factor": 1.0,
+      "ink_delta_e": 0.0,
+      "rows_removed": 56,
+      "rows_trimmed": 2,
+      "visual_scale": null,
+      "height_added": null,
+      "contrast_treatment": null
+     },
      "candidates": [
       {
        "name": "A",
        "label": "A안 · 고지 영역 안에서 줄 간격 정리",
        "passed": false,
        "why_not": [
-        "고지 영역에 57px 부족",
-        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.91라 문구가 바뀔 위험 (원문 입력 필요)"
+        "고지 영역에 74px 부족"
        ],
-       "changed_pct": 0.1
+       "changed_pct": 0.0
       },
       {
        "name": "B",
        "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
        "passed": false,
        "why_not": [
-        "평평한 배경 줄이 20px 모자람"
+        "평평한 배경 줄이 26px 모자람"
+       ],
+       "changed_pct": null
+      },
+      {
+       "name": "S",
+       "label": "S안 · 사진 속 고른 영역(하늘·벽)을 조금씩 줄여 공간 확보",
+       "passed": false,
+       "why_not": [
+        "고른 영역이 48px 모자람"
        ],
        "changed_pct": null
       },
@@ -79637,21 +79673,19 @@
        "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
        "passed": false,
        "why_not": [
-        "고지 바로 위 글자 없는 구간 2px < 필요 65px"
+        "고지 바로 위 글자 없는 구간 2px < 필요 82px"
        ],
        "changed_pct": null
       },
       {
        "name": "D",
        "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-       "passed": false,
-       "why_not": [
-        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
-       ],
-       "changed_pct": null
+       "passed": true,
+       "why_not": [],
+       "changed_pct": 10.7
       }
      ],
-     "designer_brief": "디자이너 브리프: 고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 65px(높이의 3%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+     "designer_brief": null,
      "panel_image": "data/processed/remediation/A4/viz/P094.jpg",
      "fixed_image": "data/processed/remediation/A4/fixed/P094.png"
     },

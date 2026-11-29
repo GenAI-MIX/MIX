@@ -329,6 +329,18 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
             else:
                 cands.append({"name": "B", "label": "B안 · 배경 여백을 나눠 고지 공간 확보", "img": None, "passed": False,
                               "why": [f"평평한 배경 줄이 {rows}px 모자람"]})
+                # S안: 사진 속에서도 결이 고른 구간(하늘·벽·바닥)이 길게 이어지면 그 안에서만 조금씩 줄임
+                #      (가로 구간별로 위아래 줄 차이가 작고, 30줄 이상 이어지는 구간만 · 구간당 최대 40%)
+                imgS, rowsS = redistribute(img, grow_total, protect, 6.0, min_run=30, cap=0.4)
+                if imgS is not None:
+                    rs_a = np.array(rowsS)
+                    shS = lambda y: y - int((rs_a < y).sum())
+                    dS = [([b[0], shS(b[1]), b[2], shS(b[3])], k) for b, k in drawn]
+                    cands.append(finish("S", "S안 · 사진 속 고른 영역(하늘·벽)을 조금씩 줄여 공간 확보", imgS, dS, steps, changed,
+                                        {"rows_smooth": len(rowsS), "gap_keep": round(redistribute.keep, 2)}))
+                else:
+                    cands.append({"name": "S", "label": "S안 · 사진 속 고른 영역(하늘·벽)을 조금씩 줄여 공간 확보",
+                                  "img": None, "passed": False, "why": [f"고른 영역이 {rowsS}px 모자람"]})
             # C안: 고지 위 비주얼 전체를 같은 비율로 살짝 축소
             y_top = keep_top - int(0.6 * (dg.get("need_h_px") or 10))
             xs = [b["bbox"][0] for b in ad["ocr_blocks"]] + [b[0] for b, _ in drawn]
@@ -392,6 +404,18 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                 rest -= n_trim
                 if n_trim and keep_top2 > rows_t2[0]:
                     keep_top2 -= n_trim
+                # 남은 만큼 사진 속 고른 영역(하늘·벽)에서도 조금씩 (S안과 같은 기준)
+                n_smooth = 0
+                if rest > 0:
+                    protP2 = np.delete(protP, rows_t2) if n_trim else protP
+                    imgQ, rowsQ = redistribute(imgP, rest, protP2[:imgP.shape[0]], 6.0, partial=True, min_run=30, cap=0.4)
+                    if rowsQ:
+                        rq = np.array(rowsQ)
+                        imgP = imgQ
+                        dP = [([b[0], b[1] - int((rq < b[1]).sum()), b[2], b[3] - int((rq < b[1]).sum())], k) for b, k in dP]
+                        keep_top2 -= int((rq < keep_top2).sum())
+                        n_smooth = len(rowsQ)
+                        rest -= n_smooth
                 y_top2 = min(keep_top2, min(b[1] for b, _ in dP)) - int(0.6 * (dg.get("need_h_px") or 10))
                 if rest > 0:
                     imgD, sc2 = scale_visual(imgP, rest, y_top2, ladder["min_visual_scale_combo"],
@@ -402,6 +426,7 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                     dD = [([b[0], b[1] - rest, b[2], b[3] - rest], k) for b, k in dP]
                     cands.append(finish("D", lab, imgD, dD, steps, changed,
                                         {"rows_removed": len(rowsP), "gap_keep": round(keepP, 2), "rows_trimmed": n_trim,
+                                     "rows_smooth": n_smooth,
                                          "visual_scale": sc2 if sc2 < 1 else None}))
                 else:
                     cands.append({"name": "D", "label": lab, "img": None, "passed": False,
@@ -416,7 +441,7 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     for c in ok:
         c["grade"], c["grade_reasons"] = grade_of(c, ad, orig, blocks, fix_ids)
     best = min(ok, key=lambda c: (c["grade"] != "A", len(c["grade_reasons"]),
-                                  "HABTCD".index(c["name"]), c["changed_pct"])) if ok else None
+                                  "HABSTCD".index(c["name"]), c["changed_pct"])) if ok else None
     for c in cands:
         c["recommended"] = c is best
         if c.get("img") is not None:
@@ -474,6 +499,8 @@ def grade_of(best, ad, orig, blocks, fix_ids):
     if best.get("rows_removed") and best["rows_removed"] > 0.02 * Hh and (best.get("gap_keep") or 0) < 0.5:
         reasons.append(f"배경 여백 {best['rows_removed']}px를 줄여 가장 많이 준 빈 구간이 원래의 "
                        f"{(best.get('gap_keep') or 0):.0%}만 남음 — 여백 비율 확인 필요")
+    if best.get("rows_smooth"):
+        reasons.append(f"사진 속 고른 영역(하늘·벽)에서 {best['rows_smooth']}px를 줄임 — 사진 결 확인 필요")
     if best.get("rows_trimmed") and best["rows_trimmed"] > 0.04 * Hh:
         reasons.append(f"사진 아래쪽을 {best['rows_trimmed']}px(높이의 {best['rows_trimmed'] / Hh:.0%}) 잘라냄 — 구도 확인 필요")
     trs = [s.get("contrast_treatment") or "" for s in steps]

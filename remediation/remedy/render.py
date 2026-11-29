@@ -839,7 +839,7 @@ def protected_rows(H, boxes, pad):
     return keep
 
 
-def redistribute(img, n, protect, max_score, partial=False):
+def redistribute(img, n, protect, max_score, partial=False, min_run=1, cap=0.7):
     """B안: 글자·인물이 없는 평평한 배경 줄(위아래와 거의 같은 줄) n개를 빼서 원래 높이로 되돌림.
     반환: (이미지, 뺀 줄 index 목록) 또는 (None, 부족한 줄 수)."""
     H = img.shape[0]
@@ -848,6 +848,9 @@ def redistribute(img, n, protect, max_score, partial=False):
     score[1:-1] = np.maximum(d[:-1], d[1:])
     score[protect] = 1e9
     ok = np.where(score <= max_score)[0]
+    if min_run > 1 and len(ok):      # 짧은 구간(사물 경계 근처)은 빼고 길게 이어지는 고른 구간만
+        rs = np.split(ok, np.where(np.diff(ok) > 1)[0] + 1)
+        ok = np.concatenate([r for r in rs if len(r) >= min_run] or [np.array([], int)]).astype(int)
     if len(ok) < n and not partial:
         return None, n - len(ok)
     if len(ok) == 0:                 # 평평한 줄이 하나도 없음 (부분 회수 모드)
@@ -856,12 +859,12 @@ def redistribute(img, n, protect, max_score, partial=False):
     # 여백 리듬 유지: 모든 평평한 구간을 같은 비율로 줄임 (한 곳만 크게 줄지 않게, 구간당 최대 70%)
     rows = []
     runs = np.split(ok, np.where(np.diff(ok) > 1)[0] + 1)
-    ratio = min(0.7, n / max(len(ok), 1))
-    quota = {int(r[0]): min(int(len(r) * 0.7), int(np.ceil(len(r) * ratio))) for r in runs}
+    ratio = min(cap, n / max(len(ok), 1))
+    quota = {int(r[0]): min(int(len(r) * cap), int(np.ceil(len(r) * ratio))) for r in runs}
     start = {int(y): int(r[0]) for r in runs for y in r}
-    cap = {int(r[0]): int(len(r) * 0.7) for r in runs}
+    capd = {int(r[0]): int(len(r) * cap) for r in runs}
     used, taken = {}, set()
-    for lim in (quota, cap):            # 1차: 같은 비율, 2차: 모자라면 구간 한도(70%)까지
+    for lim in (quota, capd):            # 1차: 같은 비율, 2차: 모자라면 구간 한도(70%)까지
         for y in sorted(ok, key=lambda y: score[y]):
             if len(rows) == n:
                 break
