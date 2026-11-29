@@ -4,6 +4,7 @@
   python run_judge.py --all-images --skip-existing
   python run_judge.py --all-videos --product 투자성 --provider claude --model claude-sonnet-5-5
   python run_judge.py --all-images --skip-existing --workers 4     # LLM 호출 4개 동시
+  python run_judge.py --all-videos --rules-only                    # 저장된 결과에 보정 규칙만 다시 적용 (LLM 호출 없음)
 
 결과: {out-dir}/{ad_id}__{model}.json · .csv (기본 rag/outputs)
 """
@@ -40,6 +41,8 @@ def parse_args():
     ap.add_argument('--out-dir', default=str(RAG_DIR / 'outputs'), help='결과 폴더 (기본 rag/outputs)')
     ap.add_argument('--ad-dir', help='광고 JSON 폴더 ({ad-dir}/{image,video}/json). 기본 data/processed. 예: eval/variants')
     ap.add_argument('--workers', type=int, default=1, help='동시에 판정할 광고 수 (기본 1). 검색은 순서대로, LLM 호출만 동시에')
+    ap.add_argument('--rules-only', action='store_true',
+                    help='LLM을 부르지 않고 저장된 {ad_id}__{model}.json에 판정 뒤 보정 규칙만 다시 적용')
     ap.add_argument('--price-in', type=float, help='입력 1M 토큰당 달러 (PRICES 표 대신)')
     ap.add_argument('--price-out', type=float, help='출력 1M 토큰당 달러 (PRICES 표 대신)')
     args = ap.parse_args()
@@ -50,6 +53,25 @@ def parse_args():
     return args
 
 
+def rules_only(J, ids, model, out_dir):
+    have = [i for i in ids if (out_dir / J.output_name(i, model)).exists()]
+    missing = [i for i in ids if i not in set(have)]
+    print(f'보정 규칙만 다시 적용 | 모델 {model} | 대상 {len(have)}건' + (f' | 결과 없음 {len(missing)}건' if missing else ''))
+    changed, ads = Counter(), []
+    for a in have:
+        log = J.reapply_post_rules(a, model, out_dir)
+        for r in log:
+            changed[(r['rule'], r['before'], r['after'])] += 1
+        if log:
+            ads.append(a)
+            print(f'  {a:<6} ' + ', '.join(f"{r['check_id']} {r['before']}→{r['after']}" for r in log), flush=True)
+    print(f'바뀐 광고 {len(ads)}건 · 변경 항목 {sum(changed.values())}개' if ads else '바뀐 항목 없음')
+    for (rule, b, a), n in changed.most_common():
+        print(f'  {rule}: {b}→{a} {n}개')
+    if missing:
+        print('결과가 없어 건너뜀: ' + ','.join(missing))
+
+
 def main():
     args = parse_args()
     print('판정 모듈 불러오는 중 (BGE-M3 + 리랭커, 30초~1분)…', flush=True)
@@ -58,7 +80,7 @@ def main():
         J.set_ad_dir(args.ad_dir)
 
     key = J.API_KEY_ENV[args.provider]
-    if not os.getenv(key):
+    if not args.rules_only and not os.getenv(key):
         sys.exit(f'{key}가 없습니다. rag/.env에 설정하세요.')
     model = args.model or J.MODELS[args.provider]
     out_dir = Path(args.out_dir).resolve()
@@ -79,6 +101,9 @@ def main():
         sys.exit(f'광고 JSON이 없는 ID: {", ".join(unknown)}')
     if args.product:
         ids = [i for i in ids if J.infer_product(J.load_ad(i))[0] == args.product]
+    if args.rules_only:
+        rules_only(J, ids, model, out_dir)
+        return
     skipped = []
     if args.skip_existing:
         skipped = [i for i in ids if (out_dir / J.output_name(i, model)).exists()]

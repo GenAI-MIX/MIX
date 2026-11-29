@@ -456,6 +456,29 @@ def output_name(ad_id, model):
     return f"{ad_id}__{model}.json".replace('/', '_')
 
 
+# ---------- 10-1. 판정 뒤 보정 규칙 (LLM 판정·위반 재확인 다음 단계) ----------
+# 규칙 내용은 post_rules.py (eval/evaluate.py도 같은 규칙을 저장된 결과에 적용)
+from post_rules import apply_post_rules  # noqa: E402
+
+
+RESULT_COLUMNS = ['check_id', 'item', 'verdict', 'source', 'measure', 'ad_quote', 'reason', 'card_ids', 'quote', 'issues', 'recheck',
+                  'post_rule', 'pre_rule_verdict', 'pre_rule_reason']
+
+
+def reapply_post_rules(ad_id, model, out_dir=None):
+    """저장된 판정 결과에 보정 규칙만 다시 적용해 .json·.csv를 갱신합니다 (LLM 호출 없음).
+    돌려주는 값: 보정 규칙으로 바뀐 항목 목록 (이전 보정은 되돌린 뒤 다시 적용)"""
+    out_dir = Path(out_dir) if out_dir else OUT_DIR
+    path = out_dir / output_name(ad_id, model)
+    record = json.loads(path.read_text(encoding='utf-8'))
+    log = apply_post_rules(record['items'], load_ad(ad_id), record['product'])   # 이전 보정을 되돌린 뒤 다시 적용
+    record['post_rules'] = log
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
+    pd.DataFrame(record['items']).reindex(columns=RESULT_COLUMNS).fillna('') \
+      .to_csv(path.with_suffix('.csv'), index=False, encoding='utf-8-sig')
+    return log
+
+
 def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, return_record=False):
     """광고 1건 판정. 결과 표(DataFrame)를 돌려주고 out_dir(기본 rag/outputs)에 .json·.csv로 저장.
     return_record=True면 (표, 저장한 JSON 내용)을 돌려줍니다."""
@@ -509,6 +532,9 @@ def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, r
                 rechecks.append({'group': g, 'check_id': cid, 'first': '위반', 'second': v2, 'final': it['verdict']})
             results.append(it)
 
+    # 판정 뒤 보정 규칙 (범위밖 → B 해당없음, 영상 B 문구 없음 위반 → 확인필요)
+    post_log = apply_post_rules(results, ad, ptype)
+
     # C5 혜택·불이익 균형: 다른 항목 판정 뒤 코드로 정함. LLM 판정은 덮어쓰고 reason은 종합 의견으로 남김
     final = {it['check_id']: it for it in results}
     if 'C5' in final:
@@ -521,13 +547,13 @@ def judge_ad(ad_id, provider='openai', model=None, verbose=True, out_dir=None, r
         it['reason'] = f"[LLM 종합 의견 · LLM 판정 {llm_verdict}] {it.get('reason', '')}"
 
     res = pd.DataFrame(results).merge(checks[['check_id', 'item']], on='check_id')
-    res = res.reindex(columns=['check_id', 'item', 'verdict', 'source', 'measure', 'ad_quote', 'reason', 'card_ids', 'quote', 'issues', 'recheck']).fillna('')
+    res = res.reindex(columns=RESULT_COLUMNS).fillna('')
     tok = (sum(u['input_tokens'] for u in usage), sum(u['output_tokens'] for u in usage))
     record = {'ad_id': ad_id, 'product': ptype, 'product_by': by, 'product_reason': pinfo['reason'],
               'product_keywords': pinfo['keywords'], 'media': media,
               'model': usage[0]['model'] if usage else (model or MODELS[provider]), 'tokens': tok, 'llm_calls': len(usage),
               'recheck_calls': len({r['group'] for r in rechecks}),
-              'rechecks': rechecks, 'summaries': summaries, 'retrieved_cards': retrieved,
+              'rechecks': rechecks, 'post_rules': post_log, 'summaries': summaries, 'retrieved_cards': retrieved,
               'items': res.to_dict('records'), 'judged_at': str(datetime.datetime.now())}
     name = output_name(ad_id, record['model'])
     (out_dir / name).write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
