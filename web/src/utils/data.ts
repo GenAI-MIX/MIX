@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { humanizeDeep } from './terms'
 import type { AdReport, Assets, IndexFile, Kind, Status, SummaryFile } from './types'
 
 // JSON의 src는 레포 루트 기준 상대 경로이고, sync_data.py가 public/ 아래에 같은 경로로 복사합니다.
@@ -32,7 +33,12 @@ export function useJSON<T>(rel: string | null) {
 
 export const useIndex = () => useJSON<IndexFile>(`${REPORT_DIR}/index.json`)
 export const useSummary = () => useJSON<SummaryFile>(`${REPORT_DIR}/summary.json`)
-export const useAd = (id: string | undefined) => useJSON<AdReport>(id ? `${REPORT_DIR}/ads/${id}.json` : null)
+// 상세 리포트: 화면에 보여 줄 때 내부 표현(05·06·LLM 등)을 사용자용 말로 바꾼 사본 (원본 JSON은 그대로)
+export function useAd(id: string | undefined) {
+  const st = useJSON<AdReport>(id ? `${REPORT_DIR}/ads/${id}.json` : null)
+  const data = useMemo(() => (st.data ? humanizeDeep(st.data) : null), [st.data])
+  return { data, error: st.error }
+}
 
 // 실제로 복사된 파일 목록 (sync_data.py → public/data/assets.json). 없으면 빈 목록 → 모두 대체 화면
 const EMPTY: Assets = { files: [], demos: {} }

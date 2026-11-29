@@ -497,7 +497,7 @@ function CheckRow({ it }: { it: CheckItem }) {
         <p className="tiny muted">기준 판형 {it.profile_value.label}: {fmtNum(it.profile_value.value)} (기준 {fmtNum(it.profile_value.threshold)})</p>
       )}
       {it.ad_quote && <div className="quote notice-line"><span className="tiny muted">광고 문구</span><br />{it.ad_quote}</div>}
-      {it.verdict_05 && it.verdict_05 !== it.verdict && <p className="tiny muted" style={{ marginTop: 4 }}>05 원래 판정: {it.verdict_05}</p>}
+      {it.verdict_05 && it.verdict_05 !== it.verdict && <p className="tiny muted" style={{ marginTop: 4 }}>모바일 피드 기준 원래 판정: {it.verdict_05}</p>}
       {it.handled_by === 'display_fix' && <p className="tiny muted" style={{ marginTop: 4 }}>표시 방법 수정안에서 함께 다룹니다.</p>}
       {it.evidence_issue && <p className="tiny" style={{ marginTop: 4 }}><b>근거 확인 필요</b> · {it.evidence_issue}</p>}
       {it.recheck && <p className="tiny muted">재확인: {it.recheck}</p>}
