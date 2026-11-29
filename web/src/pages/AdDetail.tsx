@@ -14,6 +14,25 @@ const NAV: [string, string][] = [
 ]
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const scrollTo = (s: Section | null) => s && scrollToId(SECTION_ID[s])
+// ③의 항목으로 이동: 접힌 영역·'적합 N건 보기'를 펼치고 잠깐 강조
+function scrollToCheck(checkId: string) {
+  const el = document.getElementById(`chk-${checkId}`)
+  if (!el) return
+  for (let p = el.parentElement; p; p = p.parentElement) if (p instanceof HTMLDetailsElement) p.open = true
+  // 접힌 곳을 연 직후라 높이가 바뀌므로 부드러운 스크롤 대신 바로 이동하고, 강조로 위치를 알려 줌
+  el.scrollIntoView({ behavior: 'auto', block: 'start' })
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash')
+}
+// ②·⑤에서 쓰는 한 줄 설명 + '자세히'(③의 해당 항목으로)
+function OneLine({ text, checkId, has }: { text?: string | null; checkId?: string; has: (id: string) => boolean }) {
+  if (!text) return null
+  return (
+    <div className="one-line">
+      <span className="clamp1" title={text}><Blanks text={text} /></span>
+      {checkId && has(checkId) && <button className="more-link" onClick={e => { e.stopPropagation(); scrollToCheck(checkId) }}>자세히</button>}
+    </div>
+  )
+}
 
 export default function AdDetail() {
   const { id } = useParams()
@@ -38,6 +57,8 @@ function profileKeys(d: DisplayFix | null) {
 function Report({ r }: { r: AdReport }) {
   const keys = profileKeys(r.display_fix)
   const [profile, setProfile] = useState(keys[0] ?? '')   // 왼쪽 이미지와 오른쪽 ④ 수치가 같은 판형을 봄
+  const checkIds = new Set((r.checks?.areas ?? []).flatMap(a => a.items.map(it => it.check_id)))
+  const hasCheck = (id: string) => checkIds.has(id)
   return (
     <div className="detail">
       <aside className="detail-media" aria-label="광고 이미지">
@@ -75,10 +96,10 @@ function Report({ r }: { r: AdReport }) {
           </div>
         </section>
 
-        <Actions actions={r.actions} />
+        <Actions actions={r.actions} has={hasCheck} />
         <ChecksSection r={r} />
         <DisplaySection d={r.display_fix} keys={keys} profile={profile} setProfile={setProfile} />
-        <TextSection t={r.text_fix} />
+        <TextSection t={r.text_fix} has={hasCheck} />
 
         <footer className="footer">
           {r.meta.disclaimer}<br />
@@ -368,7 +389,7 @@ function VideoMedia({ r, d }: { r: AdReport; d: DisplayFix }) {
 }
 
 // ② 해야 할 일
-function Actions({ actions }: { actions: Action[] }) {
+function Actions({ actions, has }: { actions: Action[]; has: (id: string) => boolean }) {
   const list = [...actions].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.rank - b.rank || a.id - b.id)
   return (
     <section className="section" id="sec-actions">
@@ -376,21 +397,23 @@ function Actions({ actions }: { actions: Action[] }) {
       {list.length === 0 ? <div className="card muted">해야 할 일이 없어요.</div> : (
         <div className="rows">
           {list.map(a => (
-            <button key={a.id} className="row" onClick={() => scrollTo(a.section)} aria-label={`${a.priority}: ${a.title}. 자세히 보기로 이동`}>
+            <div key={a.id} className="row action-row">
               <span className={`prio ${a.priority}`} aria-hidden />
               <div className="grow">
-                <div className="chips" style={{ marginBottom: 4 }}>
-                  <span className={`chip ${a.priority === '필수' ? 'dark' : ''}`}>{a.priority}</span>
-                  {a.needs_input && <span className="chip outline">값 입력 필요</span>}
-                  {a.evidence_issue && <span className="chip outline" title={a.evidence_issue}>근거 확인 필요</span>}
-                  <span className="tiny" style={{ color: 'var(--text-muted)', alignSelf: 'center' }}>{a.area}{a.check_ids.length ? ` · ${a.check_ids.join(', ')}` : ''}</span>
-                </div>
-                <div className="row-title">{a.title}</div>
-                {a.detail && <div className="row-sub"><Blanks text={a.detail} /></div>}
-                {a.evidence_issue && <div className="row-sub">근거 확인: {a.evidence_issue}</div>}
+                <button className="row-main" onClick={() => scrollTo(a.section)} aria-label={`${a.priority}: ${a.title}. 관련 섹션으로 이동`}>
+                  <div className="chips" style={{ marginBottom: 4 }}>
+                    <span className={`chip ${a.priority === '필수' ? 'dark' : ''}`}>{a.priority}</span>
+                    {a.needs_input && <span className="chip outline">값 입력 필요</span>}
+                    {a.evidence_issue && <span className="chip outline" title={a.evidence_issue}>근거 확인 필요</span>}
+                    <span className="tiny" style={{ color: 'var(--text-muted)', alignSelf: 'center' }}>{a.area}{a.check_ids.length ? ` · ${a.check_ids.join(', ')}` : ''}</span>
+                  </div>
+                  <div className="row-title">{a.title}</div>
+                </button>
+                <OneLine text={a.detail} checkId={a.check_ids[0]} has={has} />
+                {a.evidence_issue && <div className="row-sub clamp1" title={a.evidence_issue}>근거 확인: {a.evidence_issue}</div>}
               </div>
               {a.section && <span className="chev" aria-hidden>›</span>}
-            </button>
+            </div>
           ))}
         </div>
       )}
@@ -462,7 +485,7 @@ function ChecksSection({ r }: { r: AdReport }) {
 
 function CheckRow({ it }: { it: CheckItem }) {
   return (
-    <div className="item">
+    <div className="item" id={`chk-${it.check_id}`}>
       <div className="item-head">
         <VerdictBadge verdict={it.verdict} />
         <span className="name">{it.check_id} {it.item}</span>
@@ -650,7 +673,7 @@ function TimelineCard({ t, title }: { t: NonNullable<DisplayFix['timeline']>; ti
 }
 
 // ⑤ 문구 수정 제안
-function TextSection({ t: t0 }: { t: TextFix | null }) {
+function TextSection({ t: t0, has }: { t: TextFix | null; has: (id: string) => boolean }) {
   const t = t0 ?? { add: [], rewrite: [], skipped: [] }
   const empty = !t.add.length && !t.rewrite.length
   return (
@@ -669,7 +692,7 @@ function TextSection({ t: t0 }: { t: TextFix | null }) {
                 {a.evidence_issue && <span className="chip outline">근거 확인 필요</span>}
               </div>
               <div className="quote notice-line"><Blanks text={a.text} /></div>
-              {a.reason && <p className="tiny muted" style={{ marginTop: 6 }}>{a.reason}</p>}
+              <OneLine text={a.reason} checkId={a.check_id} has={has} />
             </div>
           ))}
         </div>
@@ -681,7 +704,7 @@ function TextSection({ t: t0 }: { t: TextFix | null }) {
             {w.evidence_issue && <span className="chip outline">근거 확인 필요</span>}
           </div>
           <div className="quote"><span className="tiny muted">원문</span><br />{w.original}</div>
-          {w.reason && <p className="tiny muted" style={{ marginTop: 6 }}>{w.reason}</p>}
+          <OneLine text={w.reason} checkId={w.check_id} has={has} />
           {w.alternatives.map((a, j) => (
             <div key={j} style={{ marginTop: 'var(--space-3)' }}>
               <div className="item-head"><span className="tiny muted">대안 {j + 1}</span><RecheckBadge value={a.recheck} /></div>

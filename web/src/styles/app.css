@@ -402,3 +402,14 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
 .nzoom { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-row); background: var(--surface); }
 .nzoom img { position: absolute; max-width: none; height: auto; }
 .nzoom .nb { position: absolute; border: 3px solid var(--accent); box-shadow: 0 0 0 1px var(--accent-edge); border-radius: 3px; background: transparent; }
+
+/* ②·⑤ 한 줄 설명 + 자세히 */
+.action-row { cursor: default; align-items: stretch; }
+.action-row .row-main { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; }
+.action-row .row-main:hover .row-title { text-decoration: underline; }
+.one-line { display: flex; align-items: baseline; gap: var(--space-2); margin-top: 4px; min-width: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.clamp1 { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.more-link { flex: none; border: 0; background: none; padding: 0; color: var(--text); font-weight: var(--fw-semi); font-size: var(--fs-small); text-decoration: underline; cursor: pointer; }
+.item { scroll-margin-top: calc(var(--header-h) + 72px); }
+.item.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 30% { background: var(--surface-2); box-shadow: 0 0 0 4px var(--surface-2); } 100% { background: transparent; box-shadow: none; } }
