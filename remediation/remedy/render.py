@@ -434,7 +434,7 @@ def scale_word(w, s):
     a = np.asarray(Image.fromarray((w["a"] * 255).astype(np.uint8)).resize((nw, nh), Image.LANCZOS)
                    .filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))).astype(float) / 255
     c = np.asarray(Image.fromarray(w["c"].astype(np.uint8)).resize((nw, nh), Image.LANCZOS)).astype(float)
-    return {"a": a, "c": c, "pad": w["pad"] * s}
+    return {"a": a, "c": c, "pad": w["pad"] * s, "join": w.get("join", False)}
 
 
 def paste_word(arr, w, x, y, shift):

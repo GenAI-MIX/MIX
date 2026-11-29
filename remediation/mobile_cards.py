@@ -29,6 +29,23 @@ from remediate import find_metric_cfg
 CODE_DIR = Path(__file__).resolve().parent
 
 
+_CORPUS = {}
+
+
+def build_corpus(files):
+    """모든 광고의 OCR 고지문 어절 빈도 (줄 끝 단어 잇기 판단용)."""
+    import collections
+    c = collections.Counter()
+    for f in files:
+        try:
+            ad = json.loads(Path(f).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for b in ad.get("ocr_blocks", []):
+            c.update(re.findall(r"\S+", b.get("text") or ""))
+    return c
+
+
 def make_cards(ad, orig, fonts, cfg, mcfg, adds):
     W, H = orig.size
     img = np.asarray(orig).copy()
@@ -51,7 +68,7 @@ def make_cards(ad, orig, fonts, cfg, mcfg, adds):
     # 블록마다 따로 꺼냄 (같은 줄로 묶으면 그 사이의 도장·로고까지 잘려 들어감). 읽는 순서: 줄(위→아래) · 왼→오
     h0 = float(np.median([b["h_px"] for b in blocks if b.get("h_px")] or [12]))
     order = sorted(blocks, key=lambda b: (round(((b["bbox"][1] + b["bbox"][3]) / 2) / max(h0, 1)), b["bbox"][0]))
-    words, bfg = [], []
+    words, bfg, used = [], [], []
     prev = None
     for b in order:
         bb = list(b["bbox"])
@@ -65,8 +82,20 @@ def make_cards(ad, orig, fonts, cfg, mcfg, adds):
         if ws is None:
             return None, "고지 글자 뒤 배경이 고르지 않아 원본 글자를 옮길 수 없음 (원문 입력 필요)"
         words.append(ws)
+        used.append(b)
         pb = analyze_block(img, b["bbox"], mcfg)
         bfg.append(pb["fg_rgb"])
+    # 원본 줄 끝에서 끊긴 단어 잇기 (말뭉치 기준): 앞 블록 마지막 어절 + 다음 블록 첫 어절을 붙인 말이
+    # 전체 광고 고지문에서 따로 쓰인 것보다 자주 나오면 한 단어 ('바|랍니다' → 붙임, '홈페이지|등을' → 띄움)
+    for k in range(1, len(used)):
+        ta = (used[k - 1].get("text") or "").split()
+        tb = (used[k].get("text") or "").split()
+        if not ta or not tb or not words[k]:
+            continue
+        a_, b_ = ta[-1], tb[0]
+        joined = _CORPUS.get(a_ + b_, 0)
+        if joined >= 2 and joined > _CORPUS.get(a_, 0) and joined > _CORPUS.get(b_, 0):
+            words[k][0]["join"] = True
     # 글자가 아닌 조각 빼기: 본문보다 확연히 큰 조각(로고·도장), 블록 양 끝의 얇은 부스러기(옆 글자 잘림)
     hs = [int((w["a"].max(axis=1) > 0.3).sum()) for ws in words for w in ws]
     hmed = float(np.median(hs)) if hs else h0
@@ -155,7 +184,7 @@ def make_cards(ad, orig, fonts, cfg, mcfg, adds):
     afont = fonts.font_for(weight, target_h)
     extra = [t for a in adds for t in wrap(re.sub(r"\s+", " ", a.replace("【", "[").replace("】", "]")), afont, maxw)]
     title = "투자 유의사항"
-    top0 = int(0.09 * H)
+    top0 = int(0.03 * H) + int(0.11 * H) + int(1.6 * target_h)     # 썸네일 아래에서 시작
     avail = H - top0 - int(0.07 * H) - 2.6 * target_h
     per = max(1, int(avail // pitch))
     all_rows = [("px", r) for r in rows] + [("txt", t) for t in extra]
@@ -163,6 +192,12 @@ def make_cards(ad, orig, fonts, cfg, mcfg, adds):
     out = []
     for n, pg in enumerate(pages, 1):
         card = Image.new("RGB", (W, H), tuple(bg))
+        # 원래 광고 썸네일을 오른쪽 위에 (캐러셀에서 어느 광고의 고지인지 바로 보이게)
+        th_h = int(0.11 * H)
+        thumb = orig.copy(); thumb.thumbnail((int(0.3 * W), th_h))
+        tx, ty = W - margin - thumb.width, int(0.03 * H)
+        card.paste(thumb, (tx, ty))
+        ImageDraw.Draw(card).rectangle((tx - 1, ty - 1, tx + thumb.width, ty + thumb.height), outline=tuple(fg), width=1)
         d = ImageDraw.Draw(card)
         d.text((margin, top0 - 1.2 * target_h), title + (f"  {n}/{len(pages)}" if len(pages) > 1 else ""),
                font=tfont, fill=tuple(fg))
@@ -200,6 +235,7 @@ def main():
     root = (CODE_DIR / cfg["paths"]["repo_root"]).resolve()
     mcfg = find_metric_cfg(yaml.safe_load(open(root / cfg["paths"]["prep_config"], encoding="utf-8")))
     fonts = Fonts(cfg["fonts"])
+    _CORPUS.update(build_corpus(sorted((root / cfg["paths"]["ad_json"]).glob("*.json"))))
     mdir = root / cfg["paths"]["out"] / "mobile"
     (mdir / "cards").mkdir(parents=True, exist_ok=True)
     want = set(args.ids.split(",")) if args.ids else None
