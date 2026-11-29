@@ -2,7 +2,7 @@
   "ad_id": "P003",
   "situation": "세로 · 브랜드 푸터 패널 · 그라데이션 배경",
   "font": "나눔고딕 Bold (클래식 고딕)",
-  "decision": "수정안 + 표현 검토",
+  "decision": "디자이너 검토",
   "checks_before": [
     {
       "id": "A2",
@@ -100,6 +100,26 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "퇴직연금 디폴트옵션, KB국민은행에서 살펴보세요",
+          "changed": "우월성을 암시하는 표현을 덜어내고 상품 안내형 문구로 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】·【기준일】 기준 【확인된 개선 내용】을 반영한 퇴직연금, 디폴트옵션도 KB국민은행",
+          "changed": "개선 내용을 객관적 근거와 함께 제시하도록 바꾸었습니다.",
+          "fill": [
+            "【출처】",
+            "【기준일】",
+            "【확인된 개선 내용】"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "“한층 더 강력해진”은 상품의 우월성을 주장하는 표현으로 볼 수 있으나, 광고만으로 객관적 근거나 허위·과장 여부를 확정하기 어려워 확인이 필요합니다.",
       "card_ids": [
         "K-B10-2"
@@ -113,27 +133,201 @@
       "suggest": "혜택 문구와 위험고지의 크기·위치 균형 조정 (표시 방법 수정안 참고)",
       "boxes": [],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 원금 손실 가능성 및 예금자보호 제외 등 불이익 안내는 포함되어 있습니다. 다만 위험 문구의 최소 글자 크기 2.77pt와 헤드라인 최대 20.84pt의 차이가 있어 전체 화면에서 불이익이 충분히 전달되는지 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21"
       ]
     }
   ],
-  "recommended": "A",
-  "brief": null,
+  "vlm": {
+    "used": false,
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
+  },
+  "recommended": null,
+  "brief": "디자이너 브리프: 고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 60px(높이의 2%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+  "grade": null,
+  "grade_reasons": [],
+  "needs_input": false,
   "candidates": [
     {
       "name": "A",
-      "label": "제자리 수정 (규격·배치 그대로)",
+      "label": "A안 · 고지 영역 안에서 줄 간격 정리",
       "steps": [
         {
           "paragraph": 7,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            112,
+            2003,
+            112,
+            1998
+          ],
+          "span": [
+            111,
+            2004
+          ],
+          "cuts": [],
+          "y1": 2726,
           "font": "나눔고딕 Bold (클래식 고딕)",
           "align": "left",
           "lines": 2,
           "orig_lines": 4,
           "size_factor": 1.0,
           "level": "L2",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "short_px": 55,
+          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "fg_before": [
+            225,
+            226,
+            255
+          ],
+          "fg_after": [
+            94,
+            95,
+            120
+          ],
+          "ink_delta_e": 49.5,
+          "scrim_lines": 0,
+          "added_lines": 2
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 6.21,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 3.12,
+          "threshold": 2.36,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.177,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            110,
+            2730,
+            720,
+            2754
+          ],
+          "kind": "added",
+          "ink_h_px": 18,
+          "fg_rgb": [
+            225,
+            226,
+            255
+          ],
+          "bg_rgb": [
+            29,
+            31,
+            78
+          ],
+          "contrast_ratio": 12.17,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            110,
+            2750,
+            654,
+            2774
+          ],
+          "kind": "added",
+          "ink_h_px": 20,
+          "fg_rgb": [
+            94,
+            95,
+            120
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 6.21,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "고지 영역에 55px 부족",
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음",
+        "새 글자 2줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.90라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 0.1,
+      "ink_delta_e": 49.5,
+      "size_factor": 1.0,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "steps": [
+        {
+          "paragraph": 7,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            112,
+            2003,
+            112,
+            1998
+          ],
+          "span": [
+            111,
+            2004
+          ],
+          "cuts": [],
+          "y1": 2726,
+          "font": "나눔고딕 Bold (클래식 고딕)",
+          "align": "left",
+          "lines": 2,
+          "orig_lines": 4,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_blockers": [
+            [
+              48,
+              2625,
+              112,
+              2761
+            ],
+            [
+              2000,
+              2645,
+              2056,
+              2749
+            ]
+          ],
+          "seam_score": 14.21,
+          "note": "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음",
+          "seam_y": 2728,
+          "grow_px": 60,
           "contrast_treatment": null,
           "fg_before": [
             225,
@@ -150,7 +344,7 @@
           "added_lines": 2
         }
       ],
-      "passed": true,
+      "passed": false,
       "checks_after": [
         {
           "id": "A2",
@@ -178,9 +372,9 @@
         {
           "bbox": [
             110,
-            2720,
-            722,
-            2744
+            2718,
+            720,
+            2742
           ],
           "kind": "added",
           "ink_h_px": 16,
@@ -190,64 +384,397 @@
             255
           ],
           "bg_rgb": [
-            28,
-            33,
-            79
+            30,
+            31,
+            82
           ],
-          "contrast_ratio": 11.98,
+          "contrast_ratio": 12.03,
           "contrast_conf": "high"
         },
         {
           "bbox": [
             110,
-            2740,
-            656,
-            2764
+            2738,
+            654,
+            2762
           ],
           "kind": "added",
-          "ink_h_px": 7,
+          "ink_h_px": 16,
           "fg_rgb": [
-            19,
-            20,
-            66
+            225,
+            226,
+            255
           ],
           "bg_rgb": [
-            239,
-            227,
-            238
+            30,
+            31,
+            81
           ],
-          "contrast_ratio": 14.0,
-          "contrast_conf": "low"
+          "contrast_ratio": 12.06,
+          "contrast_conf": "high"
         }
       ],
-      "why": [],
-      "changed_pct": 0.1,
+      "why": [
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음",
+        "늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.90라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 29.0,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "recommended": true
+      "rows_removed": 60,
+      "gap_keep": 0.44,
+      "recommended": false
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "steps": [
+        {
+          "paragraph": 7,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            112,
+            2003,
+            112,
+            1998
+          ],
+          "span": [
+            111,
+            2004
+          ],
+          "cuts": [],
+          "y1": 2726,
+          "font": "나눔고딕 Bold (클래식 고딕)",
+          "align": "left",
+          "lines": 2,
+          "orig_lines": 4,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_blockers": [
+            [
+              48,
+              2625,
+              112,
+              2761
+            ],
+            [
+              2000,
+              2645,
+              2056,
+              2749
+            ]
+          ],
+          "seam_score": 14.21,
+          "note": "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음",
+          "seam_y": 2728,
+          "grow_px": 60,
+          "contrast_treatment": null,
+          "fg_before": [
+            225,
+            226,
+            255
+          ],
+          "fg_after": [
+            225,
+            226,
+            255
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 2
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 11.1,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 2.5,
+          "threshold": 2.36,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.142,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            110,
+            2670,
+            720,
+            2694
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            225,
+            226,
+            255
+          ],
+          "bg_rgb": [
+            30,
+            31,
+            82
+          ],
+          "contrast_ratio": 12.03,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            110,
+            2690,
+            654,
+            2714
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            225,
+            226,
+            255
+          ],
+          "bg_rgb": [
+            30,
+            31,
+            81
+          ],
+          "contrast_ratio": 12.06,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음",
+        "늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.90라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 5.2,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_trimmed": 60,
+      "recommended": false
+    },
+    {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "steps": [
+        {
+          "paragraph": 7,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            112,
+            2003,
+            112,
+            1998
+          ],
+          "span": [
+            111,
+            2004
+          ],
+          "cuts": [],
+          "y1": 2726,
+          "font": "나눔고딕 Bold (클래식 고딕)",
+          "align": "left",
+          "lines": 2,
+          "orig_lines": 4,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.3,
+            1.25
+          ],
+          "seam_blockers": [
+            [
+              48,
+              2625,
+              112,
+              2761
+            ],
+            [
+              2000,
+              2645,
+              2056,
+              2749
+            ]
+          ],
+          "seam_score": 14.21,
+          "note": "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음",
+          "seam_y": 2728,
+          "grow_px": 60,
+          "contrast_treatment": null,
+          "fg_before": [
+            225,
+            226,
+            255
+          ],
+          "fg_after": [
+            225,
+            226,
+            255
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 2
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 11.1,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 2.5,
+          "threshold": 2.36,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.142,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            110,
+            2718,
+            720,
+            2742
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            225,
+            226,
+            255
+          ],
+          "bg_rgb": [
+            30,
+            31,
+            82
+          ],
+          "contrast_ratio": 12.03,
+          "contrast_conf": "high"
+        },
+        {
+          "bbox": [
+            110,
+            2738,
+            654,
+            2762
+          ],
+          "kind": "added",
+          "ink_h_px": 16,
+          "fg_rgb": [
+            225,
+            226,
+            255
+          ],
+          "bg_rgb": [
+            30,
+            31,
+            81
+          ],
+          "contrast_ratio": 12.06,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "완성본에서 새 글자가 다른 요소 1곳과 닿음",
+        "늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.90라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 29.0,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_removed": 60,
+      "gap_keep": 0.44,
+      "rows_trimmed": 0,
+      "visual_scale": null,
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 11.1,
+      "value": 6.21,
       "threshold": 3.0,
       "ok": true
     },
     {
       "id": "A3",
       "name": "글자 높이(mm)",
-      "value": 2.5,
+      "value": 3.12,
       "threshold": 2.36,
       "ok": true
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.142,
+      "value": 0.177,
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "designer_brief": {
+    "summary": "고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 60px(높이의 2%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "05 판정에 따라 고지 문구 추가: ※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다. / ※ 총보수 연 【 】%, 환매 시 【환매 기준가 적용일·환매수수료】가 적용됩니다."
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 60px (광고 높이의 2%) — 광고 규격 2115×2967px는 유지"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남",
+      "새 글자 자리가 로고·사진·다른 글자와 겹침",
+      "공간을 늘릴 줄이 로고·사진을 지나가 요소가 늘어남",
+      "고지 띠·박스 안에 다 들어가지 않음"
+    ],
+    "ideas": [
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P003.jpg"
+  }
 }

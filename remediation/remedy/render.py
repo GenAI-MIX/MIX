@@ -5,12 +5,13 @@ L2 retypeset : 블록을 주변 배경으로 지우고, 같은 자리·같은 �
 L3 extend    : L2로 자리가 모자라면 고지 아래 가장 평평한 배경 줄을 늘려(seam) 공간을 만듦
 """
 from pathlib import Path
+import re
 import warnings
 import numpy as np
 warnings.filterwarnings("ignore", "All-NaN slice")
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from .color import contrast, fit_ink, delta_e, luminance
+from .color import contrast, contrast_plan, delta_e, fit_ink, luminance, palette
 from .measure import analyze_block, glyph_height, ink_mask, to_gray
 
 
@@ -233,10 +234,28 @@ def wrap(text, font, width):
     return out + ([cur] if cur else [])
 
 
+def row_diff(img):
+    """줄마다 바로 윗줄과의 색 차이 — 가로 구간별 평균의 최댓값 (한쪽 사진·모서리도 잡음). 길이 H-1."""
+    a = img.astype(np.int16)
+    col = np.abs(a[1:] - a[:-1]).mean(axis=2)
+    W = col.shape[1]
+    win = max(8, W // 24)
+    if W <= win:
+        return col.mean(axis=1)
+    cs = np.concatenate([np.zeros((col.shape[0], 1)), np.cumsum(col, axis=1)], axis=1)
+    return ((cs[:, win:] - cs[:, :-win]) / win).max(axis=1)
+
+
 def seam_score(img, y, k=4):
-    """y줄을 늘렸을 때 티가 나는 정도 = 위아래 k줄과의 평균 색 차이 (옆 단 글자가 걸리면 커짐)."""
+    """y줄을 늘렸을 때 티가 나는 정도 = 위아래 k줄과의 색 차이. 폭 전체 평균이 아니라 가로 구간별 최댓값
+    (사진·둥근 모서리가 한쪽에만 걸려도 그 구간이 늘어나 줄무늬가 생기므로)."""
     a = img[max(0, y - k):y + k + 1].astype(float)
-    return float(np.abs(a - img[y].astype(float)).mean())
+    col = np.abs(a - img[y].astype(float)).mean(axis=(0, 2))
+    win = max(8, img.shape[1] // 24)
+    if len(col) <= win:
+        return float(col.mean())
+    cs = np.concatenate([[0], np.cumsum(col)])
+    return float(((cs[win:] - cs[:-win]) / win).max())
 
 
 def flattest_row(img, y_from, y_to, blocked=(), span=None):
@@ -281,7 +300,11 @@ def insert_rows(img, y, n):
 
 
 # ---------- 원본 글자 픽셀 재배치 (다시 쓰지 않고 원본 글자 이미지를 키워 배치) ----------
-def extract_words(img, line_bbox, h0):
+from PIL import ImageFont as _IF
+_REF_FONT = _IF.truetype(str(__import__("pathlib").Path(__file__).resolve().parents[1] / "fonts" / "Pretendard-Regular.otf"), 40)
+
+
+def extract_words(img, line_bbox, h0, text=None):
     """한 줄의 원본 글자를 단어 조각으로 잘라 (알파, 색) 형태로 꺼냄. 배경이 평평해야 깨끗함.
     반환: [{"a": 알파(h,w), "c": 색(h,w,3), "pad": 위쪽 여백}] 또는 None(배경이 얼룩짐)."""
     H, W = img.shape[:2]
@@ -330,34 +353,71 @@ def extract_words(img, line_bbox, h0):
     c = bg + (reg - bg) / np.maximum(a, 1e-3)[..., None]
     c = np.clip(np.where(a[..., None] > 0, c, bg), 0, 255)
     cols = (a > 0.3).any(axis=0)
-    gap_min = max(2, int(0.28 * h0))
-    words, start, run = [], None, 0
-    for xi, on in enumerate(list(cols) + [False] * (gap_min + 1)):
-        if on:
-            if start is None:
-                start = xi
-            run = 0
-            end = xi
-        elif start is not None:
-            run += 1
-            if run >= gap_min:
-                words.append((start, end + 1))
-                start, run = None, 0
+    # 단어 경계: OCR 문구의 띄어쓰기 수만큼 가장 넓은 틈 (한글은 한 글자 안 ㅇ|ㅣ 틈이 단어 틈만큼 넓을 때가 있어
+    # 고정 기준으로 자르면 '이|익금'처럼 글자가 찢어짐). 문구가 없으면 글자 높이의 28% 기준.
+    nz = np.nonzero(cols)[0]
+    if len(nz) == 0:
+        return None
+    gaps, st = [], None
+    for xi in range(int(nz[0]), int(nz[-1]) + 1):
+        if not cols[xi] and st is None:
+            st = xi
+        if cols[xi] and st is not None:
+            gaps.append((xi - st, st, xi)); st = None
+    # 단어 경계: OCR 문구에서 띄어쓰기의 위치를 글자 폭 비율로 예측하고, 그 자리에 가장 가까운 실제 틈에서만 자름.
+    # (작은 글씨는 단어 틈과 글자 안 틈(ㅇ|ㅣ)의 폭이 비슷해 폭만으로 고르면 '이|익금'처럼 찢어짐)
+    big = []
+    if text and text.strip() and gaps:
+        t_ = text.strip()
+        L = _REF_FONT.getlength(t_) or 1.0
+        x_a, x_b = float(nz[0]), float(nz[-1] + 1)
+        tol = 0.6 * h0
+        used = set()
+        for m_ in re.finditer(r"\s+", t_):
+            px_ = x_a + (x_b - x_a) * (_REF_FONT.getlength(t_[:m_.start()]) + _REF_FONT.getlength(m_.group()) / 2) / L
+            cand_ = [g for g in gaps if g not in used and abs((g[1] + g[2]) / 2 - px_) <= tol]
+            if cand_:
+                g = max(cand_, key=lambda g: (g[0], -abs((g[1] + g[2]) / 2 - px_)))
+                used.add(g); big.append(g)
+    elif gaps:
+        big = [g for g in gaps if g[0] >= max(2, int(0.28 * h0))]
+    cuts = sorted((g[1], g[2]) for g in big)
+    words, start = [], int(nz[0])
+    for g0, g1 in cuts:
+        words.append((start, g0)); start = g1
+    words.append((start, int(nz[-1]) + 1))
     out = [{"a": a[:, s0:s1], "c": c[:, s0:s1], "pad": y0 - ys} for s0, s1 in words if s1 - s0 >= 2]
     return out or None
 
 
 def split_word(w, max_w):
-    """한 조각이 줄 폭보다 넓으면 글자 사이(빈 세로줄)에서 나눔."""
+    """한 조각이 줄 폭보다 넓으면 글자 사이(실제로 비어 있는 세로줄 2개 이상)에서만 나눔.
+    글자 안을 자르면 글자가 찢어지므로(이|익금), 깨끗한 틈이 없으면 None → 원본 글자 재배치 포기.
+    나뉜 뒤 조각은 join=True (같은 줄에 이어 놓을 때 단어 사이 간격을 넣지 않음)."""
     max_w = max(8, max_w)
     out, cur = [], w
     while cur["a"].shape[1] > max_w:
         colsum = cur["a"].sum(axis=0)
-        thr = 0.04 * colsum.max()
-        cand = [x for x in range(int(max_w * 0.5), int(max_w)) if colsum[x] <= thr]
-        cut = max(2, cand[-1] if cand else int(max_w))     # 폭이 아주 좁아도 최소 2px씩 (무한 반복 방지)
-        out.append({"a": cur["a"][:, :cut], "c": cur["c"][:, :cut], "pad": cur["pad"]})
-        cur = {"a": cur["a"][:, cut:], "c": cur["c"][:, cut:], "pad": cur["pad"]}
+        thr = 0.02 * colsum.max()
+        empty = colsum <= thr
+        # 빈 세로줄 묶음(틈)을 찾고, 그중 가장 넓은 틈에서 자름 — 한글은 한 글자 안(ㅇ|ㅣ)에도 좁은 틈이 있으므로
+        # 글자 높이의 22% 이상 되는 틈(단어·글자 사이)만 인정, 없으면 None
+        h_ = max(1, int((cur["a"].max(axis=1) > 0.3).sum()))
+        runs, st = [], None
+        for x in range(len(empty)):
+            if empty[x] and st is None:
+                st = x
+            if (not empty[x] or x == len(empty) - 1) and st is not None:
+                runs.append((st, x)); st = None
+        lo_x = max(2, int(max_w * 0.3))
+        ok_runs = [(b - a, a, b) for a, b in runs if lo_x <= (a + b) // 2 < max_w and b - a >= max(2, 0.22 * h_)]
+        if not ok_runs:
+            return None
+        wid = max(r[0] for r in ok_runs)
+        _, a_, b_ = max(r for r in ok_runs if r[0] >= 0.7 * wid)    # 넓은 틈 중 가장 오른쪽 (줄을 꽉 채움)
+        cut = (a_ + b_) // 2
+        out.append({"a": cur["a"][:, :cut], "c": cur["c"][:, :cut], "pad": cur["pad"], "join": cur.get("join", False)})
+        cur = {"a": cur["a"][:, cut:], "c": cur["c"][:, cut:], "pad": cur["pad"], "join": True}
     out.append(cur)
     return [o for o in out if o["a"].shape[1] > 1]
 
@@ -463,7 +523,7 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     elif s_ > 2.4:
         px_skip = f"확대 배율 {s_:.2f} > 2.4"
     else:
-        wl = [extract_words(img, l["bbox"], h0) for l in lines]
+        wl = [extract_words(img, l["bbox"], h0, l.get("text")) for l in lines]
         if all(w is not None for w in wl):
             words_by_line = [[scale_word(w, s_) for w in ws] for ws in wl]
         else:
@@ -486,7 +546,15 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         # 원래 줄이 그대로 들어가면 원래 줄 구조 유지, 아니면 단어 조각을 이어서 다시 흘림
         space = 0.3 * new_h
         maxw = avail_r - avail_l
-        words_by_line = [[p for w in ws for p in split_word(w, maxw)] for ws in words_by_line]
+        parts = [[split_word(w, maxw) for w in ws] for ws in words_by_line]
+        if any(p is None for ps in parts for p in ps):
+            words_by_line, px_skip = None, "단어 조각이 줄 폭보다 넓고 글자 사이 틈이 없음 (자르면 글자가 찢어짐)"
+            src_text = target.get("text_override") or target.get("text_fallback")
+            src_lines = src_text.split("\n") if src_text else [l["text"] for l in lines]
+            text_lines = [t for l in src_lines for t in wrap(l, font, avail_r - avail_l)]
+        else:
+            words_by_line = [[p for ps in pl for p in ps] for pl in parts]
+    if words_by_line is not None:
         fg = ink_color([w for ws in words_by_line for w in ws])      # 덧붙이는 문구·대비 계산도 원본 글자색 기준
         # 실제 글자 세로 범위(받침·기호 포함)로 줄 간격 하한
         ext = [np.nonzero(w["a"].max(axis=1) > 0.3)[0] for ws in words_by_line for w in ws]
@@ -501,22 +569,38 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
             text_lines, cur, cw = [], [], 0.0
             for w in [w for ws in words_by_line for w in ws]:
                 ww = w["a"].shape[1]
-                if cur and cw + space + ww > avail_r - avail_l:
+                if cur and cw + (0 if w.get("join") else space) + ww > avail_r - avail_l:
                     text_lines.append(("px", cur)); cur, cw = [], 0.0
-                cw += (space if cur else 0) + ww
+                cw += (0 if (not cur or w.get("join")) else space) + ww
                 cur.append(w)
             if cur:
                 text_lines.append(("px", cur))
     if append_only:
         text_lines = []
     n_orig = len(text_lines)
+    add_gap = 0.0
+    # 덧붙이는 문구: 【 】 전각 괄호는 글꼴마다 옆 여백이 커서 벌어져 보임 → [ ]로, 겹친 공백은 하나로
+    extra = [re.sub(r"\s+", " ", e.replace("【", "[").replace("】", "]")).strip() for e in extra]
     text_lines += [t for e in extra for t in wrap(e, font, avail_r - avail_l)]
     pitch = new_h * pitch_ratio
     # 덧붙이는 문구는 같은 단의 가장 아래 고지 줄 밑에 (다른 고지 문단이 아래에 이어지면 그 밑으로)
-    col_below = [o for o in obstacles if o[0] < x1 and o[2] > x0 and o[1] >= y1 - 2 and o[1] - y1 < 2.5 * h0]
+    col_below = [o for o in obstacles if o[0] < x1 and o[2] > x0 and o[1] >= y1 - 2 and o[1] - y1 < 2.5 * h0
+                 and (o[3] - o[1]) <= 1.8 * h0]        # 같은 크기의 고지 줄만 (로고·그래픽 밑으로 가지 않게)
     last_bottom = max([y1] + [o[3] for o in col_below]) if append_only else y1
+    frame_y = None
+    if extra:
+        # 원래 고지 아래로 가로 테두리(얇은 선)가 있으면 그 안쪽에만 덧붙임 (테두리 밖 여백에 놓이지 않게)
+        cx0_, cx1_ = int(max(0, x0)), int(min(W, x1))
+        ref_ = np.median(img[int(y0):int(last_bottom) + 1, cx0_:cx1_].reshape(-1, 3).astype(float), axis=0)
+        for yb_ in range(int(last_bottom) + 2, int(min(H - 1, last_bottom + 4 * pitch_ratio * h0))):
+            row_ = img[yb_, cx0_:cx1_].astype(float)
+            if (np.abs(row_ - ref_).sum(axis=1) > 60).mean() > 0.6:
+                frame_y = yb_
+                break
     top = (last_bottom + max(pitch - h0, 0.5 * h0)) if append_only else y0
-    block_h = pitch * (len(text_lines) - 1) + new_h * 1.6
+    # 원래 줄 다음에 덧붙이는 문구는 반 줄 정도 띄움 (본문에 붙어 보이지 않게)
+    add_gap = 0.4 * new_h if (extra and n_orig and not append_only) else 0.0
+    block_h = pitch * (len(text_lines) - 1) + new_h * 1.6 + add_gap
     # 자리 확인: 아래쪽 첫 장애물(다른 텍스트 블록) 또는 원본 하단 여백
     below = [o[1] for o in obstacles if o[1] >= y1 - 2 and o[0] < avail_r and o[2] > avail_l]
     limit = min(below) - 0.6 * h0 if below else H - max(0.0, min(H - y1, 0.04 * H))
@@ -531,6 +615,9 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
             yb += 1
         limit = min(limit, yb - 0.5 * h0)
         band_bottom = yb
+    if frame_y is not None:
+        limit = min(limit, frame_y - 0.5 * h0)
+        band_bottom = min(band_bottom or frame_y, frame_y - 1)
     need = top + block_h - limit
     grow = 0
     info = {"text_source": "원문 입력" if target.get("text_override") else ("원본 글자 그대로" if words_by_line is not None
@@ -544,7 +631,7 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         for pr in np.arange(pitch_ratio - 0.05, pr_min, -0.05):
             pitch = new_h * pr
             top = (last_bottom + max(pitch - h0, 0.5 * h0)) if append_only else y0
-            block_h = pitch * (len(text_lines) - 1) + new_h * 1.6
+            block_h = pitch * (len(text_lines) - 1) + new_h * 1.6 + add_gap
             need = top + block_h - limit
             if need <= 0:
                 break
@@ -559,6 +646,8 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         blk = list(obstacles) + ([[l["bbox"][0], l["bbox"][1], l["bbox"][2], l["bbox"][3]] for l in lines] if append_only else [])
         if append_only:   # 원래 글자는 그대로 → 글자 아래 띠 안의 줄을 늘림 (띠 밖 흰 여백을 늘리면 덧붙인 줄이 띠 밖에 놓임)
             lo_, hi_ = int(y1) + 2, max(int(band_bottom or 0), int(y1 + 0.6 * pitch))
+            if frame_y is not None:
+                hi_ = min(hi_, frame_y - 1)
             seam = flattest_row(img, lo_, max(lo_ + 1, hi_), blk, span_y)
         else:
             seam = flattest_row(img, y0, y1 + 1, blk, span_y)
@@ -583,26 +672,28 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
     for i, t in enumerate(text_lines):
         if isinstance(t, tuple):        # 원본 글자 조각 줄
             ws = t[1]
-            tw = sum(w["a"].shape[1] for w in ws) + 0.3 * new_h * (len(ws) - 1)
+            tw = sum(w["a"].shape[1] for w in ws) + 0.3 * new_h * sum(1 for w in ws[1:] if not w.get("join"))
             if align == "center":
                 x = (avail_l + avail_r - tw) / 2
             else:
                 x = t[2] if len(t) > 2 else avail_l
-            y = top + i * pitch                       # 글자 윗선
+            y = top + i * pitch + (add_gap if i >= n_orig else 0)    # 글자 윗선
             bb = [int(x), int(y - 1), int(x + tw), int(y + new_h + 2)]
             placed.append((x, y, t, bb, i >= n_orig))
             continue
         if not t.strip():
             continue
-        y = top + i * pitch - asc
+        y = top + i * pitch - asc + (add_gap if i >= n_orig else 0)
         tw = font.getlength(t)
         x = (avail_l + avail_r - tw) / 2 if align == "center" else avail_l
         bb = [int(v) for v in d.textbbox((x, y), t, font=font)]
         placed.append((x, y, t, bb, i >= n_orig))
     arr = np.asarray(pil).astype(float)
     sit = target.get("situation") or {}
+    bgm_all = np.median(arr[int(max(0, y0)):int(min(arr.shape[0], y1 + 1)), int(x0):int(x1)].reshape(-1, 3), axis=0) if x1 > x0 else bg
     inside = [bb for *_, bb, _ in placed if bb[3] > 0 and bb[1] < arr.shape[0]]
     treatment = None
+    base_ink = fg
     if inside:
         ux0, uy0 = max(0, min(b[0] for b in inside)), max(0, min(b[1] for b in inside))
         ux1, uy1 = min(arr.shape[1], max(b[2] for b in inside)), min(arr.shape[0], max(b[3] for b in inside))
@@ -612,35 +703,23 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         bgm = np.median(reg, axis=0)
         if contrast(fg, worst) < target_c:
             band = sit.get("band")
-            text_shift = fit_ink(fg, worst, target_c)
-            if sit.get("container") in ("footer", "box", "plain") and band and sit.get("background") != "photo":
-                # 띠·박스 안: 글자색과 띠 색 중 덜 바뀌는 쪽을 조정 (색상은 유지, 밝기만)
-                band_shift = fit_ink(bgm, fg, target_c)
-                if delta_e(bgm, band_shift) < delta_e(fg, text_shift):
-                    bx0, by0, bx1, by1 = band
-                    by1 = by1 + grow if grow and by1 >= (info.get("seam_y") or 10 ** 9) else by1
-                    sub = arr[by0:by1 + 1, bx0:bx1 + 1]
-                    msk = (np.abs(sub - bgm).sum(axis=2) < 45)[..., None]
-                    arr[by0:by1 + 1, bx0:bx1 + 1] = np.where(msk, np.clip(sub + (np.array(band_shift) - bgm), 0, 255), sub)
-                    treatment = f"띠·박스 색 명도 조정 ΔE {delta_e(bgm, band_shift):.0f} (글자색 유지)"
-            elif sit.get("background") == "photo" or contrast(text_shift, worst) < th["contrast"]:
-                # 사진 위: 사진 아래쪽을 원래 톤으로 부드럽게 가라앉히는 페이드 (박스 없음)
-                base = np.array(fit_ink(bgm, fg, target_c * 1.1), float)
-                ramp = int(2.2 * new_h)
-                fy0 = max(0, uy0 - ramp)
-                fx0, fx1 = (0, arr.shape[1]) if (ux1 - ux0) > 0.6 * arr.shape[1] else (max(0, ux0 - ramp), min(arr.shape[1], ux1 + ramp))
-                fy1 = arr.shape[0] if arr.shape[0] - uy1 < 4 * new_h else min(arr.shape[0], uy1 + ramp)
-                hgt = fy1 - fy0
-                yy = np.arange(hgt)[:, None]
-                av = np.clip((yy) / max(ramp, 1), 0, 1)
-                if fy1 < arr.shape[0]:
-                    av = np.minimum(av, np.clip((hgt - yy) / max(ramp, 1), 0, 1))
-                if (fx0, fx1) != (0, arr.shape[1]):
-                    xx = np.arange(fx1 - fx0)[None, :]
-                    av = av * np.clip(np.minimum(xx, (fx1 - fx0) - xx) / max(ramp, 1), 0, 1)
-                a_ = (0.88 * av)[..., None]
-                arr[fy0:fy1, fx0:fx1] = arr[fy0:fy1, fx0:fx1] * (1 - a_) + base * a_
-                treatment = "사진 아래쪽을 원래 톤으로 가라앉히는 페이드 (글자색 유지)"
+            is_band = bool(sit.get("container") in ("footer", "box", "plain") and band and sit.get("background") != "photo")
+            plan = contrast_plan(fg, worst, target_c, palette(np.clip(arr, 0, 255).astype(np.uint8)),
+                                 band=is_band, photo=sit.get("background") == "photo")
+            treatment = plan["label"]
+            if plan["kind"] == "band":
+                band_shift = fit_ink(bgm, fg, target_c, keep_polarity=True) or plan["bg"]
+                bx0, by0, bx1, by1 = band
+                by1 = by1 + grow if grow and by1 >= (info.get("seam_y") or 10 ** 9) else by1
+                sub = arr[by0:by1 + 1, bx0:bx1 + 1]
+                msk = (np.abs(sub - bgm).sum(axis=2) < 45)[..., None]
+                arr[by0:by1 + 1, bx0:bx1 + 1] = np.where(msk, np.clip(sub + (np.array(band_shift) - bgm), 0, 255), sub)
+                treatment += f" ΔE {delta_e(bgm, band_shift):.0f}"
+            elif plan["kind"] == "tone":
+                base = np.array(fit_ink(bgm, fg, target_c * 1.1, keep_polarity=True) or plan["bg"], float)
+                tone_down(arr, (ux0, uy0, ux1, uy1), fg, bgm, base, int(2.2 * new_h))
+            else:
+                base_ink = plan["ink"]
     for x, y, t, bb, _ in placed:
         reg = arr[max(0, bb[1]):bb[3], max(0, bb[0]):bb[2]].reshape(-1, 3)
         if len(reg) == 0:            # 캔버스 밖으로 넘친 줄 (A안 공간 부족)
@@ -649,10 +728,13 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         reg = reg.astype(np.float64)
         lum = reg @ np.array([0.299, 0.587, 0.114])
         lo, hi = reg[lum <= np.percentile(lum, 10)].mean(0), reg[lum >= np.percentile(lum, 90)].mean(0)
-        # 남은 차이는 글자색 밝기만 조정 (색상 유지)
-        inks.append(fit_ink(fg, lo if luminance(fg) > luminance(lo) else hi, target_c))
+        # 남은 차이는 글자색 밝기만 조정 (색상·명암 관계 유지, 안 되면 반전)
+        ref = lo if luminance(base_ink) > luminance(lo) else hi
+        inks.append(fit_ink(base_ink, ref, target_c, keep_polarity=True) or fit_ink(base_ink, ref, target_c))
     if treatment is None and any(delta_e(fg, c) > 1 for c in inks):
         treatment = "글자색 명도만 조정 (색상 유지)"
+    if any(not same_side(fg, c, bgm_all) for c in inks):
+        treatment = (treatment or "") + " · 일부 줄 글자 명암 반전"
     info["contrast_treatment"] = treatment
     base_img = np.clip(arr, 0, 255).astype(np.uint8)
     # 그린 뒤 재측정과 같은 식으로 재서, 기준에 못 미치는 줄은 글자색을 한 단계 더 옮겨 다시 그림
@@ -664,9 +746,11 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
         for (x, y, t, bb, is_new), ink in zip(placed, inks):
             if isinstance(t, tuple):
                 xx = x
-                for w in t[1]:
+                for k_, w in enumerate(t[1]):
+                    if k_ and not w.get("join"):
+                        xx += 0.3 * new_h
                     paste_word(canvas, w, xx, y, np.array(ink, float) - np.array(fg, float))
-                    xx += w["a"].shape[1] + 0.3 * new_h
+                    xx += w["a"].shape[1]
             drawn.append([bb[0] - 2, bb[1] - 3, bb[2] + 2, bb[3] + 3])
             added.append(is_new)
         pil = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8))
@@ -695,6 +779,33 @@ def retypeset(img, target, blocks, obstacles, fonts, th, ladder, mcfg, extra=(),
                 ink_delta_e=round(delta_e(fg, worst), 1), scrim_lines=scrims, added_flags=added,
                 added_lines=len(text_lines) - n_orig)
     return np.asarray(pil).copy(), drawn, info, (grow, info.get("seam_y"))
+
+
+def same_side(a, b, bg):
+    return (luminance(a) > luminance(bg)) == (luminance(b) > luminance(bg))
+
+
+def tone_down(arr, box, fg, bgm, base, ramp):
+    """고지 뒤 배경만 base 쪽으로 은은하게 옮김 (가장자리는 부드럽게, 박스 없음).
+    글자 픽셀(배경→글자색 방향으로 가까운 픽셀)은 그대로 두고, 배경의 질감(사진 결)은 살린 채 밝기만 이동."""
+    H, W = arr.shape[:2]
+    ux0, uy0, ux1, uy1 = [int(v) for v in box]
+    fy0, fy1 = max(0, uy0 - ramp), min(H, uy1 + ramp)
+    fx0, fx1 = (0, W) if (ux1 - ux0) > 0.6 * W else (max(0, ux0 - ramp), min(W, ux1 + ramp))
+    if H - uy1 < 4 * ramp / 2.2:
+        fy1 = H
+    yy = np.arange(fy1 - fy0)[:, None]
+    av = np.clip(yy / max(ramp, 1), 0, 1)
+    if fy1 < H:
+        av = np.minimum(av, np.clip((fy1 - fy0 - yy) / max(ramp, 1), 0, 1))
+    if (fx0, fx1) != (0, W):
+        xx = np.arange(fx1 - fx0)[None, :]
+        av = av * np.clip(np.minimum(xx, (fx1 - fx0) - xx) / max(ramp, 1), 0, 1)
+    sub = arr[fy0:fy1, fx0:fx1]
+    fgv, bgv = np.array(fg, float), np.array(bgm, float)
+    dv = fgv - bgv
+    t = np.clip(((sub - bgv) * dv).sum(axis=2) / max(float((dv * dv).sum()), 1.0), 0, 1)   # 0=배경, 1=글자
+    arr[fy0:fy1, fx0:fx1] = np.clip(sub + (av * (1 - t))[..., None] * (np.array(base, float) - bgv), 0, 255)
 
 
 def new_band(img, texts, fonts, th, ladder, h_px, margin):
@@ -732,14 +843,16 @@ def redistribute(img, n, protect, max_score, partial=False):
     """B안: 글자·인물이 없는 평평한 배경 줄(위아래와 거의 같은 줄) n개를 빼서 원래 높이로 되돌림.
     반환: (이미지, 뺀 줄 index 목록) 또는 (None, 부족한 줄 수)."""
     H = img.shape[0]
-    a = img.astype(np.int16)
     score = np.full(H, 1e9)
-    d = np.abs(a[1:] - a[:-1]).mean(axis=(1, 2))      # 바로 윗줄과의 차이
+    d = row_diff(img)                                   # 바로 윗줄과의 차이 (가로 구간별 최댓값)
     score[1:-1] = np.maximum(d[:-1], d[1:])
     score[protect] = 1e9
     ok = np.where(score <= max_score)[0]
     if len(ok) < n and not partial:
         return None, n - len(ok)
+    if len(ok) == 0:                 # 평평한 줄이 하나도 없음 (부분 회수 모드)
+        redistribute.keep = 1.0
+        return img.copy(), []
     # 여백 리듬 유지: 모든 평평한 구간을 같은 비율로 줄임 (한 곳만 크게 줄지 않게, 구간당 최대 70%)
     rows = []
     runs = np.split(ok, np.where(np.diff(ok) > 1)[0] + 1)

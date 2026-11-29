@@ -2,7 +2,7 @@
   "ad_id": "P063",
   "situation": "세로 · 브랜드 푸터 패널 · 그라데이션 배경",
   "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-  "decision": "수정안",
+  "decision": "디자이너 검토",
   "checks_before": [
     {
       "id": "A2",
@@ -32,14 +32,14 @@
   "content_flag": [],
   "vlm": {
     "used": false,
-    "protected": 0
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
   },
-  "recommended": "D",
-  "brief": null,
-  "grade": "B",
-  "grade_reasons": [
-    "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요"
-  ],
+  "recommended": null,
+  "brief": "디자이너 브리프: A3 글자 높이(mm) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 40px(높이의 1%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+  "grade": null,
+  "grade_reasons": [],
   "needs_input": false,
   "candidates": [
     {
@@ -195,7 +195,8 @@
         }
       ],
       "why": [
-        "고지 영역에 34px 부족"
+        "고지 영역에 34px 부족",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.92라 문구가 바뀔 위험 (원문 입력 필요)"
       ],
       "changed_pct": 1.0,
       "ink_delta_e": 0.0,
@@ -207,7 +208,7 @@
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
       "passed": false,
       "why": [
-        "평평한 배경 줄이 11px 모자람"
+        "평평한 배경 줄이 32px 모자람"
       ],
       "recommended": false
     },
@@ -225,185 +226,25 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 24px < 필요 40px"
+        "고지 바로 위 글자 없는 구간 2px < 필요 40px"
       ],
       "recommended": false
     },
     {
       "name": "D",
       "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
-      "steps": [
-        {
-          "paragraph": 17,
-          "text_source": "OCR",
-          "px_skip": "글자 뒤 배경이 고르지 않은 줄 1/2",
-          "avail": [
-            537,
-            1799,
-            537,
-            1799
-          ],
-          "span": [
-            536,
-            1800
-          ],
-          "cuts": [
-            [
-              1817,
-              2876,
-              1953,
-              2902
-            ],
-            [
-              92,
-              2880,
-              520,
-              2948
-            ]
-          ],
-          "y1": 2903,
-          "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 3,
-          "orig_lines": 2,
-          "size_factor": 1.1,
-          "level": "L3",
-          "pitch_ratio": [
-            1.51,
-            1.26
-          ],
-          "seam_blockers": [],
-          "seam_score": 0.98,
-          "seam_y": 2853,
-          "grow_px": 40,
-          "contrast_treatment": null,
-          "fg_before": [
-            120,
-            121,
-            152
-          ],
-          "fg_after": [
-            120,
-            121,
-            152
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 0
-        }
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 4.38,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 2.3,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.144,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            535,
-            2807,
-            1798,
-            2836
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 23,
-          "fg_rgb": [
-            120,
-            121,
-            152
-          ],
-          "bg_rgb": [
-            16,
-            14,
-            28
-          ],
-          "contrast_ratio": 4.53,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            535,
-            2835,
-            1523,
-            2864
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 23,
-          "fg_rgb": [
-            120,
-            121,
-            152
-          ],
-          "bg_rgb": [
-            15,
-            13,
-            27
-          ],
-          "contrast_ratio": 4.56,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            535,
-            2863,
-            825,
-            2892
-          ],
-          "kind": "retypeset",
-          "ink_h_px": 22,
-          "fg_rgb": [
-            120,
-            121,
-            152
-          ],
-          "bg_rgb": [
-            19,
-            18,
-            36
-          ],
-          "contrast_ratio": 4.38,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 43.4,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.1,
-      "rows_removed": 29,
-      "gap_keep": 0.3,
-      "rows_trimmed": 11,
-      "visual_scale": null,
-      "grade": "B",
-      "grade_reasons": [
-        "고지 문구를 이미지에서 읽은 글자(OCR)로 다시 씀 — 원문 문구 확인 필요"
-      ],
-      "recommended": true
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 4.38,
+      "value": 4.21,
       "threshold": 3.0,
       "ok": true
     },
@@ -421,5 +262,30 @@
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "designer_brief": {
+    "summary": "A3 글자 높이(mm) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 40px(높이의 1%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "위험고지 글자를 키우기: 지금 2.05mm → 2.13mm 이상 (A4 인쇄 기준)"
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 40px (광고 높이의 1%) — 광고 규격 2096×2956px는 유지",
+      "배경 여백에서 회수 가능: 약 8px (빈 구간을 같은 비율로 줄일 때)",
+      "고지 바로 위 글자 없는 구간: 2px"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남"
+    ],
+    "ideas": [
+      "배경 여백 8px 회수 + 남은 30px는 아래 중 하나",
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P063.jpg"
+  }
 }

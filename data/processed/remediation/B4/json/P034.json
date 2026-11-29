@@ -51,6 +51,26 @@
       "suggest": "예상·목표 수익률 표시 삭제 (상환목표수익률 등 예외라면 근거를 함께 표시)",
       "boxes": [],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "퇴직 소득세 절세 여부와 금액은 개인별 조건에 따라 달라질 수 있습니다.",
+          "changed": "확인되지 않은 퍼센트 수치와 미실현 수익률 표현을 삭제하고, 절세 효과를 단정하지 않도록 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "퇴직 소득세 절세 효과는 【출처】의 【기준일】 기준 【절세율】이며, 개인별 조건에 따라 달라질 수 있습니다.",
+          "changed": "미실현 수익률로 판별될 수 있는 수치는 삭제하고, 절세 수치는 근거와 기준일을 표시하도록 했습니다.",
+          "fill": [
+            "출처",
+            "기준일",
+            "절세율"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘퇴직 소득세 30~40% 절세’는 세금 절감 문구로 확인되지만, 별도 OCR 숫자열에 여러 퍼센트 수치가 있어 수익률인지 수수료 등 다른 수치인지 판별하기 어렵습니다. 해당 수치가 미실현 수익률 표시인지 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-3"
@@ -77,6 +97,26 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "신한은행 퇴직연금 IRP, 퇴직연금 적립금 규모를 살펴보세요.",
+          "changed": "‘은행권 최초’와 금액·돌파 주장을 빼고 안내형 문구로 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "【출처】의 【기준일】 기준, 은행권 최초로 퇴직연금 적립금 【적립금】을 돌파한 신한은행 퇴직연금 IRP",
+          "changed": "‘은행권 최초’와 적립금 규모를 객관적으로 확인할 수 있도록 출처·기준일·금액 표시 자리를 두었습니다.",
+          "fill": [
+            "【출처】: 최초 및 적립금 규모를 입증하는 자료",
+            "【기준일】: 해당 자료의 기준일",
+            "【적립금】: 확인된 퇴직연금 적립금"
+          ],
+          "recheck": "불통과",
+          "recheck_reason": "남은 표현: 최초"
+        }
+      ],
       "reason": "‘은행권 최초’라는 최상급 표현이 사용됐으나, 광고 문구만으로 객관적 근거를 확인할 수 없습니다. 해당 표현의 근거 자료 확인이 필요합니다.",
       "card_ids": [
         "K-B10-2"
@@ -127,39 +167,174 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 세금 절감 혜택을 강조하고 있으며, 측정값상 위험고지 글자 크기는 최소 3.24pt, 위험고지 대비 제목 비율은 0.231, 대비값은 2.28입니다. 위험고지 문구도 포함되어 있지만 혜택과 불이익이 균형 있게 전달되는지는 전체 인상에 대한 추가 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21"
       ]
     }
   ],
-  "recommended": "A",
+  "vlm": {
+    "used": false,
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
+  },
+  "recommended": "B",
   "brief": null,
+  "grade": "A",
+  "grade_reasons": [],
+  "needs_input": true,
   "candidates": [
     {
       "name": "A",
-      "label": "제자리 수정 (규격·배치 그대로)",
+      "label": "A안 · 고지 영역 안에서 줄 간격 정리",
       "steps": [
         {
           "paragraph": 8,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            114,
+            1935,
+            114,
+            1620
+          ],
+          "span": [
+            113,
+            1936
+          ],
+          "cuts": [],
+          "y1": 2612,
           "font": "Pretendard Bold (모던 고딕)",
           "align": "left",
           "lines": 1,
           "orig_lines": 9,
           "size_factor": 1.0,
           "level": "L2",
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "pitch_ratio": [
+            1.44,
+            1.39
+          ],
+          "short_px": 47,
+          "contrast_treatment": "글자색 명도만 조정 (색상·명암 관계 유지)",
           "fg_before": [
-            150,
-            150,
-            150
+            145,
+            146,
+            146
           ],
           "fg_after": [
-            140,
-            140,
-            140
+            139,
+            139,
+            139
           ],
-          "ink_delta_e": 3.8,
+          "ink_delta_e": 2.6,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 3.41,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 2.26,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.231,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            112,
+            2618,
+            794,
+            2646
+          ],
+          "kind": "added",
+          "ink_h_px": 18,
+          "fg_rgb": [
+            139,
+            139,
+            139
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 3.41,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "고지 영역에 47px 부족"
+      ],
+      "changed_pct": 0.1,
+      "ink_delta_e": 2.6,
+      "size_factor": 1.0,
+      "recommended": false
+    },
+    {
+      "name": "B",
+      "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
+      "steps": [
+        {
+          "paragraph": 8,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            114,
+            1935,
+            114,
+            1620
+          ],
+          "span": [
+            113,
+            1936
+          ],
+          "cuts": [],
+          "y1": 2612,
+          "font": "Pretendard Bold (모던 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 9,
+          "size_factor": 1.0,
+          "level": "L3",
+          "pitch_ratio": [
+            1.44,
+            1.39
+          ],
+          "seam_blockers": [],
+          "seam_score": 0.16,
+          "seam_y": 2626,
+          "grow_px": 53,
+          "contrast_treatment": "글자색 명도만 조정 (색상·명암 관계 유지)",
+          "fg_before": [
+            145,
+            146,
+            146
+          ],
+          "fg_after": [
+            139,
+            139,
+            139
+          ],
+          "ink_delta_e": 2.6,
           "scrim_lines": 0,
           "added_lines": 1
         }
@@ -169,21 +344,21 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 3.36,
+          "value": 3.41,
           "threshold": 3.0,
           "ok": true
         },
         {
           "id": "A3",
           "name": "글자 높이(mm)",
-          "value": 2.38,
+          "value": 2.26,
           "threshold": 2.13,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.244,
+          "value": 0.231,
           "threshold": 0.075,
           "ok": true
         }
@@ -192,52 +367,74 @@
         {
           "bbox": [
             112,
-            2608,
-            798,
-            2635
+            2615,
+            794,
+            2643
           ],
           "kind": "added",
-          "ink_h_px": 19,
+          "ink_h_px": 18,
           "fg_rgb": [
-            140,
-            140,
-            140
+            139,
+            139,
+            139
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 3.36,
+          "contrast_ratio": 3.41,
           "contrast_conf": "high"
         }
       ],
       "why": [],
-      "changed_pct": 0.1,
-      "ink_delta_e": 3.8,
+      "changed_pct": 24.6,
+      "ink_delta_e": 2.6,
       "size_factor": 1.0,
+      "rows_removed": 53,
+      "gap_keep": 0.62,
+      "grade": "A",
+      "grade_reasons": [],
       "recommended": true
+    },
+    {
+      "name": "C",
+      "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "T",
+      "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
+      "passed": false,
+      "why": [
+        "고지 바로 위 글자 없는 구간 12px < 필요 53px"
+      ],
+      "recommended": false
     }
   ],
   "checks_after": [
     {
       "id": "A2",
       "name": "명암비",
-      "value": 3.36,
+      "value": 3.41,
       "threshold": 3.0,
       "ok": true
     },
     {
       "id": "A3",
       "name": "글자 높이(mm)",
-      "value": 2.38,
+      "value": 2.26,
       "threshold": 2.13,
       "ok": true
     },
     {
       "id": "A4",
       "name": "헤드라인 대비",
-      "value": 0.244,
+      "value": 0.231,
       "threshold": 0.075,
       "ok": true
     }

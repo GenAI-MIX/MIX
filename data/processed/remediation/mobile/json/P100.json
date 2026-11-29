@@ -32,10 +32,38 @@
   "content_flag": [],
   "vlm": {
     "used": false,
-    "protected": 0
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
   },
   "recommended": null,
-  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 1227px(원본 높이의 76%) 추가 공간 필요. A: 고지 영역에 1221px 부족 / B: 평평한 배경 줄이 1203px 모자람 / C: 비주얼을 6%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 12px < 필요 1227px / D: 여백 12px·다듬기 11px 후에도 비주얼을 6%까지 줄여야 함",
+  "brief": "디자이너 브리프: A2 명암비 · A3 글자 크기(pt) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 1227px(높이의 76%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+  "designer_brief": {
+    "summary": "A2 명암비 · A3 글자 크기(pt) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 1227px(높이의 76%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "고지 글자와 배경 명암비 높이기: 지금 2.84 → 3.0 이상 (흰 글자는 흰 글자 그대로 두고 배경을 살짝 진하게 하는 식 권장)",
+      "위험고지 글자를 키우기: 지금 3.64pt → 5.9pt 이상 (모바일 피드 기준)",
+      "고지 글자 높이 약 11px → 19px (×1.72)"
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 1227px (광고 높이의 76%) — 광고 규격 1179×1622px는 유지",
+      "배경 여백에서 회수 가능: 약 0px (빈 구간을 같은 비율로 줄일 때)",
+      "고지 바로 위 글자 없는 구간: 5px"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "비주얼을 90% 미만으로 줄여야 해 구도가 바뀜"
+    ],
+    "ideas": [
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P100.jpg"
+  },
   "grade": null,
   "grade_reasons": [],
   "needs_input": false,
@@ -71,18 +99,18 @@
             1.25
           ],
           "short_px": 269,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "contrast_treatment": "글자색 명도만 조정 (색상·명암 관계 유지)",
           "fg_before": [
             166,
             185,
             228
           ],
           "fg_after": [
-            208,
-            212,
-            220
+            194,
+            213,
+            255
           ],
-          "ink_delta_e": 21.7,
+          "ink_delta_e": 10.1,
           "scrim_lines": 0,
           "added_lines": 0
         },
@@ -311,7 +339,7 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 3.21,
+          "value": 3.13,
           "threshold": 3.0,
           "ok": true
         },
@@ -341,16 +369,16 @@
           "kind": "retypeset",
           "ink_h_px": 19,
           "fg_rgb": [
-            204,
-            214,
-            241
+            176,
+            195,
+            238
           ],
           "bg_rgb": [
             69,
             104,
             160
           ],
-          "contrast_ratio": 3.86,
+          "contrast_ratio": 3.18,
           "contrast_conf": "high"
         },
         {
@@ -363,16 +391,16 @@
           "kind": "retypeset",
           "ink_h_px": 19,
           "fg_rgb": [
-            201,
-            215,
-            251
+            176,
+            195,
+            238
           ],
           "bg_rgb": [
             70,
             105,
             160
           ],
-          "contrast_ratio": 3.85,
+          "contrast_ratio": 3.14,
           "contrast_conf": "high"
         },
         {
@@ -407,16 +435,16 @@
           "kind": "retypeset",
           "ink_h_px": 3,
           "fg_rgb": [
-            208,
-            212,
-            220
+            173,
+            192,
+            235
           ],
           "bg_rgb": [
             66,
             103,
             160
           ],
-          "contrast_ratio": 3.84,
+          "contrast_ratio": 3.13,
           "contrast_conf": "high"
         },
         {
@@ -1393,10 +1421,11 @@
         }
       ],
       "why": [
-        "고지 영역에 1221px 부족"
+        "고지 영역에 1221px 부족",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.90라 문구가 바뀔 위험 (원문 입력 필요)"
       ],
       "changed_pct": 5.1,
-      "ink_delta_e": 21.7,
+      "ink_delta_e": 10.1,
       "size_factor": 1.89,
       "recommended": false
     },
@@ -1405,7 +1434,7 @@
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
       "passed": false,
       "why": [
-        "평평한 배경 줄이 1203px 모자람"
+        "평평한 배경 줄이 1227px 모자람"
       ],
       "recommended": false
     },
@@ -1423,7 +1452,7 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 12px < 필요 1227px"
+        "고지 바로 위 글자 없는 구간 5px < 필요 1227px"
       ],
       "recommended": false
     },
@@ -1432,7 +1461,7 @@
       "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
       "passed": false,
       "why": [
-        "여백 12px·다듬기 11px 후에도 비주얼을 6%까지 줄여야 함"
+        "여백 0px·다듬기 5px 후에도 비주얼을 6%까지 줄여야 함"
       ],
       "recommended": false
     }
@@ -1441,7 +1470,7 @@
     {
       "id": "A2",
       "name": "명암비",
-      "value": 3.21,
+      "value": 3.13,
       "threshold": 3.0,
       "ok": true
     },
@@ -1459,5 +1488,9 @@
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "mobile_card": {
+    "made": false,
+    "why": "고지 글자 조각을 카드 폭에 맞게 나눌 수 없음"
+  }
 }

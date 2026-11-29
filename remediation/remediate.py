@@ -6,17 +6,18 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import yaml
 from PIL import Image
 
-from remedy.color import contrast, fit_ink, delta_e
+from remedy.color import contrast, contrast_plan, delta_e, fit_ink, palette
 from remedy.content import load_judge, load_suggest, plan
 from remedy.diagnose import diagnose, host_target
 from remedy.measure import analyze_block
-from remedy.render import Fonts, new_band, protected_rows, recolor, redistribute, retypeset, scale_visual
+from remedy.render import Fonts, new_band, protected_rows, recolor, redistribute, retypeset, row_diff, scale_visual, tone_down
 from remedy.situation import classify, emphasis_colors, graphic_boxes, label as sit_label
 from remedy.verify import remeasure
 from remedy import vlm
@@ -43,6 +44,7 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     ad["_checks"] = dg["checks"]
     ad["_profile"] = th.get("profile_label", "")
     situation = classify(ad, np.asarray(orig))
+    pal_ = palette(orig)                # 광고에 실제로 쓰인 색 (글자색 후보)
     ad["_situation"] = sit_label(situation)
     # 고지 글꼴은 광고당 하나: 가장 긴 위험고지 줄로 원본과 가장 비슷한 글꼴·굵기를 고름
     risk_blocks = [b for b in ad["ocr_blocks"] if b["type"] == "risk_notice" and len(b["text"].replace(" ", "")) >= 8]
@@ -115,27 +117,39 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
         for t in sorted(dg["targets"], key=lambda t: -t["bbox"][1]):
             bs = [blocks[i] for i in t["blocks"]]
             if t["action"] == "recolor":
-                for b in bs:
-                    if b["id"] not in t["low_contrast_blocks"]:
-                        continue
-                    r = analyze_block(img, b["bbox"], mcfg)
-                    if not r["fg_rgb"]:
-                        continue
-                    before = img[b["bbox"][1]:b["bbox"][3], b["bbox"][0]:b["bbox"][2]].copy()
-                    mult = ladder["contrast_margin"]
-                    for _ in range(4):   # 재측정과 같은 식으로 확인하며 한 단계씩
-                        img[b["bbox"][1]:b["bbox"][3], b["bbox"][0]:b["bbox"][2]] = before
-                        new = fit_ink(r["fg_rgb"], r["bg_rgb"], th["contrast"] * mult)
-                        recolor(img, b["bbox"], r["fg_rgb"], r["bg_rgb"], new)
-                        rr = analyze_block(img, b["bbox"], mcfg)
-                        if rr["contrast_ratio"] is None or rr["contrast_ratio"] >= th["contrast"] * 1.04:
-                            break
-                        mult += 0.3
+                lows = [(b, analyze_block(img, b["bbox"], mcfg)) for b in bs if b["id"] in t["low_contrast_blocks"]]
+                lows = [(b, r) for b, r in lows if r["fg_rgb"]]
+                if not lows:
+                    continue
+                # 문단 단위로 한 가지 처리 (줄마다 따로 하면 줄무늬가 생김). 원본 결 우선:
+                # 명암 관계 유지 글자색 → 광고 색 → 글자색 그대로 두고 고지 문단 뒤만 톤다운 → 반전
+                fg_p = [int(v) for v in np.median([r["fg_rgb"] for _, r in lows], axis=0)]
+                bg_p = [int(v) for v in np.median([r["bg_rgb"] for _, r in lows], axis=0)]
+                ub = [min(b["bbox"][0] for b, _ in lows), min(b["bbox"][1] for b, _ in lows),
+                      max(b["bbox"][2] for b, _ in lows), max(b["bbox"][3] for b, _ in lows)]
+                lh = float(np.median([b["bbox"][3] - b["bbox"][1] for b, _ in lows]))
+                snap = img.copy()
+                mult = ladder["contrast_margin"]
+                for _ in range(5):          # 재측정과 같은 식으로 확인하며 한 단계씩
+                    img[:] = snap
+                    pl = contrast_plan(fg_p, bg_p, th["contrast"] * mult, pal_, band=False, photo=sit_bg == "photo")
+                    if pl["kind"] == "tone":
+                        fimg = img.astype(float)
+                        tone_down(fimg, ub, fg_p, bg_p, pl["bg"], max(8, int(2.0 * lh)))
+                        img[:] = np.clip(fimg, 0, 255).astype(np.uint8)
+                    else:
+                        for b, r in lows:
+                            recolor(img, b["bbox"], r["fg_rgb"], r["bg_rgb"], pl["ink"])
+                    rs = [analyze_block(img, b["bbox"], mcfg)["contrast_ratio"] for b, _ in lows]
+                    if all(v is None or v >= th["contrast"] * 1.04 for v in rs):
+                        break
+                    mult += 0.3
+                for b, r in lows:
                     changed[b["id"]] = "recolor"
                     drawn.append((b["bbox"], "recolor"))
                     steps.append({"paragraph": t["paragraph"], "level": "L1", "block": b["id"],
-                                  "fg_before": r["fg_rgb"], "fg_after": new,
-                                  "ink_delta_e": round(delta_e(r["fg_rgb"], new), 1)})
+                                  "fg_before": r["fg_rgb"], "fg_after": pl["ink"], "contrast_treatment": pl["label"],
+                                  "ink_delta_e": round(delta_e(r["fg_rgb"], pl["ink"]), 1)})
             else:
                 obstacles = [b["bbox"] for b in ad["ocr_blocks"] if b["id"] not in t["blocks"] and b["id"] not in changed]
                 obstacles += [g_ for g_ in gfx if not (g_[0] >= t["bbox"][0] - 4 and g_[2] <= t["bbox"][2] + 4
@@ -240,6 +254,11 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
             extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + [f"새 글자가 다른 요소 {overlap}곳과 겹침"])
         vg = visual_gate(img, drawn)
         vg += [f"늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남" for st in steps if st.get("level") == "L4"][:1]
+        # 원본 글자를 옮기지 못해 OCR로 다시 쓰는데 인식 신뢰도가 낮으면 숫자·이름이 바뀔 수 있음 → 완성본 불가
+        if any(st.get("text_source") == "OCR" for st in steps):
+            confs = [blocks[i].get("conf") or 0 for i in fix_ids if i in blocks and changed.get(i) == "retypeset"]
+            if confs and min(confs) < 0.97:
+                vg.append(f"원본 글자를 옮길 수 없고 OCR 신뢰도 {min(confs):.2f}라 문구가 바뀔 위험 (원문 입력 필요)")
         if vg:
             extra_info = dict(extra_info, fail=list(extra_info.get("fail", [])) + vg)
         ok_shape = img.shape == np.asarray(orig).shape or (extra_info.get("_free_height") and img.shape[1] == orig.width)
@@ -328,9 +347,12 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
             # T안: 고지 바로 위 사진의 아래쪽을 조금 다듬음 (글자 없는 줄만, 원본 높이의 6%까지)
             y_cut = keep_top - int(0.6 * (dg.get("need_h_px") or 10))
             free = [y for y in range(y_cut - 1, -1, -1) if not protect[y]]
+            rdiff = row_diff(img)
             run = []
             for y in free:
                 if run and y != run[-1] - 1:
+                    break
+                if 0 < y < len(rdiff) and max(rdiff[y - 1], rdiff[y]) > 30:   # 카드·박스 테두리, 둥근 모서리 → 여기서 멈춤
                     break
                 run.append(y)
             if len(run) >= grow_total and grow_total <= ladder["max_trim"] * orig.height:
@@ -357,8 +379,9 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
                 keep_top2 = min(shP(keep_top), min(b[1] for b, _ in dP))
                 y_cut2 = keep_top2 - int(0.6 * (dg.get("need_h_px") or 10))
                 run2 = []
+                rdP = row_diff(imgP)
                 for y in range(y_cut2 - 1, -1, -1):
-                    if protP[y]:
+                    if protP[y] or (0 < y < len(rdP) and max(rdP[y - 1], rdP[y]) > 30):
                         break
                     run2.append(y)
                 n_trim = min(rest, len(run2), int(ladder["max_trim"] * orig.height))
@@ -404,16 +427,17 @@ def fix_ad(ad, root, cfg, fonts, mcfg, out, phrases, judge_dir):
     else:
         decision = "디자이너 검토"
     brief = None
-    if best is None and grow_total:
-        brief = (f"디자이너 브리프: 규격 유지 시 고지 영역에 약 {grow_total}px(원본 높이의 {grow_total / orig.height:.0%}) 추가 공간 필요. "
-                 + " / ".join(f"{c['name']}: {', '.join(c['why'])}" for c in cands if c.get("why")))
+    brief_doc = None
+    if best is None and (grow_total or dg.get("targets")):
+        brief_doc = designer_brief(ad, dg, cands, grow_total, orig, th, cp, rec.get("vlm") or {}, blocks)
+        brief = "디자이너 브리프: " + brief_doc["summary"]
     fonts_used = sorted({s["font"] for c in cands for s in c.get("steps", []) if "font" in s})
     notes = ([f"글꼴: {rec_font} — 글꼴 11종 중 원본 고지 글자의 폭 비율·획 굵기에 가장 가까운 것 · 정렬·글자색 원본 기준"] if rec_font else [])
     notes += ([brief] if brief else []) + content_notes
     panel_candidates(viz, fonts.paths[0], ad, decision, orig, before_boxes, cands, notes, flag_boxes)
     grade, grade_reasons = grade_of(best, ad, orig, blocks, fix_ids) if best is not None else (None, [])
     pub = lambda c: {k: v for k, v in c.items() if k not in ("img", "drawn")}
-    rec.update(decision=decision, recommended=best["name"] if best else None, brief=brief,
+    rec.update(decision=decision, recommended=best["name"] if best else None, brief=brief, designer_brief=brief_doc,
                grade=grade, grade_reasons=grade_reasons,
                # 디자인 등급과 별개: 05가 요구한 추가 고지에 광고주만 아는 값(보수율·손실 추정액 등)이 빈칸으로 남음
                needs_input=bool(best is not None and ad.get("_placeholder")
@@ -452,9 +476,81 @@ def grade_of(best, ad, orig, blocks, fix_ids):
                        f"{(best.get('gap_keep') or 0):.0%}만 남음 — 여백 비율 확인 필요")
     if best.get("rows_trimmed") and best["rows_trimmed"] > 0.04 * Hh:
         reasons.append(f"사진 아래쪽을 {best['rows_trimmed']}px(높이의 {best['rows_trimmed'] / Hh:.0%}) 잘라냄 — 구도 확인 필요")
-    if any(s.get("contrast_treatment") and "페이드" in s["contrast_treatment"] for s in steps):
-        reasons.append("사진 아래쪽에 톤 페이드를 더함")
+    trs = [s.get("contrast_treatment") or "" for s in steps]
+    if any("반전" in t for t in trs):
+        reasons.append("명암 관계를 지키는 방법으로 대비가 안 돼 글자 명암을 반전함 (흰 글자 → 어두운 글자 등)")
+    if any("톤다운" in t for t in trs) and ad.get("_situation", "").find("사진") >= 0:
+        reasons.append("사진 위 고지 뒤를 은은하게 톤다운함")
     return ("A" if not reasons else "B"), reasons
+
+
+def designer_brief(ad, dg, cands, grow, orig, th, cp, vinfo, blocks):
+    """디자이너에게 보내는 작업 지시서: 무엇을 · 얼마나 · 어디서 공간을 · 무엇은 지키고 · 어떤 방향으로."""
+    H = orig.height
+    unit = th.get("unit", "pt")
+    fails = [c for c in dg.get("checks", []) if c.get("ok") is False]
+    todo = []
+    for c in fails:
+        if c["id"] == "A3":
+            todo.append(f"위험고지 글자를 키우기: 지금 {c['value']}{unit} → {c['threshold']}{unit} 이상 ({th.get('profile_label', '')} 기준)")
+        elif c["id"] == "A2":
+            todo.append(f"고지 글자와 배경 명암비 높이기: 지금 {c['value']} → 3.0 이상 (흰 글자는 흰 글자 그대로 두고 배경을 살짝 진하게 하는 식 권장)")
+        elif c["id"] == "A4":
+            todo.append(f"헤드라인 대비 고지 글자 비율 높이기: 지금 {c['value']} → {c['threshold']} 이상")
+    for t in dg.get("targets", []):
+        if t.get("action") == "retypeset" and t.get("target_h_px") and t.get("h_px"):
+            todo.append(f"고지 글자 높이 약 {t['h_px']:.0f}px → {t['target_h_px']:.0f}px (×{t['target_h_px'] / t['h_px']:.2f})")
+            break
+    adds = [a["text"] for a in cp.get("add", [])]
+    if adds:
+        todo.append("05 판정에 따라 고지 문구 추가: " + " / ".join(adds))
+    # 광고 안에서 쓸 수 있는 공간 (자동 시도에서 잰 값)
+    why = {c["name"]: " ".join(c.get("why") or []) for c in cands}
+    num = lambda s_, pat: int(re.search(pat, s_).group(1)) if s_ and re.search(pat, s_) else None
+    flat_short = num(why.get("B"), r"평평한 배경 줄이 (\d+)px 모자람")
+    flat_avail = max(0, grow - flat_short) if flat_short is not None else (grow if "B" in why and not why["B"] else None)
+    trim_avail = num(why.get("T"), r"글자 없는 구간 (\d+)px")
+    space = []
+    if grow:
+        space.append(f"필요한 추가 공간: 고지 영역에 약 {grow}px (광고 높이의 {grow / H:.0%}) — 광고 규격 {orig.width}×{H}px는 유지")
+    if flat_avail is not None:
+        space.append(f"배경 여백에서 회수 가능: 약 {flat_avail}px (빈 구간을 같은 비율로 줄일 때)")
+    if trim_avail is not None:
+        space.append(f"고지 바로 위 글자 없는 구간: {trim_avail}px")
+    reasons = []
+    allwhy = " ".join(why.values())
+    if "OCR 신뢰도" in allwhy:
+        reasons.append("원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)")
+    if "사진·격자" in allwhy:
+        reasons.append("비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남")
+    if "다른 요소" in allwhy:
+        reasons.append("새 글자 자리가 로고·사진·다른 글자와 겹침")
+    if "늘어남" in allwhy:
+        reasons.append("공간을 늘릴 줄이 로고·사진을 지나가 요소가 늘어남")
+    if "배경 경계" in allwhy:
+        reasons.append("고지 띠·박스 안에 다 들어가지 않음")
+    if re.search(r"비주얼을 \d+%까지", allwhy):
+        reasons.append("비주얼을 90% 미만으로 줄여야 해 구도가 바뀜")
+    if "부족" in allwhy and not reasons:
+        reasons.append("고지 영역 안의 줄 간격 정리만으로는 공간이 모자람")
+    ideas = []
+    if grow:
+        rest = grow - (flat_avail or 0) - min(trim_avail or 0, int(0.06 * H))
+        if flat_avail:
+            ideas.append(f"배경 여백 {min(flat_avail, grow)}px 회수" + (f" + 남은 {rest}px는 아래 중 하나" if rest > 0 else "로 충분 (자동안이 다른 이유로 막힘: 위 사유 확인)"))
+        ideas.append("고지를 2단(좌우)으로 편집해 세로 길이 줄이기")
+        ideas.append("비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기")
+        ideas.append("고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)")
+    protect = []
+    claim_ids = vinfo.get("protected_claim_blocks") or []
+    if claim_ids:
+        protect.append("헤드라인·혜택 문구(VLM): " + " / ".join(blocks[i]["text"][:20] for i in claim_ids[:4] if i in blocks))
+    protect.append("광고 규격(px), 로고·인물·QR")
+    summary = (f"{' · '.join(c['id'] + ' ' + c['name'] for c in fails) or '고지 문구 추가'} 때문에 고쳐야 함. "
+               + (f"규격 유지 시 고지 영역에 약 {grow}px(높이의 {grow / H:.0%})가 더 필요. " if grow else "")
+               + (reasons[0] + "." if reasons else ""))
+    return {"summary": summary, "todo": todo, "space": space, "why_not_auto": reasons, "ideas": ideas,
+            "keep": protect, "panel": f"viz/{ad['ad_id']}.jpg"}
 
 
 def content_lines(cp):

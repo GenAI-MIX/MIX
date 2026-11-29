@@ -76,6 +76,24 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [
+        {
+          "text": "만기 보유 조건과 이자·세제 관련 사항을 상품설명서에서 확인해 보세요.",
+          "changed": "가산금리·복리이자·분리과세 혜택을 직접 강조하지 않고 확인 안내로 완화했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "만기 보유 시 【가산금리 적용 조건】에 따라 가산금리가 적용되며, 복리이자·분리과세 관련 내용은 상품설명서를 확인하세요.",
+          "changed": "가산금리 조건을 혜택 표현과 가까이 표시하고 관련 내용을 확인하도록 안내했습니다.",
+          "fill": [
+            "가산금리 적용 조건"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘만기보유시 가산금리’를 강조하면서 만기보유 조건을 제시하고 있습니다. 조건·기준일의 글자 크기 측정값이 없어 서비스 기준에 따라 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-12"
@@ -96,6 +114,24 @@
         ]
       ],
       "evidence_issue": "재확인 불일치(1차 위반→2차 확인필요)",
+      "alternatives": [
+        {
+          "text": "만기까지 보유해도 발행사 신용위험에 따라 원금 손실이 발생할 수 있으며, 분리과세·가산금리는 상품별 적용 조건을 확인하세요.",
+          "changed": "원리금 보장이라는 단정을 삭제하고 원금손실 위험과 혜택의 적용 조건을 안내했습니다.",
+          "fill": [],
+          "recheck": "통과",
+          "recheck_reason": ""
+        },
+        {
+          "text": "만기보유 시 분리과세 적용 여부와 가산금리는 【상품별 적용 조건】에 따르며, 발행사 신용위험에 따른 원금손실 가능성이 있습니다.",
+          "changed": "혜택을 확정적으로 표현하지 않고 상품별 조건을 확인하도록 바꾸며 신용위험을 함께 표시했습니다.",
+          "fill": [
+            "해당 상품의 분리과세 적용 여부 및 가산금리 조건"
+          ],
+          "recheck": "근거 필요",
+          "recheck_reason": "【 】 자리를 채워야 함"
+        }
+      ],
       "reason": "‘원리금 보장’이라고 단정하지만 같은 광고의 위험고지에는 발행사 신용위험에 따른 ‘원금손실가능’이 표시되어 있습니다. 광고 내 위험고지와 정면으로 배치되는 단정적 표현입니다.",
       "card_ids": [
         "K-B10-2"
@@ -116,6 +152,7 @@
         ]
       ],
       "evidence_issue": null,
+      "alternatives": [],
       "reason": "[LLM 종합 의견 · LLM 판정 확인필요] 광고는 ‘원리금 보장’ 등 혜택을 강조하고, 위험고지에는 원금손실 가능성이 포함되어 있습니다. 위험고지 글자 최소 크기는 3.77pt, 헤드라인 최대 크기는 24.85pt로 확인되지만 전체적인 시각적 균형은 실제 지면 확인이 필요합니다.",
       "card_ids": [
         "K-2-38-21",
@@ -123,8 +160,34 @@
       ]
     }
   ],
+  "vlm": {
+    "used": true,
+    "product_type": "investment",
+    "claims": 5,
+    "disclosures": 1,
+    "benefit_more_prominent": null,
+    "suspicions": [],
+    "protected_claim_blocks": [
+      3,
+      7,
+      11,
+      15,
+      16,
+      17
+    ],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": [
+      {
+        "role": "investment_risk",
+        "text": "투자 원금 손실 가능"
+      }
+    ]
+  },
   "recommended": "B",
   "brief": null,
+  "grade": "A",
+  "grade_reasons": [],
+  "needs_input": true,
   "candidates": [
     {
       "name": "A",
@@ -132,6 +195,20 @@
       "steps": [
         {
           "paragraph": 4,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            27,
+            1213,
+            27,
+            1181
+          ],
+          "span": [
+            26,
+            1214
+          ],
+          "cuts": [],
+          "y1": 1736,
           "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
           "align": "left",
           "lines": 1,
@@ -139,10 +216,10 @@
           "size_factor": 1.0,
           "level": "L2",
           "pitch_ratio": [
-            1.56,
-            1.26
+            1.93,
+            1.93
           ],
-          "short_px": 27,
+          "short_px": 46,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -187,30 +264,30 @@
         {
           "bbox": [
             25,
-            1730,
-            758,
-            1755
+            1749,
+            706,
+            1774
           ],
           "kind": "added",
-          "ink_h_px": 20,
+          "ink_h_px": null,
           "fg_rgb": [
-            0,
-            0,
-            0
+            22,
+            22,
+            22
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 21.0,
+          "contrast_ratio": 18.1,
           "contrast_conf": "high"
         }
       ],
       "why": [
-        "고지 영역에 27px 부족"
+        "고지 영역에 46px 부족"
       ],
-      "changed_pct": 0.3,
+      "changed_pct": 0.0,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
       "recommended": false
@@ -221,6 +298,20 @@
       "steps": [
         {
           "paragraph": 4,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            27,
+            1213,
+            27,
+            1181
+          ],
+          "span": [
+            26,
+            1214
+          ],
+          "cuts": [],
+          "y1": 1736,
           "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
           "align": "left",
           "lines": 1,
@@ -228,12 +319,13 @@
           "size_factor": 1.0,
           "level": "L3",
           "pitch_ratio": [
-            1.56,
-            1.26
+            1.93,
+            1.93
           ],
+          "seam_blockers": [],
           "seam_score": 0.0,
           "seam_y": 1740,
-          "grow_px": 32,
+          "grow_px": 51,
           "contrast_treatment": null,
           "fg_before": [
             0,
@@ -278,9 +370,9 @@
         {
           "bbox": [
             25,
-            1714,
-            758,
-            1739
+            1702,
+            706,
+            1727
           ],
           "kind": "added",
           "ink_h_px": 19,
@@ -299,100 +391,22 @@
         }
       ],
       "why": [],
-      "changed_pct": 18.5,
+      "changed_pct": 34.0,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "rows_removed": 32,
+      "rows_removed": 51,
+      "gap_keep": 0.67,
+      "grade": "A",
+      "grade_reasons": [],
       "recommended": true
     },
     {
       "name": "C",
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 4,
-          "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 5,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.56,
-            1.26
-          ],
-          "seam_score": 0.0,
-          "seam_y": 1740,
-          "grow_px": 32,
-          "contrast_treatment": null,
-          "fg_before": [
-            0,
-            0,
-            0
-          ],
-          "fg_after": [
-            0,
-            0,
-            0
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 11.2,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 5.19,
-          "threshold": 2.36,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.247,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            25,
-            1698,
-            758,
-            1723
-          ],
-          "kind": "added",
-          "ink_h_px": 19,
-          "fg_rgb": [
-            0,
-            0,
-            0
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            255
-          ],
-          "contrast_ratio": 21.0,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 27.2,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "visual_scale": 0.981,
       "recommended": false
     },
     {
@@ -400,7 +414,7 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 22px < 필요 32px"
+        "고지 바로 위 글자 없는 구간 14px < 필요 51px"
       ],
       "recommended": false
     }

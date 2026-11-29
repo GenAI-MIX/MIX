@@ -5,6 +5,7 @@ data/processed/remediation/report_input.json 으로 저장한다. 형식은 READ
 
   python export_summary.py
 """
+import csv
 import datetime
 import json
 from pathlib import Path
@@ -99,6 +100,52 @@ def main():
                      "fixed_image": rel(out / "video_caps" / "video_screen" / "fixed" / f"{rec['ad_id']}.png")
                      if rec.get("recommended") else None,
                      "panel_image": rel(out / "video_caps" / "video_screen" / "viz" / f"{rec['ad_id']}.jpg")})
+    # 디자이너 검토 건: 구조화된 디자이너 브리프가 없으면 결과 JSON에서 만들어 넣음 (예전 실행 결과 보완)
+    import re as _re
+    from remediate import designer_brief, profile_th
+    from PIL import Image as _Image
+    for k in [k for k in cfg["profiles"] if k != "video_screen" and (out / k / "json").exists()]:
+        th_k = profile_th(cfg, k)
+        for p in sorted((out / k / "json").glob("*.json")):
+            r = json.loads(p.read_text(encoding="utf-8"))
+            if r.get("decision") != "디자이너 검토" or r.get("designer_brief"):
+                continue
+            ad = json.loads((root / cfg["paths"]["ad_json"] / p.name).read_text(encoding="utf-8"))
+            m_ = _re.search(r"약 (\d+)px", r.get("brief") or "")
+            grow = int(m_.group(1)) if m_ else 0
+            dg = {"checks": r.get("checks_before", []), "targets": []}
+            cp = {"add": r.get("content_add", [])}
+            with _Image.open(root / ad["image"]) as im_:
+                bd = designer_brief(ad, dg, r.get("candidates", []), grow, im_, th_k, cp, r.get("vlm") or {},
+                                    {b["id"]: b for b in ad["ocr_blocks"]})
+            r["designer_brief"] = bd
+            r["brief"] = "디자이너 브리프: " + bd["summary"]
+            p.write_text(json.dumps(r, ensure_ascii=False, indent=2, default=int), encoding="utf-8")
+    # 판형별 summary.csv · profiles_summary.csv를 결과 JSON에서 다시 만듦 (나눠 돌려도 항상 최신)
+    pkeys = [k for k in cfg["profiles"] if k != "video_screen" and (out / k / "json").exists()]
+    by = {}
+    for k in pkeys:
+        rows = []
+        for p in sorted((out / k / "json").glob("*.json")):
+            r = json.loads(p.read_text(encoding="utf-8"))
+            cb = {c["id"]: c["ok"] for c in r.get("checks_before", [])}
+            ca = {c["id"]: c["ok"] for c in r.get("checks_after", [])}
+            rows.append({"ad_id": r["ad_id"], "decision": r["decision"], "grade": r.get("grade") or "",
+                         "needs_input": bool(r.get("needs_input")),
+                         **{f"{x}_before": cb.get(x) for x in ("A2", "A3", "A4")},
+                         **{f"{x}_after": ca.get(x) for x in ("A2", "A3", "A4")},
+                         "recommended": r.get("recommended") or "",
+                         "passing": "+".join(c["name"] for c in r.get("candidates", []) if c.get("passed")),
+                         "added": "+".join(a["check_id"] for a in r.get("content_add", [])),
+                         "flagged": "+".join(f["check_id"] for f in r.get("content_flag", []))})
+            by.setdefault(r["ad_id"], {})[k] = r["decision"] + (f" ({r['grade']})" if r.get("grade") else "")
+        with open(out / k / "summary.csv", "w", newline="", encoding="utf-8-sig") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    with open(out / "profiles_summary.csv", "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh)
+        w.writerow(["ad_id"] + [cfg["profiles"][k]["label"] for k in pkeys])
+        for ad_id in sorted(by):
+            w.writerow([ad_id] + [by[ad_id].get(k, "") for k in pkeys])
     th = cfg["thresholds"]
     doc = {
         "generated_at": datetime.datetime.now().isoformat(timespec="seconds"),

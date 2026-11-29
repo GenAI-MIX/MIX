@@ -2,7 +2,7 @@
   "ad_id": "P001",
   "situation": "세로 · 브랜드 푸터 패널 · 단색 배경",
   "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-  "decision": "수정안 + 표현 검토",
+  "decision": "디자이너 검토",
   "checks_before": [
     {
       "id": "A2",
@@ -281,15 +281,15 @@
   ],
   "vlm": {
     "used": false,
-    "protected": 0
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
   },
-  "recommended": "B",
-  "brief": null,
-  "grade": "B",
-  "grade_reasons": [
-    "배경 여백 90px를 줄여 가장 많이 준 빈 구간이 원래의 33%만 남음 — 여백 비율 확인 필요"
-  ],
-  "needs_input": true,
+  "recommended": null,
+  "brief": "디자이너 브리프: 고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 90px(높이의 6%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+  "grade": null,
+  "grade_reasons": [],
+  "needs_input": false,
   "candidates": [
     {
       "name": "A",
@@ -297,8 +297,8 @@
       "steps": [
         {
           "paragraph": 16,
-          "text_source": "원본 글자 그대로",
-          "px_skip": null,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
           "avail": [
             89,
             1065,
@@ -324,14 +324,14 @@
           "short_px": 86,
           "contrast_treatment": null,
           "fg_before": [
-            116,
-            116,
-            114
+            57,
+            57,
+            53
           ],
           "fg_after": [
-            116,
-            116,
-            114
+            57,
+            57,
+            53
           ],
           "ink_delta_e": 0.0,
           "scrim_lines": 0,
@@ -343,7 +343,7 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 4.68,
+          "value": 11.6,
           "threshold": 3.0,
           "ok": true
         },
@@ -367,22 +367,22 @@
           "bbox": [
             87,
             1460,
-            460,
+            442,
             1479
           ],
           "kind": "added",
           "ink_h_px": 13,
           "fg_rgb": [
-            116,
-            116,
-            114
+            57,
+            57,
+            53
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 4.68,
+          "contrast_ratio": 11.6,
           "contrast_conf": "high"
         },
         {
@@ -395,43 +395,45 @@
           "kind": "added",
           "ink_h_px": 13,
           "fg_rgb": [
-            116,
-            116,
-            114
+            57,
+            57,
+            53
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 4.68,
-          "contrast_conf": "high"
+          "contrast_ratio": 11.6,
+          "contrast_conf": "low"
         },
         {
           "bbox": [
             87,
             1494,
-            576,
+            540,
             1513
           ],
           "kind": "added",
           "ink_h_px": 13,
           "fg_rgb": [
-            116,
-            116,
-            114
+            57,
+            57,
+            53
           ],
           "bg_rgb": [
             255,
             255,
             255
           ],
-          "contrast_ratio": 4.68,
-          "contrast_conf": "high"
+          "contrast_ratio": 11.6,
+          "contrast_conf": "low"
         }
       ],
       "why": [
-        "고지 영역에 86px 부족"
+        "고지 영역에 86px 부족",
+        "새 글자가 다른 요소 1곳과 겹침",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.94라 문구가 바뀔 위험 (원문 입력 필요)"
       ],
       "changed_pct": 0.5,
       "ink_delta_e": 0.0,
@@ -441,156 +443,11 @@
     {
       "name": "B",
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
-      "steps": [
-        {
-          "paragraph": 16,
-          "text_source": "원본 글자 그대로",
-          "px_skip": null,
-          "avail": [
-            89,
-            1065,
-            89,
-            1065
-          ],
-          "span": [
-            85,
-            1066
-          ],
-          "cuts": [],
-          "y1": 1439,
-          "font": "IBM Plex Sans KR Bold (기업형 고딕 (좁은 폭))",
-          "align": "left",
-          "lines": 3,
-          "orig_lines": 5,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.35,
-            1.3
-          ],
-          "seam_blockers": [],
-          "seam_score": 2.76,
-          "seam_y": 1441,
-          "grow_px": 90,
-          "contrast_treatment": null,
-          "fg_before": [
-            116,
-            116,
-            114
-          ],
-          "fg_after": [
-            116,
-            116,
-            114
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 3
-        }
+      "passed": false,
+      "why": [
+        "평평한 배경 줄이 12px 모자람"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 4.64,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 2.37,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.109,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            87,
-            1394,
-            460,
-            1413
-          ],
-          "kind": "added",
-          "ink_h_px": 13,
-          "fg_rgb": [
-            116,
-            116,
-            114
-          ],
-          "bg_rgb": [
-            255,
-            254,
-            251
-          ],
-          "contrast_ratio": 4.64,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            87,
-            1411,
-            554,
-            1430
-          ],
-          "kind": "added",
-          "ink_h_px": 13,
-          "fg_rgb": [
-            116,
-            116,
-            114
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            251
-          ],
-          "contrast_ratio": 4.67,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            87,
-            1428,
-            576,
-            1447
-          ],
-          "kind": "added",
-          "ink_h_px": 13,
-          "fg_rgb": [
-            116,
-            116,
-            114
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            251
-          ],
-          "contrast_ratio": 4.67,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 39.7,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_removed": 90,
-      "gap_keep": 0.33,
-      "grade": "B",
-      "grade_reasons": [
-        "배경 여백 90px를 줄여 가장 많이 준 빈 구간이 원래의 33%만 남음 — 여백 비율 확인 필요"
-      ],
-      "recommended": true
+      "recommended": false
     },
     {
       "name": "C",
@@ -606,7 +463,16 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 35px < 필요 90px"
+        "고지 바로 위 글자 없는 구간 0px < 필요 90px"
+      ],
+      "recommended": false
+    },
+    {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
       ],
       "recommended": false
     }
@@ -615,7 +481,7 @@
     {
       "id": "A2",
       "name": "명암비",
-      "value": 4.64,
+      "value": 11.6,
       "threshold": 3.0,
       "ok": true
     },
@@ -633,5 +499,31 @@
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "designer_brief": {
+    "summary": "고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 90px(높이의 6%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "05 판정에 따라 고지 문구 추가: 【준법감시인 심의필 / 금융투자협회 심사필 제 - 호 (유효기간: ~ )】 / ※ 이 금융투자상품은 원금 손실이 발생할 수 있으며, 그 손실은 투자자에게 귀속됩니다. / ※ 【손실이 발생할 수 있는 상황】 시 최대 【손실 추정액】의 손실이 발생할 수 있습니다."
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 90px (광고 높이의 6%) — 광고 규격 1151×1538px는 유지",
+      "배경 여백에서 회수 가능: 약 78px (빈 구간을 같은 비율로 줄일 때)",
+      "고지 바로 위 글자 없는 구간: 0px"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남",
+      "새 글자 자리가 로고·사진·다른 글자와 겹침"
+    ],
+    "ideas": [
+      "배경 여백 78px 회수 + 남은 12px는 아래 중 하나",
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P001.jpg"
+  }
 }

@@ -55,8 +55,17 @@
     }
   ],
   "content_flag": [],
-  "recommended": "B",
+  "vlm": {
+    "used": false,
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
+  },
+  "recommended": "T",
   "brief": null,
+  "grade": "A",
+  "grade_reasons": [],
+  "needs_input": false,
   "candidates": [
     {
       "name": "A",
@@ -64,6 +73,20 @@
       "steps": [
         {
           "paragraph": 11,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            538,
+            2049,
+            538,
+            2049
+          ],
+          "span": [
+            121,
+            2050
+          ],
+          "cuts": [],
+          "y1": 2896,
           "font": "Pretendard Medium (모던 고딕)",
           "align": "left",
           "lines": 2,
@@ -72,21 +95,21 @@
           "level": "L2",
           "pitch_ratio": [
             1.34,
-            1.29
+            1.34
           ],
-          "short_px": 56,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "short_px": 66,
+          "contrast_treatment": "띠·박스 색 명도 조정 (글자색 유지) ΔE 10",
           "fg_before": [
-            158,
-            232,
-            221
+            167,
+            235,
+            225
           ],
           "fg_after": [
-            0,
-            30,
-            27
+            167,
+            235,
+            225
           ],
-          "ink_delta_e": 79.2,
+          "ink_delta_e": 0.0,
           "scrim_lines": 0,
           "added_lines": 2
         }
@@ -96,21 +119,21 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 3.7,
+          "value": 3.44,
           "threshold": 3.0,
           "ok": true
         },
         {
           "id": "A3",
           "name": "글자 높이(mm)",
-          "value": 3.26,
+          "value": 3.14,
           "threshold": 2.13,
           "ok": true
         },
         {
           "id": "A4",
           "name": "헤드라인 대비",
-          "value": 0.192,
+          "value": 0.185,
           "threshold": 0.075,
           "ok": true
         }
@@ -119,278 +142,73 @@
         {
           "bbox": [
             536,
-            2893,
+            2902,
             1341,
-            2920
+            2929
           ],
           "kind": "added",
           "ink_h_px": 20,
           "fg_rgb": [
-            0,
-            30,
-            27
+            167,
+            235,
+            225
           ],
           "bg_rgb": [
-            2,
-            151,
-            122
+            36,
+            131,
+            108
           ],
-          "contrast_ratio": 4.75,
+          "contrast_ratio": 3.44,
           "contrast_conf": "high"
         },
         {
           "bbox": [
             536,
-            2918,
+            2928,
             1017,
-            2945
+            2955
           ],
           "kind": "added",
-          "ink_h_px": 22,
+          "ink_h_px": 13,
           "fg_rgb": [
+            35,
+            125,
+            103
+          ],
+          "bg_rgb": [
             255,
             255,
             255
           ],
-          "bg_rgb": [
-            1,
-            150,
-            122
-          ],
-          "contrast_ratio": 3.72,
-          "contrast_conf": "high"
+          "contrast_ratio": 5.0,
+          "contrast_conf": "low"
         }
       ],
       "why": [
-        "고지 영역에 56px 부족"
+        "고지 영역에 66px 부족",
+        "새 글자 1줄이 배경 경계에 걸침 (고지 띠 밖으로 넘침)"
       ],
-      "changed_pct": 0.2,
-      "ink_delta_e": 79.2,
+      "changed_pct": 5.8,
+      "ink_delta_e": 0.0,
       "size_factor": 1.0,
       "recommended": false
     },
     {
       "name": "B",
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
-      "steps": [
-        {
-          "paragraph": 11,
-          "font": "Pretendard Medium (모던 고딕)",
-          "align": "left",
-          "lines": 2,
-          "orig_lines": 5,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.34,
-            1.29
-          ],
-          "seam_score": 3.53,
-          "seam_y": 2906,
-          "grow_px": 62,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
-          "fg_before": [
-            158,
-            232,
-            221
-          ],
-          "fg_after": [
-            0,
-            30,
-            27
-          ],
-          "ink_delta_e": 79.2,
-          "scrim_lines": 0,
-          "added_lines": 2
-        }
+      "passed": false,
+      "why": [
+        "평평한 배경 줄이 11px 모자람"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 3.7,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.14,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.185,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            536,
-            2850,
-            1341,
-            2877
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            0,
-            30,
-            27
-          ],
-          "bg_rgb": [
-            2,
-            151,
-            122
-          ],
-          "contrast_ratio": 4.75,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            536,
-            2875,
-            1017,
-            2902
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            8,
-            31,
-            29
-          ],
-          "bg_rgb": [
-            1,
-            151,
-            122
-          ],
-          "contrast_ratio": 4.66,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 30.6,
-      "ink_delta_e": 79.2,
-      "size_factor": 1.0,
-      "rows_removed": 62,
-      "recommended": true
+      "recommended": false
     },
     {
       "name": "C",
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 11,
-          "font": "Pretendard Medium (모던 고딕)",
-          "align": "left",
-          "lines": 2,
-          "orig_lines": 5,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.34,
-            1.29
-          ],
-          "seam_score": 3.53,
-          "seam_y": 2906,
-          "grow_px": 62,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
-          "fg_before": [
-            158,
-            232,
-            221
-          ],
-          "fg_after": [
-            0,
-            30,
-            27
-          ],
-          "ink_delta_e": 79.2,
-          "scrim_lines": 0,
-          "added_lines": 2
-        }
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 3.7,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 3.14,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.185,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            536,
-            2831,
-            1341,
-            2858
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            0,
-            30,
-            27
-          ],
-          "bg_rgb": [
-            2,
-            151,
-            122
-          ],
-          "contrast_ratio": 4.75,
-          "contrast_conf": "high"
-        },
-        {
-          "bbox": [
-            536,
-            2856,
-            1017,
-            2883
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            8,
-            31,
-            29
-          ],
-          "bg_rgb": [
-            1,
-            151,
-            122
-          ],
-          "contrast_ratio": 4.66,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 37.9,
-      "ink_delta_e": 79.2,
-      "size_factor": 1.0,
-      "visual_scale": 0.979,
       "recommended": false
     },
     {
@@ -399,6 +217,20 @@
       "steps": [
         {
           "paragraph": 11,
+          "text_source": "원본 글자 그대로",
+          "px_skip": null,
+          "avail": [
+            538,
+            2049,
+            538,
+            2049
+          ],
+          "span": [
+            121,
+            2050
+          ],
+          "cuts": [],
+          "y1": 2896,
           "font": "Pretendard Medium (모던 고딕)",
           "align": "left",
           "lines": 2,
@@ -407,23 +239,24 @@
           "level": "L3",
           "pitch_ratio": [
             1.34,
-            1.29
+            1.34
           ],
-          "seam_score": 3.53,
-          "seam_y": 2906,
-          "grow_px": 62,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "seam_blockers": [],
+          "seam_score": 4.1,
+          "seam_y": 2925,
+          "grow_px": 72,
+          "contrast_treatment": "글자색 명도만 조정 (색상·명암 관계 유지)",
           "fg_before": [
-            158,
-            232,
-            221
+            167,
+            235,
+            225
           ],
           "fg_after": [
-            0,
+            9,
             30,
             27
           ],
-          "ink_delta_e": 79.2,
+          "ink_delta_e": 80.2,
           "scrim_lines": 0,
           "added_lines": 2
         }
@@ -456,23 +289,23 @@
         {
           "bbox": [
             536,
-            2831,
+            2830,
             1341,
-            2858
+            2857
           ],
           "kind": "added",
           "ink_h_px": 20,
           "fg_rgb": [
-            0,
+            9,
             30,
             27
           ],
           "bg_rgb": [
-            2,
-            151,
+            1,
+            150,
             122
           ],
-          "contrast_ratio": 4.75,
+          "contrast_ratio": 4.65,
           "contrast_conf": "high"
         },
         {
@@ -485,25 +318,27 @@
           "kind": "added",
           "ink_h_px": 20,
           "fg_rgb": [
-            8,
+            10,
             31,
-            29
+            28
           ],
           "bg_rgb": [
-            1,
-            151,
-            122
+            0,
+            150,
+            121
           ],
-          "contrast_ratio": 4.66,
+          "contrast_ratio": 4.6,
           "contrast_conf": "high"
         }
       ],
       "why": [],
-      "changed_pct": 3.3,
-      "ink_delta_e": 79.2,
+      "changed_pct": 3.6,
+      "ink_delta_e": 80.2,
       "size_factor": 1.0,
-      "rows_trimmed": 62,
-      "recommended": false
+      "rows_trimmed": 72,
+      "grade": "A",
+      "grade_reasons": [],
+      "recommended": true
     }
   ],
   "checks_after": [

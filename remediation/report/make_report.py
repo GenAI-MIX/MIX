@@ -247,8 +247,25 @@ def image_lines(rec, prof_label):
         fails = [c for c in rec["candidates"] if not c.get("passed")]
         if fails:
             out.append("통과 못 한 안: " + " / ".join(f"{c['name']} {(c.get('why') or ['-'])[0]}" for c in fails[:3]))
+    elif rec.get("designer_brief"):
+        bd = rec["designer_brief"]
+        out += ["[디자이너 브리프] " + bd["summary"][:110]]
+        out += ["할 일: " + t[:100] for t in bd.get("todo", [])[:2]]
+        out += ["공간: " + t[:100] for t in bd.get("space", [])[:3]]
+        out += ["방향: " + " / ".join(bd.get("ideas", [])[:3])[:110]]
+        out += ["지킬 것: " + " / ".join(bd.get("keep", []))[:110]]
     elif rec.get("brief"):
         out.append(rec["brief"][:150])
+    if rec.get("grade"):
+        out.append(f"등급 {rec['grade']}" + (": " + " / ".join(rec.get("grade_reasons") or []) if rec.get("grade_reasons")
+                                              else " — 그대로 써도 되는 완성본"))
+    if rec.get("needs_input"):
+        out.append("값 입력 필요: 05가 요구한 추가 고지의 빈칸(【 】)을 광고주가 채워야 함 (디자인 등급과 별개)")
+    v = rec.get("vlm") or {}
+    if v.get("used"):
+        out.append(f"VLM: 핵심 문구 {len(v.get('protected_claim_blocks') or [])}블록 보호"
+                   + (f" · 고지 문구 VLM 보정 {len(v['notice_text_from_vlm'])}문단" if v.get("notice_text_from_vlm") else "")
+                   + (f" · 누락 의심 {len(v['unmatched_risk'])}건(검토용)" if v.get("unmatched_risk") else ""))
     return out
 
 
@@ -451,4 +468,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # 결과 보고서는 주연 님 담당 (data/processed/remediation/report_input.json 사용).
+    # 이 파일은 make_casebook.py(06_수정안_최종자료.pdf)가 쓰는 그림 도구 모음. 이전 결과 보고 PDF는 최종 결과와 달라 삭제함.
+    print("최종 자료: python report/make_casebook.py → report/06_수정안_최종자료.pdf")

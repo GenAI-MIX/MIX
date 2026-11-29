@@ -32,10 +32,12 @@
   "content_flag": [],
   "vlm": {
     "used": false,
-    "protected": 0
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
   },
   "recommended": null,
-  "brief": "디자이너 브리프: 규격 유지 시 고지 영역에 약 1664px(원본 높이의 175%) 추가 공간 필요. A: 고지 영역에 1724px 부족, A2 미달, 완성본에서 새 글자가 다른 요소 1곳과 닿음 / B: 평평한 배경 줄이 1651px 모자람 / C: 비주얼을 -650%까지 줄여야 함 (한도 90%) / T: 고지 바로 위 글자 없는 구간 38px < 필요 1664px / D: 여백 9px·다듬기 0px 후에도 비주얼을 -652%까지 줄여야 함",
+  "brief": "디자이너 브리프: A2 명암비 · A3 글자 높이(mm) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 1664px(높이의 175%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
   "grade": null,
   "grade_reasons": [],
   "needs_input": false,
@@ -47,7 +49,7 @@
         {
           "paragraph": 5,
           "text_source": "OCR",
-          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "px_skip": "단어 조각이 줄 폭보다 넓고 글자 사이 틈이 없음 (자르면 글자가 찢어짐)",
           "avail": [
             1377,
             1821,
@@ -90,25 +92,25 @@
             1.27
           ],
           "short_px": 68,
-          "contrast_treatment": "사진 아래쪽을 원래 톤으로 가라앉히는 페이드 (글자색 유지)",
+          "contrast_treatment": "고지 뒤 배경만 은은하게 톤다운 (글자색 유지) · 일부 줄 글자 명암 반전",
           "fg_before": [
             202,
             255,
             248
           ],
           "fg_after": [
-            255,
-            255,
-            255
+            100,
+            149,
+            143
           ],
-          "ink_delta_e": 18.5,
+          "ink_delta_e": 38.1,
           "scrim_lines": 0,
           "added_lines": 0
         },
         {
           "paragraph": 4,
           "text_source": "OCR",
-          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "px_skip": "글자 뒤 배경이 고르지 않은 줄 1/22",
           "avail": [
             1328,
             1359,
@@ -187,7 +189,7 @@
             1.25
           ],
           "short_px": 1656,
-          "contrast_treatment": "글자색 명도만 조정 (색상 유지)",
+          "contrast_treatment": "글자색 명도만 조정 (색상 유지) · 일부 줄 글자 명암 반전",
           "fg_before": [
             222,
             255,
@@ -243,11 +245,11 @@
             248
           ],
           "bg_rgb": [
-            49,
-            144,
-            123
+            51,
+            140,
+            121
           ],
-          "contrast_ratio": 3.55,
+          "contrast_ratio": 3.71,
           "contrast_conf": "high"
         },
         {
@@ -265,11 +267,11 @@
             248
           ],
           "bg_rgb": [
-            49,
-            144,
-            123
+            44,
+            137,
+            117
           ],
-          "contrast_ratio": 3.55,
+          "contrast_ratio": 3.88,
           "contrast_conf": "high"
         },
         {
@@ -280,18 +282,18 @@
             943
           ],
           "kind": "retypeset",
-          "ink_h_px": 24,
+          "ink_h_px": 30,
           "fg_rgb": [
-            202,
             255,
-            248
+            255,
+            255
           ],
           "bg_rgb": [
-            48,
-            144,
-            123
+            36,
+            134,
+            112
           ],
-          "contrast_ratio": 3.55,
+          "contrast_ratio": 4.45,
           "contrast_conf": "high"
         },
         {
@@ -304,16 +306,16 @@
           "kind": "retypeset",
           "ink_h_px": 5,
           "fg_rgb": [
+            100,
+            149,
+            143
+          ],
+          "bg_rgb": [
             255,
             255,
             255
           ],
-          "bg_rgb": [
-            73,
-            153,
-            136
-          ],
-          "contrast_ratio": 3.39,
+          "contrast_ratio": 3.37,
           "contrast_conf": "high"
         },
         {
@@ -749,11 +751,11 @@
             65
           ],
           "bg_rgb": [
-            46,
-            171,
+            45,
+            170,
             145
           ],
-          "contrast_ratio": 3.85,
+          "contrast_ratio": 3.83,
           "contrast_conf": "high"
         },
         {
@@ -766,16 +768,16 @@
           "kind": "retypeset",
           "ink_h_px": 9,
           "fg_rgb": [
-            9,
-            38,
-            39
+            13,
+            28,
+            29
           ],
           "bg_rgb": [
-            54,
-            163,
-            145
+            56,
+            162,
+            148
           ],
-          "contrast_ratio": 5.16,
+          "contrast_ratio": 5.63,
           "contrast_conf": "low"
         },
         {
@@ -793,11 +795,11 @@
             255
           ],
           "bg_rgb": [
-            46,
-            157,
-            143
+            41,
+            156,
+            146
           ],
-          "contrast_ratio": 3.13,
+          "contrast_ratio": 3.17,
           "contrast_conf": "high"
         },
         {
@@ -815,11 +817,11 @@
             255
           ],
           "bg_rgb": [
-            45,
-            157,
-            141
+            40,
+            156,
+            144
           ],
-          "contrast_ratio": 3.14,
+          "contrast_ratio": 3.18,
           "contrast_conf": "high"
         },
         {
@@ -832,16 +834,16 @@
           "kind": "retypeset",
           "ink_h_px": 13,
           "fg_rgb": [
-            6,
-            35,
-            36
+            255,
+            255,
+            255
           ],
           "bg_rgb": [
-            44,
-            163,
-            138
+            39,
+            162,
+            137
           ],
-          "contrast_ratio": 5.27,
+          "contrast_ratio": 3.17,
           "contrast_conf": "low"
         },
         {
@@ -852,19 +854,19 @@
             961
           ],
           "kind": "retypeset",
-          "ink_h_px": 13,
+          "ink_h_px": 6,
           "fg_rgb": [
-            255,
+            31,
+            140,
+            116
+          ],
+          "bg_rgb": [
+            243,
             255,
             255
           ],
-          "bg_rgb": [
-            39,
-            151,
-            127
-          ],
-          "contrast_ratio": 3.61,
-          "contrast_conf": "low"
+          "contrast_ratio": 4.06,
+          "contrast_conf": "high"
         },
         {
           "bbox": [
@@ -1640,9 +1642,10 @@
       "why": [
         "고지 영역에 1724px 부족",
         "A2 미달",
-        "완성본에서 새 글자가 다른 요소 1곳과 닿음"
+        "완성본에서 새 글자가 다른 요소 2곳과 닿음",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.88라 문구가 바뀔 위험 (원문 입력 필요)"
       ],
-      "changed_pct": 18.5,
+      "changed_pct": 18.2,
       "ink_delta_e": 98.4,
       "size_factor": 2.02,
       "recommended": false
@@ -1670,7 +1673,7 @@
       "label": "T안 · 사진 아래쪽을 조금 다듬어 공간 확보",
       "passed": false,
       "why": [
-        "고지 바로 위 글자 없는 구간 38px < 필요 1664px"
+        "고지 바로 위 글자 없는 구간 30px < 필요 1664px"
       ],
       "recommended": false
     },
@@ -1706,5 +1709,31 @@
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "designer_brief": {
+    "summary": "A2 명암비 · A3 글자 높이(mm) 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 1664px(높이의 175%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "고지 글자와 배경 명암비 높이기: 지금 2.64 → 3.0 이상 (흰 글자는 흰 글자 그대로 두고 배경을 살짝 진하게 하는 식 권장)",
+      "위험고지 글자를 키우기: 지금 1.75mm → 2.13mm 이상 (A4 인쇄 기준)"
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 1664px (광고 높이의 175%) — 광고 규격 2161×949px는 유지",
+      "배경 여백에서 회수 가능: 약 13px (빈 구간을 같은 비율로 줄일 때)",
+      "고지 바로 위 글자 없는 구간: 30px"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "새 글자 자리가 로고·사진·다른 글자와 겹침"
+    ],
+    "ideas": [
+      "배경 여백 13px 회수 + 남은 1621px는 아래 중 하나",
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P065.jpg"
+  }
 }

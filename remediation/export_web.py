@@ -136,7 +136,7 @@ def image_view(ad, prof_recs, root, out, profiles):
             "alternatives": alts,
             "added_text": [{"check": a["check_id"], "text": a["text"], "needs_input": a.get("placeholder", False),
                             "evidence_check": bool(a.get("evidence_issue"))} for a in rec.get("content_add", [])],
-            "designer_brief": rec.get("brief"),
+            "designer_brief": rec.get("designer_brief") or rec.get("brief"),
         }
     return view
 

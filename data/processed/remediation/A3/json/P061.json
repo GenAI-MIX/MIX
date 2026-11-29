@@ -2,7 +2,7 @@
   "ad_id": "P061",
   "situation": "세로 · 단색·그라데이션 배경 위 · 단색 배경",
   "font": "Noto Sans KR Medium (표준 고딕)",
-  "decision": "수정안",
+  "decision": "디자이너 검토",
   "checks_before": [
     {
       "id": "A2",
@@ -43,8 +43,17 @@
     }
   ],
   "content_flag": [],
-  "recommended": "B",
-  "brief": null,
+  "vlm": {
+    "used": false,
+    "protected_claim_blocks": [],
+    "notice_text_from_vlm": [],
+    "unmatched_risk": []
+  },
+  "recommended": null,
+  "brief": "디자이너 브리프: 고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 48px(높이의 2%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+  "grade": null,
+  "grade_reasons": [],
+  "needs_input": false,
   "candidates": [
     {
       "name": "A",
@@ -52,6 +61,20 @@
       "steps": [
         {
           "paragraph": 22,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            96,
+            2013,
+            96,
+            2013
+          ],
+          "span": [
+            89,
+            2014
+          ],
+          "cuts": [],
+          "y1": 2875,
           "font": "Noto Sans KR Medium (표준 고딕)",
           "align": "left",
           "lines": 1,
@@ -62,7 +85,7 @@
             1.57,
             1.27
           ],
-          "short_px": 29,
+          "short_px": 42,
           "contrast_treatment": null,
           "fg_before": [
             109,
@@ -84,7 +107,7 @@
         {
           "id": "A2",
           "name": "명암비",
-          "value": 4.96,
+          "value": 4.32,
           "threshold": 3.0,
           "ok": true
         },
@@ -107,9 +130,9 @@
         {
           "bbox": [
             94,
-            2868,
+            2882,
             600,
-            2897
+            2911
           ],
           "kind": "added",
           "ink_h_px": 20,
@@ -119,16 +142,17 @@
             108
           ],
           "bg_rgb": [
-            250,
-            250,
-            249
+            236,
+            234,
+            233
           ],
-          "contrast_ratio": 4.96,
+          "contrast_ratio": 4.32,
           "contrast_conf": "low"
         }
       ],
       "why": [
-        "고지 영역에 29px 부족"
+        "고지 영역에 42px 부족",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.89라 문구가 바뀔 위험 (원문 입력 필요)"
       ],
       "changed_pct": 0.1,
       "ink_delta_e": 0.0,
@@ -138,181 +162,19 @@
     {
       "name": "B",
       "label": "B안 · 배경 여백을 나눠 고지 공간 확보",
-      "steps": [
-        {
-          "paragraph": 22,
-          "font": "Noto Sans KR Medium (표준 고딕)",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 9,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.57,
-            1.27
-          ],
-          "seam_score": 3.17,
-          "seam_y": 2879,
-          "grow_px": 35,
-          "contrast_treatment": null,
-          "fg_before": [
-            109,
-            109,
-            108
-          ],
-          "fg_after": [
-            109,
-            109,
-            108
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
+      "passed": false,
+      "why": [
+        "평평한 배경 줄이 21px 모자람"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 5.18,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 2.82,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.107,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            94,
-            2847,
-            600,
-            2876
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            109,
-            109,
-            108
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            254
-          ],
-          "contrast_ratio": 5.18,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 39.1,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "rows_removed": 35,
-      "recommended": true
+      "recommended": false
     },
     {
       "name": "C",
       "label": "C안 · 위쪽 비주얼을 살짝 줄여 공간 확보",
-      "steps": [
-        {
-          "paragraph": 22,
-          "font": "Noto Sans KR Medium (표준 고딕)",
-          "align": "left",
-          "lines": 1,
-          "orig_lines": 9,
-          "size_factor": 1.0,
-          "level": "L3",
-          "pitch_ratio": [
-            1.57,
-            1.27
-          ],
-          "seam_score": 3.17,
-          "seam_y": 2879,
-          "grow_px": 35,
-          "contrast_treatment": null,
-          "fg_before": [
-            109,
-            109,
-            108
-          ],
-          "fg_after": [
-            109,
-            109,
-            108
-          ],
-          "ink_delta_e": 0.0,
-          "scrim_lines": 0,
-          "added_lines": 1
-        }
+      "passed": false,
+      "why": [
+        "비주얼 좌우 가장자리까지 사진·격자가 있어 축소하면 경계가 어긋남"
       ],
-      "passed": true,
-      "checks_after": [
-        {
-          "id": "A2",
-          "name": "명암비",
-          "value": 5.18,
-          "threshold": 3.0,
-          "ok": true
-        },
-        {
-          "id": "A3",
-          "name": "글자 높이(mm)",
-          "value": 2.82,
-          "threshold": 2.13,
-          "ok": true
-        },
-        {
-          "id": "A4",
-          "name": "헤드라인 대비",
-          "value": 0.107,
-          "threshold": 0.075,
-          "ok": true
-        }
-      ],
-      "measured": [
-        {
-          "bbox": [
-            94,
-            2833,
-            600,
-            2862
-          ],
-          "kind": "added",
-          "ink_h_px": 20,
-          "fg_rgb": [
-            109,
-            109,
-            108
-          ],
-          "bg_rgb": [
-            255,
-            255,
-            254
-          ],
-          "contrast_ratio": 5.18,
-          "contrast_conf": "high"
-        }
-      ],
-      "why": [],
-      "changed_pct": 38.7,
-      "ink_delta_e": 0.0,
-      "size_factor": 1.0,
-      "visual_scale": 0.988,
       "recommended": false
     },
     {
@@ -321,19 +183,42 @@
       "steps": [
         {
           "paragraph": 22,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            96,
+            2013,
+            96,
+            2013
+          ],
+          "span": [
+            89,
+            2014
+          ],
+          "cuts": [],
+          "y1": 2875,
           "font": "Noto Sans KR Medium (표준 고딕)",
           "align": "left",
           "lines": 1,
           "orig_lines": 9,
           "size_factor": 1.0,
-          "level": "L3",
+          "level": "L4",
           "pitch_ratio": [
             1.57,
             1.27
           ],
-          "seam_score": 3.17,
-          "seam_y": 2879,
-          "grow_px": 35,
+          "seam_blockers": [
+            [
+              1768,
+              2628,
+              2096,
+              2948
+            ]
+          ],
+          "seam_score": 13.76,
+          "note": "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음",
+          "seam_y": 2882,
+          "grow_px": 48,
           "contrast_treatment": null,
           "fg_before": [
             109,
@@ -350,7 +235,7 @@
           "added_lines": 1
         }
       ],
-      "passed": true,
+      "passed": false,
       "checks_after": [
         {
           "id": "A2",
@@ -378,9 +263,9 @@
         {
           "bbox": [
             94,
-            2833,
+            2834,
             600,
-            2862
+            2863
           ],
           "kind": "added",
           "ink_h_px": 20,
@@ -392,17 +277,139 @@
           "bg_rgb": [
             255,
             255,
-            254
+            255
           ],
           "contrast_ratio": 5.18,
           "contrast_conf": "high"
         }
       ],
-      "why": [],
-      "changed_pct": 4.8,
+      "why": [
+        "늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.89라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 5.5,
       "ink_delta_e": 0.0,
       "size_factor": 1.0,
-      "rows_trimmed": 35,
+      "rows_trimmed": 48,
+      "recommended": false
+    },
+    {
+      "name": "D",
+      "label": "조합안 · 여백 회수 + 사진 다듬기 + 비주얼 살짝 축소",
+      "steps": [
+        {
+          "paragraph": 22,
+          "text_source": "OCR",
+          "px_skip": "원본 글자 재배치안이 검사 불합격 → 같은 계열 글꼴로 다시 씀",
+          "avail": [
+            96,
+            2013,
+            96,
+            2013
+          ],
+          "span": [
+            89,
+            2014
+          ],
+          "cuts": [],
+          "y1": 2875,
+          "font": "Noto Sans KR Medium (표준 고딕)",
+          "align": "left",
+          "lines": 1,
+          "orig_lines": 9,
+          "size_factor": 1.0,
+          "level": "L4",
+          "pitch_ratio": [
+            1.57,
+            1.27
+          ],
+          "seam_blockers": [
+            [
+              1768,
+              2628,
+              2096,
+              2948
+            ]
+          ],
+          "seam_score": 13.76,
+          "note": "옆 단/사진/로고를 지나지 않고 늘릴 줄이 없음",
+          "seam_y": 2882,
+          "grow_px": 48,
+          "contrast_treatment": null,
+          "fg_before": [
+            109,
+            109,
+            108
+          ],
+          "fg_after": [
+            109,
+            109,
+            108
+          ],
+          "ink_delta_e": 0.0,
+          "scrim_lines": 0,
+          "added_lines": 1
+        }
+      ],
+      "passed": false,
+      "checks_after": [
+        {
+          "id": "A2",
+          "name": "명암비",
+          "value": 5.18,
+          "threshold": 3.0,
+          "ok": true
+        },
+        {
+          "id": "A3",
+          "name": "글자 높이(mm)",
+          "value": 2.82,
+          "threshold": 2.13,
+          "ok": true
+        },
+        {
+          "id": "A4",
+          "name": "헤드라인 대비",
+          "value": 0.107,
+          "threshold": 0.075,
+          "ok": true
+        }
+      ],
+      "measured": [
+        {
+          "bbox": [
+            94,
+            2852,
+            600,
+            2881
+          ],
+          "kind": "added",
+          "ink_h_px": 20,
+          "fg_rgb": [
+            109,
+            109,
+            108
+          ],
+          "bg_rgb": [
+            255,
+            255,
+            255
+          ],
+          "contrast_ratio": 5.18,
+          "contrast_conf": "high"
+        }
+      ],
+      "why": [
+        "늘린 줄이 다른 요소(로고·사진·글자)를 지나가 요소가 늘어남",
+        "원본 글자를 옮길 수 없고 OCR 신뢰도 0.89라 문구가 바뀔 위험 (원문 입력 필요)"
+      ],
+      "changed_pct": 5.8,
+      "ink_delta_e": 0.0,
+      "size_factor": 1.0,
+      "rows_removed": 18,
+      "gap_keep": 0.31,
+      "rows_trimmed": 30,
+      "visual_scale": null,
       "recommended": false
     }
   ],
@@ -410,7 +417,7 @@
     {
       "id": "A2",
       "name": "명암비",
-      "value": 5.18,
+      "value": 4.32,
       "threshold": 3.0,
       "ok": true
     },
@@ -428,5 +435,31 @@
       "threshold": 0.075,
       "ok": true
     }
-  ]
+  ],
+  "designer_brief": {
+    "summary": "고지 문구 추가 때문에 고쳐야 함. 규격 유지 시 고지 영역에 약 48px(높이의 2%)가 더 필요. 원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text).",
+    "todo": [
+      "05 판정에 따라 고지 문구 추가: ※ 예시된 지급금은 미래의 수익을 보장하지 않습니다."
+    ],
+    "space": [
+      "필요한 추가 공간: 고지 영역에 약 48px (광고 높이의 2%) — 광고 규격 2103×2959px는 유지",
+      "배경 여백에서 회수 가능: 약 27px (빈 구간을 같은 비율로 줄일 때)"
+    ],
+    "why_not_auto": [
+      "원본 글자를 그대로 옮길 수 없고 OCR 인식이 불확실해 자동으로 다시 쓰면 문구·숫자가 바뀔 위험 → 고지 원문(텍스트)이 있으면 자동 재시도 가능 (inputs/notice_text)",
+      "비주얼이 좌우 끝까지 이어진 사진·격자라 축소하면 경계가 어긋남",
+      "새 글자 자리가 로고·사진·다른 글자와 겹침",
+      "공간을 늘릴 줄이 로고·사진을 지나가 요소가 늘어남"
+    ],
+    "ideas": [
+      "배경 여백 27px 회수 + 남은 21px는 아래 중 하나",
+      "고지를 2단(좌우)으로 편집해 세로 길이 줄이기",
+      "비주얼(사진) 위쪽 여백을 크롭해 전체를 위로 올리기",
+      "고지 문단 사이 간격·글머리표 정리, 중복 문장 정리 (05·규정 확인)"
+    ],
+    "keep": [
+      "광고 규격(px), 로고·인물·QR"
+    ],
+    "panel": "viz/P061.jpg"
+  }
 }
