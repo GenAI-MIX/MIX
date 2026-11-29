@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
@@ -302,7 +303,8 @@ function Lightbox({ title, before, after, notices, initialMode, initialZoom, onC
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ov; prev?.focus?.() }
   }, [])
   const nb = showNotice ? notices : undefined
-  return (
+  // 왼쪽 이미지 영역(sticky)은 쌓임 맥락을 만들어 헤더·섹션 바로가기 아래에 깔리므로 body에 바로 그림
+  return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${title} 크게 보기`} onClick={onClose}>
       <div className="lb-bar" onClick={e => e.stopPropagation()}>
         <b className="lb-title">{title}</b>
@@ -341,7 +343,8 @@ function Lightbox({ title, before, after, notices, initialMode, initialZoom, onC
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
