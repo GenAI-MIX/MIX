@@ -21,6 +21,8 @@ JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 �
       점검 시작 화면이 올린 파일을 브라우저에서 같은 방식으로 계산해, 미리 분석한 광고인지 찾는 데 씁니다.
       이미지 광고 원본(data/raw/images), 데모 영상 원본(remediation/demo/{ID}_원본.mp4),
       영상 광고 원본(data/raw/videos, data/meta/video_ads.csv의 source_file), 기존 영상 캡처(data/raw/video_caps/{ID}.*)
+  - 문제 위치 상자(06 export의 profiles[].problems[].boxes와 notices[].box) → web/public/data/markers.json
+      {id: {size, notice: [box], profiles: {판형: {check_id: [box]}}}} (06 원본 좌표계). 상세 화면의 ①②③ 번호 상자에 씁니다.
   - 점검 시작 화면의 샘플 광고(SAMPLES) 원본 파일 → web/public/data/samples/, 목록 → web/public/data/samples.json
       원본을 그대로 복사하므로 내려받아 다시 올리면 지문이 같아 결과로 이동합니다.
 그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
@@ -222,6 +224,34 @@ def make_hashes():
     return out, stats
 
 
+def make_markers():
+    """광고별 문제 위치 상자. 판형별 check_id → 상자 목록, 고지 줄 상자(notice)."""
+    out = {}
+    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
+    for a in index.get('ads', []):
+        p = REPO / EXPORT_ADS / f"{a['id']}.json"
+        if not p.is_file():
+            continue
+        d = json.loads(p.read_text(encoding='utf-8'))
+        size = d.get('size')
+        if not size:
+            continue
+        ok = lambda b: isinstance(b, list) and len(b) == 4
+        notice = [n['box'] for n in d.get('notices') or [] if ok(n.get('box'))]
+        profiles = {}
+        for key, prof in (d.get('profiles') or {}).items():
+            by = {}
+            for pr in prof.get('problems') or []:
+                boxes = [b for b in pr.get('boxes') or [] if ok(b)]
+                if pr.get('check') and boxes:
+                    by.setdefault(pr['check'], []).extend(boxes)
+            if by:
+                profiles[key] = by
+        if notice or profiles:
+            out[a['id']] = {'size': size, 'notice': notice, 'profiles': profiles}
+    return out
+
+
 def check_sample(ad_id, d):
     """샘플이 고른 이유에 맞는지 데이터로 확인 (맞지 않으면 경고만)."""
     df = d.get('display_fix') or {}
@@ -329,6 +359,8 @@ def main():
     (PUBLIC / 'data' / 'samples.json').write_text(json.dumps(samples, ensure_ascii=False, indent=1), encoding='utf-8')
     hashes, hash_stats = make_hashes()
     (PUBLIC / 'data' / 'hashes.json').write_text(json.dumps(hashes, separators=(',', ':')), encoding='utf-8')
+    markers = make_markers()
+    (PUBLIC / 'data' / 'markers.json').write_text(json.dumps(markers, separators=(',', ':')), encoding='utf-8')
     notices = make_notices()
     (PUBLIC / 'data' / 'notices.json').write_text(json.dumps(notices, separators=(',', ':')), encoding='utf-8')
 
@@ -340,7 +372,7 @@ def main():
     for f in sorted((PUBLIC / 'data').rglob('*')):
         rel = f.relative_to(PUBLIC).as_posix()
         if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
-                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json', 'data/hashes.json', 'data/samples.json'):
+                and rel not in ('data/assets.json', 'data/thumbs.json', 'data/notices.json', 'data/hashes.json', 'data/samples.json', 'data/markers.json'):
             f.unlink()
             removed += 1
     for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
@@ -365,6 +397,7 @@ def main():
     for k, v in hash_stats.items():
         extra = f" · CSV sha256과 다름 {len(v['csv_sha256_mismatch'])}" if 'csv_sha256_mismatch' in v else ''
         print(f"  {k}: 찾음 {v['found']} · 원본 없음 {v['missing']}" + (f" ({', '.join(v['missing_ids'][:8])})" if v['missing'] else '') + extra)
+    print(f"문제 위치 상자 {len(markers)}건 (판형별 항목 상자 {sum(len(p) for m in markers.values() for p in m['profiles'].values())}개 · 고지 줄 상자가 있는 광고 {sum(bool(m['notice']) for m in markers.values())}건) → web/public/data/markers.json")
     print(f'고지 줄 위치 {len(notices)}건 (줄 {sum(len(v["boxes"]) for v in notices.values())}개) → web/public/data/notices.json')
 
 

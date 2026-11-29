@@ -450,3 +450,17 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
 .steps li + li::before { content: '→'; position: absolute; left: -14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px; }
 .step-no { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: var(--fs-tiny); font-weight: var(--fw-bold); display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 1023px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps li + li::before { display: none; } }
+
+/* ①②③ 문제 위치 상자 */
+.num-boxes { position: absolute; inset: 0; pointer-events: none; }
+.numbox { position: absolute; border-radius: 3px; pointer-events: auto; }
+.numbox.must { border: 2px solid var(--brand-ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .85); }
+.numbox.check { border: 2px dashed var(--brand-graphite); box-shadow: 0 0 0 1px rgba(255, 255, 255, .85); }
+.numbox.on { border: 3px solid var(--accent); box-shadow: 0 0 0 1px var(--accent-edge), 0 0 0 4px rgba(212, 242, 90, .35); background: rgba(212, 242, 90, .22); z-index: 2; }
+.numbox-no {
+  position: absolute; left: -2px; top: 0; transform: translate(-50%, -50%);
+  width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: var(--fw-bold); background: var(--brand-ink); color: #fff; box-shadow: 0 0 0 2px #fff;
+}
+.numbox.check .numbox-no { background: #fff; color: var(--brand-ink); border: 2px dashed var(--brand-graphite); }
+.numbox.on .numbox-no { background: var(--accent); color: var(--accent-ink); border: 0; box-shadow: 0 0 0 2px var(--accent-edge); }

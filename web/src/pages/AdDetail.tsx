@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
 } from '../components/ui'
 import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useNotices, useThumbs } from '../utils/data'
+import { circled, numberActions, useMarkers, type AdMarkers, type Numbered } from '../utils/markers'
 import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Img, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
 
 const PRIORITY_ORDER = { 필수: 0, 디자이너: 1, 확인: 2 } as const
@@ -190,6 +191,8 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
     caption: p.method?.label,
   } : null
   const shot = side === 'after' && after ? after : before
+  const markers = useMarkers()[r.id]
+  const numbered = numberActions(r, markers, profile)
   return (
     <>
       {keys.length > 1 && (
@@ -206,7 +209,8 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
       {!afterOk && p && <p className="tiny muted" style={{ marginTop: 6 }}>이 판형은 완성본이 없습니다 · {p.decision ?? ''}</p>}
       <ShotView shot={shot} zoomable onOpen={() => setBox({ mode: side, zoom: null })}
                 notices={side === 'before' && showNotice ? notices : undefined}
-                onPickBox={i => setBox({ mode: 'before', zoom: i })} />
+                onPickBox={i => setBox({ mode: 'before', zoom: i })}
+                overlay={side === 'before' && markers ? <NumberBoxes m={markers} items={numbered} /> : null} />
       {notices && (
         <label className="check-toggle">
           <input type="checkbox" checked={showNotice} onChange={e => setShowNotice(e.target.checked)} />
@@ -221,9 +225,30 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback }: {
   )
 }
 
+// ①②③ 문제 위치 상자: 수정 필요(필수) = 잉크 실선, 그 밖(디자이너·확인) = 흑연 점선, 강조할 때만 라임
+export function NumberBoxes({ m, items, active, onHover }: {
+  m: AdMarkers; items: Numbered[]; active?: number | null; onHover?: (no: number | null) => void
+}) {
+  const [w, h] = m.size
+  return (
+    <div className="num-boxes">
+      {items.flatMap(it => it.boxes.map((b, j) => (
+        <span key={`${it.no}-${j}`}
+              className={`numbox ${it.action.priority === '필수' ? 'must' : 'check'}${active === it.no ? ' on' : ''}`}
+              style={{ left: `${(b[0] / w) * 100}%`, top: `${(b[1] / h) * 100}%`, width: `${((b[2] - b[0]) / w) * 100}%`, height: `${((b[3] - b[1]) / h) * 100}%` }}
+              onMouseEnter={() => onHover?.(it.no)} onMouseLeave={() => onHover?.(null)}
+              aria-hidden={j > 0 ? true : undefined}
+              role={j === 0 ? 'img' : undefined} aria-label={j === 0 ? `${circled(it.no)} ${it.action.title}` : undefined}>
+          {j === 0 && <b className="numbox-no">{it.no}</b>}
+        </span>
+      )))}
+    </div>
+  )
+}
+
 // 한 장 보기: 누르면 확대 보기. 수정 전 원본이면 고지 줄 위치를 겹쳐 보여 주고, 줄을 누르면 그 줄 확대
-function ShotView({ shot, notices, onPickBox, zoomable, onOpen }: {
-  shot: Shot; notices?: NoticeInfo; onPickBox?: (i: number) => void; zoomable?: boolean; onOpen?: () => void
+function ShotView({ shot, notices, onPickBox, zoomable, onOpen, overlay }: {
+  shot: Shot; notices?: NoticeInfo; onPickBox?: (i: number) => void; zoomable?: boolean; onOpen?: () => void; overlay?: ReactNode
 }) {
   return (
     <Figure tag={shot.tag} after={shot.after} caption={shot.caption}>
@@ -234,6 +259,7 @@ function ShotView({ shot, notices, onPickBox, zoomable, onOpen }: {
             <span className="zoom-hint" aria-hidden>⤢ 크게 보기</span>
           </button>
         ) : <AssetImage img={shot.img} fallback={shot.fallback} alt={shot.tag} note={shot.note} placeholder={shot.placeholder} />}
+        {overlay}
         {notices && <NoticeBoxes n={notices} onPick={onPickBox} />}
       </div>
     </Figure>
