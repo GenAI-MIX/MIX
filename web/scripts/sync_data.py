@@ -8,14 +8,15 @@ JSON의 "src" 경로(레포 루트 기준 상대 경로)를 그대로 쓸 수 �
 복사하는 것
   - data/processed/report/            → web/public/data/processed/report/
   - JSON 안의 모든 "src" 이미지        → web/public/{src} (없는 파일은 건너뛰고 개수만 셈)
-  - 이미지 광고 원본(ad.original_image) → web/public/{original_image}
-      수정 후 이미지·썸네일이 아직 없을 때 화면에서 대신 보여 줄 원본입니다.
+  - 이미지 광고 원본(ad.original_image, data/raw) → web/public/{original_image}
+      06 web/img 원본(original.jpg)이 없는 광고만 복사합니다. 화면에서 대신 보여 줄 원본입니다.
   - data/processed/remediation/demo/*.mp4 → web/public/data/processed/remediation/demo/
   - brand/*.png                         → web/public/brand/
   - 썸네일이 없는 광고(일반 영상)의 대체 썸네일 → web/public/data/thumbs.json
       thumb → 상세 JSON display_fix.keyframes[0].before → data/processed/video/frames/{id}_s00.png
       (프레임 PNG는 긴 변 640px JPEG로 줄여 web/public/data/thumbs/{id}.jpg로 저장) → 없으면 자리표시
 그리고 web/public/data/assets.json에 실제로 복사된 파일 목록과 데모 영상 ID를 적습니다.
+목록에 없는 예전 복사본(예: 이제 필요 없는 data/raw 원본)은 web/public/data/ 아래에서 지웁니다.
 화면은 이 목록에 없는 이미지를 불러오지 않고 바로 대체 화면을 보여 줍니다.
 표준 라이브러리만으로 동작합니다. 프레임 축소는 Pillow가 있으면 Pillow, 없으면 macOS sips를 쓰고,
 둘 다 없으면 PNG를 그대로 복사합니다.
@@ -125,18 +126,26 @@ def main():
     n_json = len(list(dst_report.rglob('*.json')))
 
     # 2) 이미지: 모든 "src" + 이미지 광고 원본
-    srcs, originals = set(), set()
+    srcs, originals = set(), {}
     for p in sorted((REPO / REPORT).rglob('*.json')):
         d = json.loads(p.read_text(encoding='utf-8'))
         walk_src(d, srcs)
-        o = (d.get('ad') or {}).get('original_image') if isinstance(d, dict) else None
-        if isinstance(o, str):
-            originals.add(o)
+        if not isinstance(d, dict):
+            continue
+        o = (d.get('ad') or {}).get('original_image')
+        if isinstance(o, str):   # 이 광고의 06 원본 이미지 경로 (thumb · display_fix.original_image)
+            web_orig = {(d.get('ad') or {}).get('thumb', {}) and d['ad']['thumb'].get('src'),
+                        ((d.get('display_fix') or {}).get('original_image') or {}).get('src')} - {None}
+            originals[o] = web_orig
     copied, missing = [], []
     for s in sorted(srcs):
         copy(s, copied, missing)
-    orig_copied, orig_missing = [], []
-    for s in sorted(originals):
+    have = set(copied)
+    orig_copied, orig_missing, orig_skipped = [], [], 0
+    for s, web_orig in sorted(originals.items()):
+        if web_orig & have:          # 06 원본(긴 변 1600px)이 있으면 data/raw 원본은 복사하지 않음
+            orig_skipped += 1
+            continue
         copy(s, orig_copied, orig_missing)
 
     # 3) 데모 영상 {ID}_원본.mp4 · {ID}_수정안.mp4
@@ -160,12 +169,26 @@ def main():
     (PUBLIC / 'data' / 'thumbs.json').write_text(json.dumps(thumbs, ensure_ascii=False, indent=0), encoding='utf-8')
 
     manifest = {'files': sorted(set(copied) | set(orig_copied) | set(thumb_files)), 'demos': demos}
+
+    # 6) 예전 복사본 정리: web/public/data/ 아래에서 목록·데모·리포트·목록 파일이 아닌 것은 지움
+    keep = set(manifest['files']) | set(demo_copied)
+    removed = 0
+    for f in sorted((PUBLIC / 'data').rglob('*')):
+        rel = f.relative_to(PUBLIC).as_posix()
+        if f.is_file() and rel not in keep and not rel.startswith(REPORT.as_posix() + '/') \
+                and rel not in ('data/assets.json', 'data/thumbs.json'):
+            f.unlink()
+            removed += 1
+    for dpath in sorted((PUBLIC / 'data').rglob('*'), key=lambda x: -len(x.parts)):
+        if dpath.is_dir() and not any(dpath.iterdir()):
+            dpath.rmdir()
     (PUBLIC / 'data' / 'assets.json').write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
 
     print(f'리포트 JSON {n_json}개 → {dst_report.relative_to(REPO)}')
     print(f'이미지(src) {len(srcs)}개 중 복사 {len(copied)} · 없음 {len(missing)}'
           + (' (data/processed/remediation/web/img/를 받으면 다시 실행하세요)' if missing else ''))
-    print(f'이미지 광고 원본 {len(originals)}개 중 복사 {len(orig_copied)} · 없음 {len(orig_missing)}')
+    print(f'이미지 광고 원본(data/raw) {len(originals)}개 중 복사 {len(orig_copied)} · 06 원본이 있어 건너뜀 {orig_skipped}'
+          f' · 없음 {len(orig_missing)} · 예전 복사본 정리 {removed}개')
     print(f'데모 영상 {len(demo_copied)}개 ({len(demos)}편: {", ".join(sorted(demos))})')
     print(f'로고 {len(brand)}개 · 목록 {(PUBLIC / "data/assets.json").relative_to(REPO)}')
     by = {}

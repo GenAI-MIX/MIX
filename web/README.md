@@ -32,7 +32,7 @@ JSON의 `src`는 레포 루트 기준 상대 경로입니다. 스크립트는 �
 |---|---|
 | 리포트 JSON (`index.json`, `summary.json`, `ads/{id}.json`) | `public/data/processed/report/` |
 | JSON 안의 모든 `"src"` 이미지 | `public/{src}` |
-| 이미지 광고 원본 (`ad.original_image`) | `public/{original_image}` |
+| 이미지 광고 원본 (`ad.original_image`, data/raw) — 06 원본(`web/img/{id}/original.jpg`)이 없을 때만 | `public/{original_image}` |
 | 데모 영상 `data/processed/remediation/demo/{ID}_원본.mp4` · `{ID}_수정안.mp4` | 같은 경로 |
 | 로고 `brand/*.png` | `public/brand/` |
 
@@ -41,7 +41,9 @@ JSON의 `src`는 레포 루트 기준 상대 경로입니다. 스크립트는 �
   - 순서: `thumb` → 상세 `display_fix.keyframes[0].before`(06 장면) → `data/processed/video/frames/{id}_s00.png` → 회색 자리표시
   - 프레임 PNG(1920px)는 긴 변 640px JPEG로 줄여 `public/data/thumbs/{id}.jpg`에 저장합니다(Pillow, 없으면 macOS `sips`).
 - 실제로 복사된 파일 목록은 `public/data/assets.json`에 적힙니다. 화면은 이 목록에 없는 이미지를 요청하지 않습니다.
+- 목록에 없는 예전 복사본은 `web/public/data/` 아래에서 지웁니다(예: 06 원본이 생겨 필요 없어진 data/raw 원본).
 - `web/public/data/`와 `web/public/brand/`는 복사본이라 커밋하지 않습니다(`web/.gitignore`).
+- 배포 용량(`web/public`)은 약 225MB입니다(데모 영상 130MB, 06 이미지 82MB).
 
 ## 이미지가 없을 때
 
