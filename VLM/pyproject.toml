@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preflight-vlm"
+version = "0.1.0"
+description = "Preflight(금융 광고 사전 점검 AI)의 VLM : 광고 이미지에서 주장·고지를 추출·연결하고, 시각적 강조와 고지 가독성, 의심 지점과 근거를 제공한다(위반 여부는 확정하지 않음)."
+requires-python = ">=3.9"
+dependencies = ["pillow", "pandas", "scikit-learn"]
+
+[project.optional-dependencies]
+qwen = ["torch", "transformers>=4.57.0", "accelerate"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
