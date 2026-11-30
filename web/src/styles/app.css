@@ -499,3 +499,11 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
   .clamp1 { white-space: normal; }
   .footer { margin-top: 16px; }
 }
+
+/* 상세 첫 화면 왼쪽: 이미지를 화면 높이 안에 전체가 보이게 (번호 상자는 이미지 크기와 같은 틀 안의 비율 좌표라 그대로 맞음) */
+.rf-media { --fit-h: max(320px, calc(100vh - var(--header-h) - 300px)); }
+.rf-media .figure { display: flex; justify-content: center; background: var(--surface-strong); }
+.rf-media .notice-host { display: inline-block; max-width: 100%; vertical-align: top; }
+.rf-media .zoom-btn { display: block; width: auto; }
+.rf-media .notice-host img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--fit-h); object-fit: contain; }
+.rf-media .notice-host .ph { width: 100%; min-width: 240px; max-height: var(--fit-h); }
