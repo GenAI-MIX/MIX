@@ -45,7 +45,7 @@ export default function Start() {
     try {
       const hex = await sha256Hex(file)
       const id = hashes?.[hex]
-      if (id) nav(`/ads/${id}`)
+      if (id) nav(`/ads/${id}`, { state: { from: 'start' } })   // 상세에서 '점검 시작 › ID'로 보이게
       else setStatus({ s: 'notfound', name: file.name })
     } catch (e) {
       setStatus({ s: 'error', msg: `파일을 읽지 못했습니다: ${String((e as Error)?.message ?? e)}` })
@@ -99,7 +99,7 @@ export default function Start() {
               const a = adOf(x.id)
               return (
                 <div key={x.id} className="sample-card">
-                  <Link to={`/ads/${x.id}`} className="sample-main" aria-label={`${x.id} ${x.label} 결과 보기`}>
+                  <Link to={`/ads/${x.id}`} state={{ from: 'start' }} className="sample-main" aria-label={`${x.id} ${x.label} 결과 보기`}>
                     <div className="thumb"><AssetImage img={a?.thumb} fallback={thumbs[x.id]?.src} alt={`${x.id} 썸네일`} placeholder="썸네일 없음" fit /></div>
                     <div className="body">
                       <div className="chips">
@@ -112,7 +112,7 @@ export default function Start() {
                     </div>
                   </Link>
                   <div className="sample-actions">
-                    <Link to={`/ads/${x.id}`} className="btn" style={{ height: 36, fontSize: 'var(--fs-small)' }}>결과 보기</Link>
+                    <Link to={`/ads/${x.id}`} state={{ from: 'start' }} className="btn" style={{ height: 36, fontSize: 'var(--fs-small)' }}>결과 보기</Link>
                     {x.file && <a className="btn secondary" style={{ height: 36, fontSize: 'var(--fs-small)' }} href={url(x.file)} download={x.filename ?? undefined}>원본 내려받기</a>}
                   </div>
                 </div>

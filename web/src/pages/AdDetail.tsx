@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
 } from '../components/ui'
@@ -41,11 +41,17 @@ function OneLine({ text, checkId, has }: { text?: string | null; checkId?: strin
 export default function AdDetail() {
   const { id } = useParams()
   const { data: r, error } = useAd(id)
+  // 점검 시작(샘플·업로드)에서 왔으면 '점검 시작 › ID', 그 밖(목록·직접 주소)은 '전체 결과 › 광고 목록 › ID'
+  const fromStart = (useLocation().state as { from?: string } | null)?.from === 'start'
   return (
     <>
-      <AppHeader />
+      <AppHeader section={fromStart ? 'start' : 'results'} />
       <main className="page">
-        <nav className="crumb" aria-label="위치"><Link to="/results">전체 결과</Link><span aria-hidden>›</span><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></nav>
+        <nav className="crumb" aria-label="위치">
+          {fromStart
+            ? <><Link to="/">점검 시작</Link><span aria-hidden>›</span><b>{id}</b></>
+            : <><Link to="/results">전체 결과</Link><span aria-hidden>›</span><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></>}
+        </nav>
         {!r ? <Loading error={error} /> : <Report key={r.id} r={r} />}
       </main>
     </>

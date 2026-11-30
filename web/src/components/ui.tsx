@@ -111,10 +111,12 @@ function mergeLen(segs: Segment[]) {
 }
 
 // ---------- 상단 고정 헤더 (데스크톱): 로고 · 메뉴 · 슬로건과 리포트 기준일 ----------
-export function AppHeader() {
+// section: 이 화면이 속한 메뉴. 상세는 들어온 경로(점검 시작/전체 결과)에 따라 정해 줌
+export function AppHeader({ section }: { section?: 'start' | 'results' } = {}) {
   const { data: s } = useSummary()
   const { pathname } = useLocation()
-  const inResults = pathname.startsWith('/results') || pathname.startsWith('/ads')
+  const inResults = section ? section === 'results' : pathname.startsWith('/results') || pathname.startsWith('/ads')
+  const inStart = section ? section === 'start' : pathname === '/'
   return (
     <header className="app-header">
       <div className="app-header-inner">
@@ -122,7 +124,7 @@ export function AppHeader() {
           <img src="brand/clearline_logo.png" alt="clearline" />
         </Link>
         <nav className="nav" aria-label="주 메뉴">
-          <NavLink to="/" end>점검 시작</NavLink>
+          <Link to="/" className={inStart ? 'active' : ''} aria-current={inStart ? 'page' : undefined}>점검 시작</Link>
           <Link to="/results" className={inResults ? 'active' : ''} aria-current={inResults ? 'page' : undefined}>전체 결과</Link>
         </nav>
         <div className="header-meta">
