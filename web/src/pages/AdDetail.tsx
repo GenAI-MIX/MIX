@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   AppHeader, AssetImage, Blanks, Figure, Loading, RecheckBadge, StatusBadge, TimelineBars, VerdictBadge,
 } from '../components/ui'
-import { KIND_LABEL, fmtDate, fmtNum, url, useAd, useAssets, useNotices, useThumbs } from '../utils/data'
+import { KIND_LABEL, LIVE_BASE, fmtDate, fmtNum, isLiveId, url, useAd, useAssets, useJSON, useNotices, useThumbs } from '../utils/data'
 import { circled, numberActions, useMarkers, type AdMarkers, type Numbered } from '../utils/markers'
 import type { Action, AdReport, CheckItem, DisplayFix, FixCheck, Img, Profile, Section, TextFix, TimelineCheck } from '../utils/types'
 
@@ -52,9 +52,26 @@ export default function AdDetail() {
             ? <><Link to="/">점검 시작</Link><span aria-hidden>›</span><b>{id}</b></>
             : <><Link to="/results">전체 결과</Link><span aria-hidden>›</span><Link to="/ads">광고 목록</Link><span aria-hidden>›</span><b>{id}</b></>}
         </nav>
+        {isLiveId(id) && <LiveBadge id={id!} />}
         {!r ? <Loading error={error} /> : <Report key={r.id} r={r} />}
       </main>
     </>
+  )
+}
+
+// 실시간 분석한 광고(U###): 로컬 서버의 작업 기록(원본 파일 이름·걸린 시간)과 함께 표시
+const liveJob = (id: string) => fetch(`${LIVE_BASE}/api/jobs/${id}`, { cache: 'no-store' })
+  .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+function LiveBadge({ id }: { id: string }) {
+  const { data: j } = useJSON<{ source_name?: string; elapsed_sec?: number | null; ended_at?: string | null }>(id, liveJob)
+  return (
+    <div className="live-badge" role="note">
+      <span className="chip dark">이 노트북에서 실시간 분석한 결과</span>
+      <span className="small">
+        {[j?.source_name, j?.elapsed_sec != null ? `분석 ${Math.round(j.elapsed_sec)}초` : null, j?.ended_at ? fmtDate(j.ended_at) : null].filter(Boolean).join(' · ')}
+      </span>
+      <span className="small muted">AI 이미지 인식 결과 없음 (GPU가 필요해 실시간 분석에서는 실행하지 않습니다)</span>
+    </div>
   )
 }
 
