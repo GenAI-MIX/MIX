@@ -76,6 +76,7 @@ function Report({ r }: { r: AdReport }) {
   const numbered = numberActions(r, markers, profile)
   const shown = active ?? pinned
   usePrintExpand()   // 브라우저 인쇄(Ctrl+P)로 저장해도 펼쳐진 리포트가 나오게
+  usePrintParam()
   return (
     <>
       {/* 인쇄할 때만: 머리말 */}
@@ -112,6 +113,9 @@ function Report({ r }: { r: AdReport }) {
         </div>
       </details>
 
+      {/* 인쇄할 때만(요약 리포트): 이미지·상태·번호 카드·검토 항목 표·수정 전후 수치 */}
+      <SummaryPrint r={r} numbered={numbered} markers={markers} profile={profile} />
+
       <footer className="footer screen-only">
         {r.meta.disclaimer}<br />
         판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
@@ -142,12 +146,33 @@ function noticeTimes(d: DisplayFix | null) {
   return merged.map(([a, b]) => `${mmss(a)}–${mmss(b)}`)
 }
 
-// 리포트 내보내기: 인쇄 창(PDF로 저장)을 엶. 인쇄할 때는 접힌 곳을 모두 펼치고(usePrintExpand), 끝나면 원래대로
-const exportReport = () => window.print()
+// 리포트 내보내기: 요약본·전체본 중 골라 인쇄 창(PDF로 저장)을 엶.
+// 인쇄 모드는 body[data-print]로 정함: summary = 요약 리포트, 없음 = 전체 리포트(지금까지의 인쇄 그대로, Ctrl+P도 같음)
+type PrintMode = 'summary' | 'full'
+function printReport(mode: PrintMode) {
+  if (mode === 'summary') document.body.dataset.print = 'summary'
+  else delete document.body.dataset.print
+  const clear = () => { delete document.body.dataset.print; window.removeEventListener('afterprint', clear) }
+  window.addEventListener('afterprint', clear)
+  window.print()
+}
+// 주소에 ?print=summary 가 있으면 그 화면의 인쇄는 요약본 (요약본 바로 가기 링크·확인용)
+function usePrintParam() {
+  const { search } = useLocation()
+  useEffect(() => {
+    const m = new URLSearchParams(search).get('print')
+    if (m === 'summary') document.body.dataset.print = 'summary'
+    return () => { delete document.body.dataset.print }
+  }, [search])
+}
+// 전체 리포트를 인쇄할 때는 접힌 곳을 모두 펼치고, 끝나면 원래대로 (요약 리포트는 펼치지 않음)
 function usePrintExpand() {
   useEffect(() => {
     let closed: HTMLDetailsElement[] = []
-    const before = () => { closed = [...document.querySelectorAll('details')].filter(d => !d.open); closed.forEach(d => { d.open = true }) }
+    const before = () => {
+      if (document.body.dataset.print === 'summary') return
+      closed = [...document.querySelectorAll('details')].filter(d => !d.open); closed.forEach(d => { d.open = true })
+    }
     const after = () => { closed.forEach(d => { d.open = false }); closed = [] }
     window.addEventListener('beforeprint', before)
     window.addEventListener('afterprint', after)
@@ -177,12 +202,140 @@ function evidenceFor(a: Action, items: Map<string, CheckItem>) {
   return collect(disp.length ? disp : all.filter(it => it.area === '표시 방법'))
 }
 
+// 리포트 내보내기 선택: 요약(기본) / 전체
+function ExportChooser({ onClose }: { onClose: () => void }) {
+  const [mode, setMode] = useState<PrintMode>('summary')
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+  return (
+    <div className="export-chooser no-print" id="export-chooser" role="group" aria-label="리포트 내보내기">
+      <fieldset>
+        <legend>어떤 리포트를 내보낼까요?</legend>
+        <label className={mode === 'summary' ? 'on' : ''}>
+          <input type="radio" name="print-mode" value="summary" checked={mode === 'summary'} onChange={() => setMode('summary')} />
+          <span><b>요약 리포트 (1~2쪽)</b><span className="tiny muted">광고 이미지와 번호 상자, 문제 카드(조항 이름), 검토할 항목 표, 수정 전/후 수치</span></span>
+        </label>
+        <label className={mode === 'full' ? 'on' : ''}>
+          <input type="radio" name="print-mode" value="full" checked={mode === 'full'} onChange={() => setMode('full')} />
+          <span><b>전체 리포트 (근거 조항 원문·전체 판정 포함)</b><span className="tiny muted">화면의 모든 내용과 '자세히 보기' 섹션을 펼쳐서 담습니다</span></span>
+        </label>
+      </fieldset>
+      <div className="export-actions">
+        <button className="btn" onClick={() => { onClose(); printReport(mode) }}>인쇄 창 열기</button>
+        <button className="btn secondary" onClick={onClose}>취소</button>
+      </div>
+    </div>
+  )
+}
+
+// 요약 리포트(인쇄 전용): 화면 상태와 상관없이 '수정 전' 원본에 번호 상자, 조항은 이름만
+function SummaryPrint({ r, numbered, markers, profile }: { r: AdReport; numbered: Numbered[]; markers?: AdMarkers; profile: string }) {
+  const items = new Map((r.checks?.areas ?? []).flatMap(a => a.items).map(it => [it.check_id, it]))
+  const d = r.display_fix
+  const video = d?.kind === 'video'
+  const p = d?.profiles?.[profile]
+  const k = d?.keyframes?.[0]
+  const thumbs = useThumbs()
+  const shot: Shot = video
+    ? { img: k?.before ?? (r.ad.thumb as Img | null), fallback: [thumbs[r.id]?.src], tag: '수정 전', placeholder: '이미지 없음', caption: k?.label }
+    : { img: d?.original_image ?? r.ad.thumb, fallback: [r.ad.original_image], tag: '수정 전', placeholder: '이미지 없음', caption: p?.label }
+  const review = (r.checks?.areas ?? []).flatMap(a => a.items).filter(it => it.verdict === '위반' || it.verdict === '확인필요')
+  const names = (it: CheckItem) => [...new Set((it.evidence ?? []).map(e => e.citation))]
+  const fixChecks: FixCheck[] = (video ? d?.checks : p?.checks) ?? []
+  const hasAfter = video ? !!d?.has_result : !!p?.has_result
+  const times = video ? noticeTimes(d) : []
+  return (
+    <section className="print-summary" aria-hidden>
+      <div className="ps-top">
+        <div className="ps-image">
+          <Figure tag={shot.tag} caption={shot.caption}>
+            <div className="notice-host">
+              <AssetImage img={shot.img} fallback={shot.fallback} alt="광고" placeholder={shot.placeholder} />
+              {!video && markers && <NumberBoxes m={markers} items={numbered} />}
+            </div>
+          </Figure>
+          {video && <p className="ps-small">위험고지 노출 구간 {times.length ? times.join(', ') : '측정된 구간 없음'}</p>}
+        </div>
+        <div className="ps-status">
+          <div className="rf-head"><h1>사전 점검 결과</h1><StatusBadge status={r.overall.status} label={r.overall.status_label} /></div>
+          <p className="ps-small">{[r.id, r.ad.brand, KIND_LABEL[r.kind], r.ad.product].filter(Boolean).join(' · ')}</p>
+          <p className="rf-headline">{r.overall.headline}</p>
+          <p className="ps-small">{(['필수', '디자이너', '확인'] as const).map(x => `${x} ${r.overall.action_counts[x] ?? 0}`).join(' · ')}</p>
+        </div>
+      </div>
+
+      {numbered.length > 0 && (
+        <>
+          <h2 className="ps-h">고칠 곳</h2>
+          <ol className="ps-cards">
+            {numbered.map(n => {
+              const a = n.action
+              const cites = [...new Set(evidenceFor(a, items).list.map(e => e.citation))]
+              return (
+                <li key={n.no}>
+                  <span className={`pc-no ${a.priority === '필수' ? 'must' : 'check'}`}>{n.no}</span>
+                  <div>
+                    <div className="ps-card-title"><b>{a.title}</b> <span className={`chip ${a.priority === '필수' ? 'dark' : ''}`}>{a.priority}</span></div>
+                    {a.detail && <div className="ps-reason"><Blanks text={a.detail} /></div>}
+                    <div className="ps-small">근거 조항: {cites.length ? cites.join(' · ') : '연결된 근거 조항 없음'}</div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </>
+      )}
+
+      {review.length > 0 && (
+        <>
+          <h2 className="ps-h">검토할 항목 (위반·확인필요 {review.length}개)</h2>
+          <table className="ps-table">
+            <thead><tr><th>항목</th><th>판정</th><th>근거 조항</th></tr></thead>
+            <tbody>
+              {review.map(it => (
+                <tr key={it.check_id}>
+                  <td>{it.check_id} {it.item}</td>
+                  <td className="nowrap"><VerdictBadge verdict={it.verdict} /></td>
+                  <td>{names(it).join(' · ') || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      {fixChecks.length > 0 && (
+        <>
+          <h2 className="ps-h">표시 방법 수정안 · 수정 전/후 수치{!video && p ? ` (${p.label})` : ''}{p?.decision || d?.decision ? ` · ${(video ? d?.decision : p?.decision) ?? ''}` : ''}</h2>
+          <table className="ps-table">
+            <thead><tr><th>항목</th><th>기준</th><th>수정 전</th><th>수정 후</th></tr></thead>
+            <tbody>
+              {fixChecks.map(c => (
+                <tr key={c.id}>
+                  <td>{c.label}</td>
+                  <td className="nowrap">{c.op} {fmtNum(c.threshold)}</td>
+                  <td className="nowrap">{fmtNum(c.before)} {c.pass_before === null ? '' : c.pass_before ? '통과' : '미달'}</td>
+                  <td className="nowrap">{c.after === null ? (hasAfter ? '—' : '완성본 없음') : <><span className={c.after !== c.before ? 'after-val' : ''}>{fmtNum(c.after)}</span> {c.pass_after === null ? '' : c.pass_after ? '통과' : '미달'}</>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  )
+}
+
 // 오른쪽: 사전 점검 결과 + 번호 문제 카드 + 버튼
 function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCompare }: {
   r: AdReport; numbered: Numbered[]; active: number | null; setActive: (n: number | null) => void
   pinned: number | null; setPinned: (n: number | null) => void; openCompare: MutableRefObject<(() => void) | null>
 }) {
   const items = new Map((r.checks?.areas ?? []).flatMap(a => a.items).map(it => [it.check_id, it]))
+  const [chooser, setChooser] = useState(false)
   const rest = r.actions.length - numbered.length
   const times = r.display_fix?.kind === 'video' ? noticeTimes(r.display_fix) : []
   const hasResult = r.display_fix?.kind === 'video' ? !!r.display_fix?.keyframes?.length
@@ -258,8 +411,9 @@ function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCo
       )}
       <div className="rf-buttons no-print">
         <button className="btn" onClick={() => (hasResult && openCompare.current ? openCompare.current() : scrollToId(SECTION_ID.display_fix))}>수정안 보기</button>
-        <button className="btn secondary" onClick={exportReport}>리포트 내보내기</button>
+        <button className="btn secondary" aria-expanded={chooser} aria-controls="export-chooser" onClick={() => setChooser(v => !v)}>리포트 내보내기</button>
       </div>
+      {chooser && <ExportChooser onClose={() => setChooser(false)} />}
       <p className="tiny muted no-print" style={{ marginTop: 'var(--space-2)' }}>[리포트 내보내기]는 인쇄 창을 엽니다. 대상에서 'PDF로 저장'을 고르세요.</p>
     </div>
   )
