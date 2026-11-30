@@ -102,9 +102,26 @@ def has_openai_key():
     return bool(m and m.group(1).strip('"\''))
 
 
+_ocr_ok = {}
+
+
+def ocr_ready():
+    """OCR 환경 파이썬이 있고 paddleocr를 찾을 수 있는지 (경로별로 한 번만 확인)."""
+    if OCR_PY not in _ocr_ok:
+        ok = Path(OCR_PY).is_file()
+        if ok:
+            code = 'import importlib.util as u, sys; sys.exit(0 if u.find_spec("paddleocr") and u.find_spec("yaml") else 1)'
+            try:
+                ok = subprocess.run([OCR_PY, '-c', code], capture_output=True, timeout=30).returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                ok = False
+        _ocr_ok[OCR_PY] = ok
+    return _ocr_ok[OCR_PY]
+
+
 def check_env():
     """실행 전 준비 상태 (서버 health에서도 씀). 키 값은 다루지 않고 있는지만."""
-    return {'ocr_python': OCR_PY, 'ocr_python_ok': Path(OCR_PY).is_file(), 'openai_key': has_openai_key()}
+    return {'ocr_python': OCR_PY, 'ocr_python_ok': ocr_ready(), 'openai_key': has_openai_key()}
 
 
 # ---------- 작업 파일 ----------
@@ -189,8 +206,9 @@ def result_line(lines, label):
 
 
 def stage_ocr(ad_id, raw, meta):
-    if not Path(OCR_PY).is_file():
-        raise StageError(f'OCR 환경이 없습니다: {OCR_PY} (MIX_OCR_PYTHON으로 지정하거나 README의 준비 단계를 따르세요)')
+    if not ocr_ready():
+        raise StageError(f'OCR 환경이 없거나 paddleocr가 설치돼 있지 않습니다: {OCR_PY} '
+                         '(MIX_OCR_PYTHON으로 지정하거나 README의 실시간 분석 준비를 따르세요)')
     cmd = [OCR_PY, ROOT / 'scripts/live/ocr_one.py', '--id', ad_id, '--image', raw]
     for k in ('media', 'product', 'brand'):
         if meta.get(k):
