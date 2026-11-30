@@ -79,3 +79,21 @@
 - 새 광고 파일을 처음부터 처리하는 기능이 아닙니다. 이미 전처리 JSON이 있는 광고만 다시 판정·수정할 수 있습니다.
 - 기존 영상 캡처(VC)는 05 판정 대상이 아니라 judge 단계에서 건너뜁니다.
 - 05 판정은 LLM이라 다시 실행하면 일부 항목 판정이 달라질 수 있습니다. 예를 들어 AD45를 다시 판정했을 때 C2가 확인필요에서 적합으로 바뀌었습니다.
+
+# 실시간 분석 로컬 서버 (`scripts/live_server.py`)
+
+새 이미지 광고 한 장을 이 노트북에서 실제로 분석합니다(`scripts/analyze_new.py`를 실행). 표준 라이브러리만 씁니다.
+
+```bash
+.venv/bin/python scripts/live_server.py          # http://127.0.0.1:8765 (이 노트북에서만 접속)
+```
+
+| API | 내용 |
+|---|---|
+| `GET /api/health` | 서버·준비 상태(OCR 환경, OpenAI 키 유무), 실행 중인 작업 |
+| `POST /api/analyze?media=&name=` | 요청 본문 = 이미지 파일 → `202 {id}`. 실행 중이면 `409 {busy}`, 영상이면 `400` |
+| `GET /api/jobs/{id}` | 실제 단계 상태 (`data/live/jobs/{id}.json`) |
+| `GET /api/reports/{id}` · `/extras` | 리포트 JSON · 상세 화면의 번호 상자·고지 줄 위치 |
+| `GET /files/{경로}` | 업로드 광고(U###)의 결과 이미지만 |
+
+한 번에 한 건만 분석합니다. 자세한 준비·한계는 레포 루트 README의 "실시간 분석"을 보세요.
