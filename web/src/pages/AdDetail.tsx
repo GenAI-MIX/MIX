@@ -193,7 +193,7 @@ function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCo
         <h1>사전 점검 결과</h1>
         <StatusBadge status={r.overall.status} label={r.overall.status_label} />
       </div>
-      <p className="muted small">{r.id} · {r.ad.brand ?? '브랜드 정보 없음'} · {KIND_LABEL[r.kind]}{r.ad.product ? ` · ${r.ad.product}` : ''}</p>
+      <p className="muted small">{[r.id, r.ad.brand, KIND_LABEL[r.kind], r.ad.product].filter(Boolean).join(' · ')}</p>
       <div className="rf-counts" aria-label="조치 수">
         {(['필수', '디자이너', '확인'] as const).map(p => (
           <span key={p} className="count-badge"><span className={`prio ${p}`} aria-hidden />{p} <b>{r.overall.action_counts[p] ?? 0}</b></span>

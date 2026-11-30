@@ -106,7 +106,7 @@ export default function Start() {
                         <span className="chip">{x.label}</span>
                         {a && <StatusBadge status={a.status} label={a.status_label} />}
                       </div>
-                      <div className="row-title" style={{ marginTop: 6 }}>{x.id} · {a?.brand ?? '브랜드 정보 없음'}</div>
+                      <div className="row-title" style={{ marginTop: 6 }}>{[x.id, a?.brand].filter(Boolean).join(' · ')}</div>
                       <div className="tiny muted">{a ? KIND_LABEL[a.kind] : ''}{a?.product ? ` · ${a.product}` : ''}</div>
                       <p className="small" style={{ marginTop: 6 }}>{x.reason}</p>
                     </div>
