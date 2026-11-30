@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { STATUS_LABEL, fmtDate, url, useAssets, useSummary } from '../utils/data'
 import type { Img, Segment, Status, Verdict } from '../utils/types'
 
@@ -111,17 +111,21 @@ function mergeLen(segs: Segment[]) {
 }
 
 // ---------- 상단 고정 헤더 (데스크톱): 로고 · 메뉴 · 슬로건과 리포트 기준일 ----------
-export function AppHeader() {
+// section: 이 화면이 속한 메뉴. 상세는 들어온 경로(점검 시작/전체 결과)에 따라 정해 줌
+export function AppHeader({ section }: { section?: 'start' | 'results' } = {}) {
   const { data: s } = useSummary()
+  const { pathname } = useLocation()
+  const inResults = section ? section === 'results' : pathname.startsWith('/results') || pathname.startsWith('/ads')
+  const inStart = section ? section === 'start' : pathname === '/'
   return (
     <header className="app-header">
       <div className="app-header-inner">
-        <Link to="/" className="brand" aria-label="clearline 홈">
+        <Link to="/" className="brand" aria-label="clearline 점검 시작">
           <img src="brand/clearline_logo.png" alt="clearline" />
         </Link>
         <nav className="nav" aria-label="주 메뉴">
-          <NavLink to="/" end>홈</NavLink>
-          <NavLink to="/ads">광고 목록</NavLink>
+          <Link to="/" className={inStart ? 'active' : ''} aria-current={inStart ? 'page' : undefined}>점검 시작</Link>
+          <Link to="/results" className={inResults ? 'active' : ''} aria-current={inResults ? 'page' : undefined}>전체 결과</Link>
         </nav>
         <div className="header-meta">
           <span className="slogan">읽히는 고지가 신뢰를 만듭니다.</span>
@@ -129,6 +133,16 @@ export function AppHeader() {
         </div>
       </div>
     </header>
+  )
+}
+
+// '전체 결과' 아래 하위 메뉴: 현황 · 광고 목록
+export function ResultsNav() {
+  return (
+    <nav className="sub-nav" aria-label="전체 결과">
+      <NavLink to="/results">현황</NavLink>
+      <NavLink to="/ads">광고 목록</NavLink>
+    </nav>
   )
 }
 

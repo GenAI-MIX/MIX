@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { AppHeader, Loading, StatusBadge } from '../components/ui'
+import { AppHeader, ResultsNav, Loading, StatusBadge } from '../components/ui'
 import { KIND_LABEL, STATUS_LABEL, fmtDate, useSummary } from '../utils/data'
 import type { Kind, Status } from '../utils/types'
 
@@ -18,6 +18,7 @@ export default function Home() {
     <>
       <AppHeader />
       <main className="page">
+        <ResultsNav />
         <section className="hero hero-row">
           <div>
             <h1>금융 광고 {s ? `${s.total.toLocaleString()}건` : ''} 점검 결과</h1>

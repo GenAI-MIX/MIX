@@ -104,3 +104,7 @@ export interface AdReport {
 }
 
 export interface Assets { files: string[]; demos: Record<string, { before: string; after: string }> }
+
+// 점검 시작 화면 (sync_data.py → public/data/samples.json, hashes.json)
+export interface Sample { id: string; label: string; reason: string; file: string | null; filename: string | null; ok: boolean }
+export type HashMap = Record<string, string>

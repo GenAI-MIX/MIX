@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { humanizeDeep } from './terms'
-import type { AdReport, Assets, IndexFile, Kind, Status, SummaryFile } from './types'
+import type { AdReport, Assets, HashMap, IndexFile, Kind, Sample, Status, SummaryFile } from './types'
 
 // JSON의 src는 레포 루트 기준 상대 경로이고, sync_data.py가 public/ 아래에 같은 경로로 복사합니다.
 // base './' + HashRouter라 문서 위치 기준 상대 경로로 그대로 읽습니다.
@@ -61,6 +61,9 @@ export type NoticeMap = Record<string, { size: [number, number]; boxes: [number,
 export function useNotices(): NoticeMap {
   return useJSON<NoticeMap>('data/notices.json').data ?? {}
 }
+
+export const useSamples = () => useJSON<Sample[]>('data/samples.json')
+export const useHashes = () => useJSON<HashMap>('data/hashes.json')
 
 export const KIND_LABEL: Record<Kind, string> = { image: '이미지', video: '영상', video_capture: '기존 영상 캡처' }
 export const STATUS_LABEL: Record<Status, string> = { fix: '수정 필요', review: '확인 필요', pass: '통과', unknown: '결과 없음' }
