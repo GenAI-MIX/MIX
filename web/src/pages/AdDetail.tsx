@@ -78,6 +78,16 @@ function Report({ r }: { r: AdReport }) {
   usePrintExpand()   // 브라우저 인쇄(Ctrl+P)로 저장해도 펼쳐진 리포트가 나오게
   return (
     <>
+      {/* 인쇄할 때만: 머리말 */}
+      <header className="print-only print-head">
+        <img src="brand/clearline_logo.png" alt="clearline" />
+        <div>
+          <b>사전 점검 리포트</b>
+          <span>{[r.id, r.ad.brand].filter(Boolean).join(' · ')}</span>
+        </div>
+        <span className="print-date">리포트 기준일 {fmtDate(r.generated_at)}</span>
+      </header>
+
       {/* 첫 화면: 왼쪽 광고와 ①②③ 상자, 오른쪽 사전 점검 결과와 같은 번호의 문제 카드 */}
       <div className="report-first">
         <aside className="rf-media" aria-label="광고와 문제 위치">
@@ -102,11 +112,17 @@ function Report({ r }: { r: AdReport }) {
         </div>
       </details>
 
-      <footer className="footer">
+      <footer className="footer screen-only">
         {r.meta.disclaimer}<br />
         판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
         {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''}
         {r.generated_at ? ` · 리포트 ${fmtDate(r.generated_at)}` : ''}
+      </footer>
+      {/* 인쇄할 때만: 꼬리말 */}
+      <footer className="print-only print-foot">
+        <p><b>본 리포트는 정식 심의 전 사전 점검 결과이며, 최종 판단은 담당자가 합니다.</b></p>
+        <p>판정 모델 {r.meta.judge_model ?? '-'} · 판정 {fmtDate(r.meta.judged_at)}
+          {r.meta.suggest_created_at ? ` · 문구 제안 ${fmtDate(r.meta.suggest_created_at)}` : ''} · 리포트 기준일 {fmtDate(r.generated_at)} · clearline</p>
       </footer>
     </>
   )
@@ -328,7 +344,7 @@ function ImageMedia({ r, d, keys, profile, setProfile, fallback, markers, number
                 onPickBox={i => setBox({ mode: 'before', zoom: i })}
                 overlay={side === 'before' && markers ? <NumberBoxes m={markers} items={numbered} active={active} onHover={setActive} /> : null} />
       {side === 'before' && numbered.some(n => n.boxes.length) && (
-        <p className="tiny muted" style={{ marginTop: 6 }}>번호 상자: <span className="legend-must" aria-hidden /> 수정 필요 · <span className="legend-check" aria-hidden /> 확인·디자이너 검토 · 오른쪽 카드에 마우스를 올리면 같은 번호가 강조됩니다.</p>
+        <p className="tiny muted" style={{ marginTop: 6 }}>번호 상자: <span className="legend-must" aria-hidden /> 수정 필요 · <span className="legend-check" aria-hidden /> 확인·디자이너 검토<span className="no-print"> · 오른쪽 카드에 마우스를 올리면 같은 번호가 강조됩니다.</span></p>
       )}
       {notices && (
         <label className="check-toggle">

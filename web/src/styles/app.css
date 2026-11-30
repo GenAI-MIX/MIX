@@ -483,18 +483,32 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
 }
 
 /* ---------- 리포트 내보내기 (인쇄·PDF) ---------- */
+.print-only { display: none; }
 @media print {
   @page { size: A4; margin: 12mm; }
+  .print-only { display: block; }
+  .screen-only { display: none !important; }
+  .print-head { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--brand-ink); }
+  .print-head img { height: 26px; width: auto; }
+  .print-head div { display: flex; flex-direction: column; line-height: 1.35; }
+  .print-head b { font-size: 16px; }
+  .print-head .print-date { margin-left: auto; color: var(--text-muted); font-size: 11px; }
+  .print-foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line-strong); font-size: 10.5px; color: var(--text-muted); break-inside: avoid; }
+  .print-foot b { color: var(--text); }
+  .rf-media, .figure, .notice-host, .pc-main, .evidence, .time-box, .rf-head, .rf-counts { break-inside: avoid; page-break-inside: avoid; }
+  .pc-main { break-after: avoid; }
+  .rf-media .notice-host img { max-height: 120mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-size: 11px; }
   .app-header, .crumb, .no-print, .lightbox, .zoom-hint, .view-switch, .check-toggle, .tabs, .more-link, .sample-actions { display: none !important; }
   .page { max-width: none; padding: 0; }
-  .report-first { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 16px; }
+  .report-first { display: block; }
+  .rf-media { margin-bottom: 14px; }
   html, body { width: auto; }
   .report-first, .rf-result, .problem-cards, .problem-card { max-width: 100%; box-sizing: border-box; }
   .pc-line, .pc-foot { min-width: 0; }
   .rf-media { position: static; max-height: none; overflow: visible; }
-  .problem-card, .card, details.fold, .evidence, .figure { break-inside: avoid; }
+  .card, .figure { break-inside: avoid; }
   .more-details { border: 0; margin-top: 16px; }
   .more-details > summary::after, details.fold > summary::after { display: none; }
   .clamp1 { white-space: normal; }
