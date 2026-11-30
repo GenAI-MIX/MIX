@@ -235,3 +235,9 @@ data/processed/remediation/A2/viz/
 # 기존 영상 캡처 전처리: 검수용 그림·잘라낸 조각은 크기가 커서 제외 (preprocess.py --config config_video_caps.yaml 로 다시 생성)
 data/processed/video_caps/viz/
 data/processed/video_caps/crops/
+
+# 실시간 분석(scripts/analyze_new.py, scripts/live_server.py): 업로드 광고(U001, U002 …)의 결과는 커밋하지 않음
+data/live/
+data/processed/image/*/U[0-9][0-9][0-9]*
+data/processed/remediation/*/*/U[0-9][0-9][0-9]*
+# rag/outputs의 U###는 rag/.gitignore에서 제외 (그쪽 ! 규칙이 이 파일보다 우선)
