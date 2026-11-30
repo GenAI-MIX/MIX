@@ -343,18 +343,31 @@ export function NumberBoxes({ m, items, active, onHover }: {
   m: AdMarkers; items: Numbered[]; active?: number | null; onHover?: (no: number | null) => void
 }) {
   const [w, h] = m.size
+  const pct = (v: number, t: number) => `${(v / t) * 100}%`
+  // 번호 표시는 첫 상자의 왼쪽 위에 두고, 앞 번호와 겹치면(가까우면) 오른쪽으로 한 칸씩 비킴
+  const placed: { x: number; y: number }[] = []
+  const labels = items.filter(it => it.boxes.length > 0).map(it => {
+    const [x, y] = it.boxes[0]
+    const near = (p: { x: number; y: number }) => Math.abs(p.x - x) < w * 0.06 && Math.abs(p.y - y) < h * 0.035
+    let shift = 0
+    while (placed.some(p => near({ x: p.x - shift * w * 0.06, y: p.y }))) shift++
+    placed.push({ x: x + shift * w * 0.06, y })
+    return { it, x, y, shift }
+  })
   return (
     <div className="num-boxes">
       {items.flatMap(it => it.boxes.map((b, j) => (
-        <span key={`${it.no}-${j}`}
+        <span key={`${it.no}-${j}`} aria-hidden
               className={`numbox ${it.action.priority === '필수' ? 'must' : 'check'}${active === it.no ? ' on' : ''}`}
-              style={{ left: `${(b[0] / w) * 100}%`, top: `${(b[1] / h) * 100}%`, width: `${((b[2] - b[0]) / w) * 100}%`, height: `${((b[3] - b[1]) / h) * 100}%` }}
-              onMouseEnter={() => onHover?.(it.no)} onMouseLeave={() => onHover?.(null)}
-              aria-hidden={j > 0 ? true : undefined}
-              role={j === 0 ? 'img' : undefined} aria-label={j === 0 ? `${circled(it.no)} ${it.action.title}` : undefined}>
-          {j === 0 && <b className="numbox-no">{it.no}</b>}
-        </span>
+              style={{ left: pct(b[0], w), top: pct(b[1], h), width: pct(b[2] - b[0], w), height: pct(b[3] - b[1], h) }}
+              onMouseEnter={() => onHover?.(it.no)} onMouseLeave={() => onHover?.(null)} />
       )))}
+      {labels.map(({ it, x, y, shift }) => (
+        <b key={it.no} role="img" aria-label={`${circled(it.no)} ${it.action.title}`}
+           className={`numbox-no ${it.action.priority === '필수' ? 'must' : 'check'}${active === it.no ? ' on' : ''}`}
+           style={{ left: pct(x, w), top: pct(y, h), transform: `translate(calc(-50% + ${shift * 26}px), -50%)` }}
+           onMouseEnter={() => onHover?.(it.no)} onMouseLeave={() => onHover?.(null)}>{it.no}</b>
+      ))}
     </div>
   )
 }

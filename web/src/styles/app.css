@@ -417,19 +417,20 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
 .step-no { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: var(--fs-tiny); font-weight: var(--fw-bold); display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 1023px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps li + li::before { display: none; } }
 
-/* ①②③ 문제 위치 상자 */
+/* ①②③ 문제 위치 상자: 평소에는 얇고 옅게, 번호 표시만 또렷하게. 강조할 때만 라임 */
 .num-boxes { position: absolute; inset: 0; pointer-events: none; }
-.numbox { position: absolute; border-radius: 3px; pointer-events: auto; }
-.numbox.must { border: 2px solid var(--brand-ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .85); }
-.numbox.check { border: 2px dashed var(--brand-graphite); box-shadow: 0 0 0 1px rgba(255, 255, 255, .85); }
-.numbox.on { border: 3px solid var(--accent); box-shadow: 0 0 0 1px var(--accent-edge), 0 0 0 4px rgba(212, 242, 90, .35); background: rgba(212, 242, 90, .22); z-index: 2; }
+.numbox { position: absolute; border-radius: 2px; pointer-events: auto; }
+.numbox.must { border: 1px solid rgba(20, 21, 24, .5); }
+.numbox.check { border: 1px dashed rgba(107, 110, 116, .6); }
+.numbox.on { border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--accent-edge); background: rgba(212, 242, 90, .22); z-index: 2; }
 .numbox-no {
-  position: absolute; left: -2px; top: 0; transform: translate(-50%, -50%);
+  position: absolute; z-index: 3; pointer-events: auto;
   width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: var(--fw-bold); background: var(--brand-ink); color: #fff; box-shadow: 0 0 0 2px #fff;
+  font-size: 12px; font-weight: var(--fw-bold); box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(20, 21, 24, .35);
 }
-.numbox.check .numbox-no { background: #fff; color: var(--brand-ink); border: 2px dashed var(--brand-graphite); }
-.numbox.on .numbox-no { background: var(--accent); color: var(--accent-ink); border: 0; box-shadow: 0 0 0 2px var(--accent-edge); }
+.numbox-no.must { background: var(--brand-ink); color: #fff; }
+.numbox-no.check { background: #fff; color: var(--brand-ink); border: 1.5px dashed var(--brand-graphite); }
+.numbox-no.on { background: var(--accent); color: var(--accent-ink); border: 0; box-shadow: 0 0 0 2px var(--accent-edge), 0 1px 3px rgba(20, 21, 24, .35); z-index: 4; }
 
 /* ---------- 광고 상세 첫 화면: 리포트 초안 구성 ---------- */
 .report-first { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--space-8); align-items: start; }
@@ -466,8 +467,8 @@ button.nb:hover, button.nb:focus-visible, .nb.active { background: rgba(212, 242
 .rf-buttons .btn { flex: 1; }
 .time-box { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-row); background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--accent); box-shadow: inset 1px 0 0 var(--accent-edge); }
 .legend-must, .legend-check { display: inline-block; width: 14px; height: 10px; vertical-align: middle; border-radius: 2px; }
-.legend-must { border: 2px solid var(--brand-ink); }
-.legend-check { border: 2px dashed var(--brand-graphite); }
+.legend-must { border: 1px solid rgba(20, 21, 24, .5); }
+.legend-check { border: 1px dashed rgba(107, 110, 116, .6); }
 .more-details { margin-top: var(--space-10); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--bg); }
 .more-details > summary { list-style: none; cursor: pointer; display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-5) var(--space-6); font-size: var(--fs-h3); }
 .more-details > summary::-webkit-details-marker { display: none; }
