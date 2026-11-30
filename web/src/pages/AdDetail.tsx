@@ -133,6 +133,28 @@ function usePrintExpand() {
   }, [])
 }
 
+// 문제 카드의 근거 조항: action의 check_ids 항목 근거를 모두 모으고(같은 조항은 한 번만),
+// 없으면 표시 방법 조치는 표시 방법 수정안이 다루는 항목(handled_by=display_fix, 없으면 '표시 방법' 영역)의 근거를 씀
+const DISPLAY_TYPES = new Set(['replace_display', 'designer', 'add_notice'])
+function evidenceFor(a: Action, items: Map<string, CheckItem>) {
+  const collect = (its: CheckItem[]) => {
+    const seen = new Set<string>()
+    const list: NonNullable<CheckItem['evidence']> = []
+    const from: string[] = []
+    for (const it of its) {
+      const ev = (it.evidence ?? []).filter(e => !seen.has(e.card_id))
+      if ((it.evidence?.length ?? 0) > 0) from.push(it.check_id)
+      ev.forEach(e => { seen.add(e.card_id); list.push(e) })
+    }
+    return { list, from }
+  }
+  const own = collect(a.check_ids.map(c => items.get(c)).filter((x): x is CheckItem => !!x))
+  if (own.list.length || !(DISPLAY_TYPES.has(a.type) || a.area === '표시 방법')) return own
+  const all = [...items.values()]
+  const disp = all.filter(it => it.handled_by === 'display_fix')
+  return collect(disp.length ? disp : all.filter(it => it.area === '표시 방법'))
+}
+
 // 오른쪽: 사전 점검 결과 + 번호 문제 카드 + 버튼
 function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCompare }: {
   r: AdReport; numbered: Numbered[]; active: number | null; setActive: (n: number | null) => void
@@ -162,7 +184,7 @@ function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCo
         <ol className="problem-cards">
           {numbered.map(n => {
             const a = n.action
-            const ev = a.check_ids.map(c => items.get(c)).find(it => (it?.evidence?.length ?? 0) > 0)
+            const ev = evidenceFor(a, items)
             return (
               <li key={n.no}
                   className={`problem-card${active === n.no ? ' on' : ''}${pinned === n.no ? ' pinned' : ''}`}
@@ -188,13 +210,18 @@ function ResultPanel({ r, numbered, active, setActive, pinned, setPinned, openCo
                   </span>
                 <details className="pc-evidence">
                   <summary>근거 조항 보기</summary>
-                  {ev ? ev.evidence!.map(e => (
-                    <div key={e.card_id} className="evidence">
-                      <div className="cite">{e.citation}</div>
-                      {e.text && <pre>{e.text}</pre>}
-                      {e.url && <a className="tiny" href={e.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>}
-                    </div>
-                  )) : <p className="tiny muted" style={{ marginTop: 6 }}>이 조치에 연결된 근거 조항이 없습니다. 표시 방법 수정안의 측정 기준을 참고하세요.</p>}
+                  {ev.list.length > 0 ? (
+                    <>
+                      <p className="tiny muted" style={{ marginTop: 6 }}>{ev.from.join(' · ')} 항목의 근거 조항</p>
+                      {ev.list.map(e => (
+                        <div key={e.card_id} className="evidence">
+                          <div className="cite">{e.citation}</div>
+                          {e.text && <pre>{e.text}</pre>}
+                          {e.url && <a className="tiny" href={e.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>}
+                        </div>
+                      ))}
+                    </>
+                  ) : <p className="tiny muted" style={{ marginTop: 6 }}>연결된 근거 조항 없음{r.kind === 'video_capture' ? ' (기존 영상 캡처는 항목별 판정 대상이 아님)' : ''}</p>}
                 </details>
                 </div>
               </li>
