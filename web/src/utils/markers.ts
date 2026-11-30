@@ -1,11 +1,11 @@
-import { useJSON } from './data'
+import { useJSON, withLive } from './data'
 import type { Action, AdReport } from './types'
 
 // 문제 위치 상자 (sync_data.py → public/data/markers.json, 06 원본 좌표계)
 export type Box = [number, number, number, number]
 export interface AdMarkers { size: [number, number]; notice: Box[]; profiles: Record<string, Record<string, Box[]>> }
 export type MarkerMap = Record<string, AdMarkers>
-export const useMarkers = (): MarkerMap => useJSON<MarkerMap>('data/markers.json').data ?? {}
+export const useMarkers = (): MarkerMap => withLive(useJSON<MarkerMap>('data/markers.json').data ?? {}, 'markers')
 
 export const MAX_NUMBERED = 5
 const PRIORITY_ORDER = { 필수: 0, 디자이너: 1, 확인: 2 } as const

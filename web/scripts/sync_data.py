@@ -143,20 +143,46 @@ def make_thumbs(copied):
     return out
 
 
-def make_notices():
-    """광고별 고지 줄 위치 {id: {size: [w, h], boxes: [[x0, y0, x1, y1], ...]}} (06 원본 좌표계)."""
-    out = {}
+def _box_ok(b):
+    return isinstance(b, list) and len(b) == 4
+
+
+def notice_entry(d):
+    """06 export 광고 1건(d)의 고지 줄 위치 {size, boxes} 또는 None. 실시간 분석 서버(scripts/live_server.py)도 씀."""
+    size = d.get('size')
+    boxes = [n['box'] for n in d.get('notices') or [] if _box_ok(n.get('box'))]
+    return {'size': size, 'boxes': boxes} if size and boxes else None
+
+
+def marker_entry(d):
+    """06 export 광고 1건(d)의 문제 위치 상자 {size, notice, profiles} 또는 None. 실시간 분석 서버도 씀."""
+    size = d.get('size')
+    if not size:
+        return None
+    notice = [n['box'] for n in d.get('notices') or [] if _box_ok(n.get('box'))]
+    profiles = {}
+    for key, prof in (d.get('profiles') or {}).items():
+        by = {}
+        for pr in prof.get('problems') or []:
+            boxes = [b for b in pr.get('boxes') or [] if _box_ok(b)]
+            if pr.get('check') and boxes:
+                by.setdefault(pr['check'], []).extend(boxes)
+        if by:
+            profiles[key] = by
+    return {'size': size, 'notice': notice, 'profiles': profiles} if notice or profiles else None
+
+
+def _export_ads():
     index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
     for a in index.get('ads', []):
         p = REPO / EXPORT_ADS / f"{a['id']}.json"
-        if not p.is_file():
-            continue
-        d = json.loads(p.read_text(encoding='utf-8'))
-        size = d.get('size')
-        boxes = [n['box'] for n in d.get('notices') or [] if isinstance(n.get('box'), list) and len(n['box']) == 4]
-        if size and boxes:
-            out[a['id']] = {'size': size, 'boxes': boxes}
-    return out
+        if p.is_file():
+            yield a['id'], json.loads(p.read_text(encoding='utf-8'))
+
+
+def make_notices():
+    """광고별 고지 줄 위치 {id: {size: [w, h], boxes: [[x0, y0, x1, y1], ...]}} (06 원본 좌표계)."""
+    return {i: e for i, d in _export_ads() if (e := notice_entry(d))}
 
 
 def sha256_file(path, cache):
@@ -226,30 +252,7 @@ def make_hashes():
 
 def make_markers():
     """광고별 문제 위치 상자. 판형별 check_id → 상자 목록, 고지 줄 상자(notice)."""
-    out = {}
-    index = json.loads((REPO / REPORT / 'index.json').read_text(encoding='utf-8'))
-    for a in index.get('ads', []):
-        p = REPO / EXPORT_ADS / f"{a['id']}.json"
-        if not p.is_file():
-            continue
-        d = json.loads(p.read_text(encoding='utf-8'))
-        size = d.get('size')
-        if not size:
-            continue
-        ok = lambda b: isinstance(b, list) and len(b) == 4
-        notice = [n['box'] for n in d.get('notices') or [] if ok(n.get('box'))]
-        profiles = {}
-        for key, prof in (d.get('profiles') or {}).items():
-            by = {}
-            for pr in prof.get('problems') or []:
-                boxes = [b for b in pr.get('boxes') or [] if ok(b)]
-                if pr.get('check') and boxes:
-                    by.setdefault(pr['check'], []).extend(boxes)
-            if by:
-                profiles[key] = by
-        if notice or profiles:
-            out[a['id']] = {'size': size, 'notice': notice, 'profiles': profiles}
-    return out
+    return {i: e for i, d in _export_ads() if (e := marker_entry(d))}
 
 
 def check_sample(ad_id, d):
